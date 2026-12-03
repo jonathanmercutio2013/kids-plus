@@ -24,7 +24,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
   | 9+ | G, PG | + TV-PG | + Adventure, Fantasy, Comedy (movies) |
   | 12+ | up to PG-13 | up to TV-14 | any (ratings only) |
 
-- **Leaves out what TMDB tags as horror or crime** (movies), crime and mystery (series), plus talk shows, reality, news and soaps. Below 12+ it also blocks war and thriller. TMDB has no horror genre for series, so a scary series rated within the band and tagged e.g. Sci-Fi can still appear.
+- **Leaves out what TMDB tags as horror or crime** (movies), crime and mystery (series), plus talk shows, reality, news and soaps. Below 12+ it also blocks thriller (movies), and at 0+ and 6+ war too. TMDB has no horror genre for series, so a scary series rated within the band and tagged e.g. Sci-Fi can still appear.
 - **Unrated titles are excluded.** A movie is shown only if *every* US certification it has is allowed, so a PG film with an R-rated cut stays out.
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.

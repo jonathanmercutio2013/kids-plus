@@ -24,7 +24,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
   | 9+ | G, PG | + TV-PG | + aventura, fantasía, comedia (películas) |
   | 12+ | hasta PG-13 | hasta TV-14 | cualquiera (solo clasificación) |
 
-- **Excluye lo que TMDB etiqueta como terror o crimen** (películas), crimen y misterio (series), además de programas de entrevistas, reality, noticias y telenovelas. Por debajo de 12+ también bloquea bélico y suspenso. TMDB no tiene género de terror para series, así que una serie de miedo clasificada dentro de la banda y etiquetada, por ejemplo, como ciencia ficción, podría aparecer.
+- **Excluye lo que TMDB etiqueta como terror o crimen** (películas), crimen y misterio (series), además de programas de entrevistas, reality, noticias y telenovelas. Por debajo de 12+ también bloquea suspenso (películas), y en 0+ y 6+ también bélico. TMDB no tiene género de terror para series, así que una serie de miedo clasificada dentro de la banda y etiquetada, por ejemplo, como ciencia ficción, podría aparecer.
 - **Lo que no tiene clasificación queda fuera.** Una película aparece solo si *todas* sus clasificaciones de EE. UU. están permitidas, así que una PG con versión R queda fuera.
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
