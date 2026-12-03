@@ -13,7 +13,7 @@ Antes de instalar nada, crea **un perfil para los niños**, en Nuvio o en Stremi
 | Espacio de los niños | Perfil dentro de tu cuenta | Perfil dentro de tu cuenta (hasta 3 gratis desde nov. 2026) |
 | PIN para perfiles de adultos | Sí | Sí (4 dígitos) |
 | Catálogo que no se puede quitar | Ninguno | Cinemeta (sus filas y su búsqueda sí se pueden apagar por perfil) |
-| Resultado | Solo ven lo que filtra Kids+ | Igual, si apagas las filas y la búsqueda de Cinemeta |
+| Resultado | Solo ven lo que filtra Kids+ | Inicio y búsqueda filtrados si apagas Cinemeta; **Descubrir** sigue mostrando Cinemeta |
 
 **Recomendación:** usa Nuvio si puedes. Con Stremio, Kids+ ayuda, pero no logra un perfil cerrado (ver [Opción B](#opción-b-stremio-paso-a-paso)).
 
@@ -135,6 +135,7 @@ Si tu Stremio es una versión antigua sin perfiles, actualízalo. Si no puedes, 
 **Lo que Stremio no deja cerrar:**
 
 - **Cinemeta no se puede desinstalar.** Sus filas y su búsqueda se pueden apagar en el paso 7, pero el addon sigue instalado y sigue dando las fichas de los títulos. Si alguien llega a un título por un enlace directo, Stremio lo puede abrir.
+- **La sección Descubrir no se puede filtrar.** La Configuración de contenido solo tiene las pestañas Board, Search y Streams, así que Descubrir sigue mostrando los catálogos de Cinemeta (Popular, Nuevo, Destacado) sin filtro de edad. En la parte de arriba de Descubrir hay un selector: ahí se pueden elegir los catálogos de Kids+, pero los niños pueden volver a cambiarlo. Si necesitas un perfil sin esa puerta, usa Nuvio.
 
 **Prueba en Stremio:**
 

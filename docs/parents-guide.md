@@ -13,7 +13,7 @@ Before installing anything, create **a kids profile**, in Nuvio or Stremio. In b
 | Kids' space | A profile inside your account | A profile inside your account (up to 3 free since Nov 2026) |
 | PIN for adult profiles | Yes | Yes (4 digits) |
 | Catalog you can't remove | None | Cinemeta (its rows and search can be turned off per profile) |
-| Result | They only see what Kids+ filters | The same, once Cinemeta's rows and search are off |
+| Result | They only see what Kids+ filters | Home and search filtered once Cinemeta is off; **Discover** still shows Cinemeta |
 
 **Recommendation:** use Nuvio if you can. With Stremio, Kids+ helps, but it can't give you a locked-down profile (see [Option B](#option-b-stremio-step-by-step)).
 
@@ -135,6 +135,7 @@ If your Stremio is an older version without profiles, update it. If you can't, c
 **What Stremio won't let you lock down:**
 
 - **Cinemeta can't be uninstalled.** Its rows and search can be turned off in step 7, but the addon stays installed and still provides title details. If someone reaches a title through a direct link, Stremio can open it.
+- **The Discover section can't be filtered.** Content settings only has the Board, Search and Streams tabs, so Discover still shows Cinemeta's catalogs (Popular, New, Featured) with no age filter. The picker at the top of Discover lets you choose the Kids+ catalogs, but kids can switch it back. If you need a profile without that gap, use Nuvio.
 
 **Stremio check:**
 
