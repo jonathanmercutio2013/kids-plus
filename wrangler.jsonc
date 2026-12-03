@@ -1,0 +1,15 @@
+{
+  "name": "kids-plus",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // No request logging: families' links never end up in logs.
+  "observability": { "enabled": false },
+  // Per-IP limits: link creation (POST /api/config) and addon routes. Optional bindings: the code works without them.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } },
+    { "name": "ADDON_LIMITER", "namespace_id": "1003", "simple": { "limit": 120, "period": 60 } }
+  ]
+  // Secret: CONFIG_SECRET (32 random bytes, base64). `openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET`
+}

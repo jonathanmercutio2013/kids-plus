@@ -1,0 +1,224 @@
+// Kids+ — kid-safe Stremio/Nuvio catalog addon (ES/EN). Cloudflare Worker.
+// Each family brings its own TMDB key; it travels encrypted inside the install URL.
+// Fork of "Kids Content" by Manuel Ford (MIT). See LICENSE.
+import { AGES } from './filters.js';
+import { sealConfig, openConfig, normalizeConfig } from './config.js';
+import { catalogIds, catalogNames, genreOptions, genreId, discover, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
+import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
+
+const VERSION = '1.0.1';
+const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
+
+export function buildManifest(cfg) {
+  const base = {
+    id: 'community.kidsplus',
+    version: VERSION,
+    name: 'Kids+ (ES/EN)',
+    logo: undefined,
+    resources: ['catalog', 'meta'],
+    types: ['movie', 'series'],
+    idPrefixes: ['tt'],
+    behaviorHints: { adult: false, configurable: true, configurationRequired: !cfg },
+  };
+  if (!cfg) {
+    return {
+      ...base,
+      description: `Kid-safe movie and series catalogs by age (0+, 6+, 9+, 12+) using official ratings. Open the setup page to add your free TMDB key. / Catálogos infantiles por edad con clasificación oficial. Abre la configuración para poner tu clave gratuita de TMDB. ${TMDB_NOTICE}`,
+      catalogs: [],
+    };
+  }
+  const ids = catalogIds(cfg.age);
+  const names = catalogNames(cfg.lang, cfg.age);
+  const es = cfg.lang.startsWith('es');
+  const cat = (type) => ({
+    type, id: ids[type], name: names[type],
+    extra: [{ name: 'genre', options: genreOptions(cfg.lang, type) }, { name: 'skip' }, { name: 'search' }],
+    extraSupported: ['genre', 'skip', 'search'],
+  });
+  return {
+    ...base,
+    name: `Kids+ ${cfg.age}+`,
+    description: (es
+      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. No reemplaza la supervisión de un adulto. `
+      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Not a substitute for adult supervision. `) + TMDB_NOTICE,
+    catalogs: [cat('movie'), cat('series')],
+  };
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    try {
+      return await handle(req, env, ctx);
+    } catch (e) {
+      // No request data or keys are logged.
+      console.log('error', e instanceof TmdbError ? `tmdb ${e.status}` : (e && e.name) || 'unknown');
+      return json({ err: 'server' }, 500);
+    }
+  },
+};
+
+async function handle(req, env, ctx) {
+  const url = new URL(req.url);
+  const path = url.pathname;
+
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors() });
+
+  if (req.method === 'POST' && path === '/api/config') return createConfig(req, env, url);
+  if (req.method !== 'GET' && req.method !== 'HEAD') return json({ err: 'method' }, 405);
+
+  // Static pages
+  if (path === '/') return Response.redirect(`${url.origin}/configure`, 302);
+  if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path)) return page(PAGE_HTML, 'text/html; charset=utf-8');
+  if (path === '/assets/app.js') return page(APP_JS, 'text/javascript; charset=utf-8', 3600);
+  if (path === '/assets/app.css') return page(APP_CSS, 'text/css; charset=utf-8', 3600);
+  if (path === '/logo.svg') return page(LOGO_SVG, 'image/svg+xml', 86400);
+  if (path === '/manifest.json') return json(withLogo(buildManifest(null), url), 200, 3600);
+
+  const m = path.match(/^\/([\w-]{20,2048})\/(.+)$/);
+  if (!m) return json({ err: 'not found' }, 404);
+  if (!(await allowed(env.ADDON_LIMITER, req))) return json({ err: 'rate' }, 429);
+  const [, token, rest] = m;
+  const cfg = await openConfig(env.CONFIG_SECRET, token);
+  if (!cfg) return json({ err: 'invalid configuration' }, 404);
+
+  if (rest === 'manifest.json') return json(withLogo(buildManifest(cfg), url), 200, 3600);
+
+  // Parse and validate first; the cache key is built only from validated, normalized values.
+  const q = parseRoute(cfg, decodeSafe(rest));
+  if (!q) return json({ err: 'not found' }, 404);
+  if (q.empty) return json({ metas: [] }, 200, 3600);
+
+  // Shared edge cache: responses depend only on age, language and the normalized request, never on the key.
+  const cache = caches.default;
+  const cacheKey = new Request(`${url.origin}/__cache/${VERSION}/${cfg.age}/${cfg.lang}/${q.key}`);
+  const hit = await cache.match(cacheKey);
+  if (hit) {
+    const r = new Response(hit.body, hit);
+    r.headers.set('X-Kids-Cache', 'HIT');
+    return r;
+  }
+
+  let body, maxAge, partial = false;
+  try {
+    if (q.kind === 'meta') {
+      body = { meta: await meta(cfg, q.type, q.id) };
+      maxAge = 24 * 3600;
+    } else {
+      const r = q.search ? await search(cfg, q.type, q.search) : await discover(cfg, q.type, { page: q.page, genre: q.genre });
+      body = { metas: r.metas };
+      partial = r.partial;
+      maxAge = q.search ? 3600 : 4 * 3600;
+    }
+  } catch (e) {
+    if (e instanceof TmdbError && (e.status === 401 || e.status === 403)) return json({ metas: [], err: 'tmdb key rejected' }, 200);
+    if (e instanceof TmdbError && e.status === 429) return json({ metas: [], err: 'tmdb busy' }, 503);
+    throw e;
+  }
+  // An incomplete list (some lookups failed) is served but never cached for other families.
+  const res = json(body, 200, partial ? 0 : maxAge);
+  if (!partial) ctx.waitUntil(cache.put(cacheKey, res.clone()));
+  return res;
+}
+
+function decodeSafe(s) {
+  try { return decodeURIComponent(s); } catch { return s; }
+}
+
+async function allowed(limiter, req) {
+  if (!limiter) return true; // optional binding for self-hosters
+  const { success } = await limiter.limit({ key: req.headers.get('CF-Connecting-IP') || 'unknown' });
+  return success;
+}
+
+// Returns a normalized request, { empty: true } for a valid route that has nothing to show, or null.
+export function parseRoute(cfg, rest) {
+  const ids = catalogIds(cfg.age);
+  let m = rest.match(/^catalog\/(movie|series)\/([a-z0-9-]{1,40})(?:\/([^/]{1,300}))?\.json$/);
+  if (m) {
+    const [, type, id, extraStr] = m;
+    if (id !== ids[type]) return { empty: true };
+    const extra = new URLSearchParams(extraStr || '');
+    const search = (extra.get('search') || '').trim().replace(/\s+/g, ' ').slice(0, 100).toLowerCase();
+    if (search) return { kind: 'catalog', type, search, key: `c/${type}/s/${encodeURIComponent(search)}` };
+    const skip = Math.min(Math.max(parseInt(extra.get('skip') || '0', 10) || 0, 0), 2000);
+    const page = Math.floor(skip / PAGE_SIZE) + 1;
+    const g = extra.get('genre');
+    const genre = g && genreId(cfg.lang, type, g) ? g : undefined;
+    return { kind: 'catalog', type, page, genre, key: `c/${type}/p/${page}/g/${genre ? genreId(cfg.lang, type, genre) : 0}` };
+  }
+  m = rest.match(/^meta\/(movie|series)\/(tt\d{1,10})\.json$/);
+  if (m) return { kind: 'meta', type: m[1], id: m[2], key: `m/${m[1]}/${m[2]}` };
+  return null;
+}
+
+async function readBody(req, limit = 4096) {
+  if (!req.body) return '';
+  const reader = req.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) { await reader.cancel(); return null; }
+    chunks.push(value);
+  }
+  const all = new Uint8Array(size);
+  let off = 0;
+  for (const c of chunks) { all.set(c, off); off += c.length; }
+  return new TextDecoder().decode(all);
+}
+
+async function createConfig(req, env, url) {
+  // Only the setup page on this same site may create links.
+  const origin = req.headers.get('Origin');
+  if (origin !== url.origin) return json({ ok: false, err: 'origin' }, 403);
+  if (!(await allowed(env.RATE_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);
+  if (!(req.headers.get('Content-Type') || '').startsWith('application/json')) return json({ ok: false, err: 'type' }, 415);
+  const text = await readBody(req);
+  if (text === null) return json({ ok: false, err: 'size' }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch { return json({ ok: false, err: 'json' }, 400); }
+  let cfg;
+  try { cfg = normalizeConfig(body); } catch (e) { return json({ ok: false, err: e.message }, 400); }
+  let valid;
+  try { valid = await checkTmdbKey(cfg.key); } catch { return json({ ok: false, err: 'tmdb-unreachable' }, 502); }
+  if (!valid) return json({ ok: false, err: 'key-rejected' }, 400);
+  const token = await sealConfig(env.CONFIG_SECRET, cfg);
+  return json({ ok: true, manifestUrl: `${url.origin}/${token}/manifest.json` }, 200);
+}
+
+function withLogo(man, url) {
+  return { ...man, logo: `${url.origin}/logo.svg` };
+}
+
+function cors() {
+  return { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
+}
+
+function json(obj, status = 200, maxAge = 0) {
+  return new Response(JSON.stringify(obj), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...cors(),
+    },
+  });
+}
+
+function page(body, type, maxAge = 0) {
+  return new Response(body, {
+    headers: {
+      'Content-Type': type,
+      'Cache-Control': maxAge ? `public, max-age=${maxAge}` : 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    },
+  });
+}
+
+export { AGES };

@@ -1,0 +1,61 @@
+# Kids+ (ES/EN)
+
+**Kid-safe movie and series catalogs for Stremio and Nuvio, by age, in English or Spanish.**
+[Leer en español](README.es.md) · [Parents' guide](docs/parents-guide.md)
+
+👉 **Install:** https://kids-plus.jonathanmercutio.workers.dev/configure
+
+Parents keep asking on Reddit how to set up a kids profile, and the answer is usually a long list of tweaks. Kids+ boils it down to three addons on a kids profile:
+
+| Addon | What it does |
+|---|---|
+| **Kids+** (this one) | Home rows and search, filtered by age |
+| A streams addon (e.g. your own AIOStreams config) | Plays what Kids+ shows |
+| OpenSubtitles v3 (optional) | Subtitles when something isn't dubbed |
+
+## What Kids+ does
+
+- **Age bands:** 0+, 6+, 9+, 12+, using official US ratings from TMDB:
+
+  | Band | Movies | Series | Default genres |
+  |---|---|---|---|
+  | 0+ | G | TV-Y | Animation, Kids/Family |
+  | 6+ | G, PG | TV-Y, TV-Y7, TV-G | Animation, Kids/Family |
+  | 9+ | G, PG | + TV-PG | + Adventure, Fantasy, Comedy (movies) |
+  | 12+ | up to PG-13 | up to TV-14 | any (ratings only) |
+
+- **Leaves out what TMDB tags as horror or crime** (movies), crime and mystery (series), plus talk shows, reality, news and soaps. Below 12+ it also blocks war and thriller. TMDB has no horror genre for series, so a scary series rated within the band and tagged e.g. Sci-Fi can still appear.
+- **Unrated titles are excluded.** A movie is shown only if *every* US certification it has is allowed, so a PG film with an R-rated cut stays out.
+- **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
+- **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
+- **Titles and descriptions** in Latin American Spanish, Spain Spanish or English.
+
+## What it doesn't do
+
+- It **doesn't provide streams**. Pair it with a streams addon.
+- It **can't hide other addons**. Stremio/Nuvio addons can add content but can't restrict the app. Keep the kids profile clean (see the [parents' guide](docs/parents-guide.md)).
+- **No filter is perfect.** It depends on TMDB's rating and genre data (e.g. a G-rated, family-tagged "Squid Game: Fireplace" video can show up in search). Kids+ helps, but it doesn't replace adult supervision.
+
+## Privacy and your TMDB key
+
+Each family uses **its own free TMDB key**. The setup page checks it with TMDB and builds an install link with your settings and key **encrypted (AES-GCM) inside the link**. Nothing is stored server-side and request logging is off, but whoever runs the server holds the decryption secret and could decrypt links; self-host if you prefer. Treat your install link like a password. To invalidate a lost link, regenerate your TMDB key.
+
+## Self-hosting (Cloudflare Workers, free plan)
+
+```bash
+git clone <this repo> && cd kids-plus
+npm install
+openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
+npx wrangler deploy
+npm test        # 25 tests, TMDB mocked
+```
+
+For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.
+
+The free plan gives 100,000 requests/day. Responses are cached by age, language and normalized request, so popular rows are shared between families. Per-IP rate limits apply to link creation (10/min) and addon routes (120/min).
+
+## Credits and license
+
+MIT. A fork of [Kids Content](https://github.com/manuelford/stremio-kids-addon) by Manuel Ford, ported to Cloudflare Workers, made bilingual and configurable, with stricter filters.
+
+This product uses the TMDB API but is not endorsed or certified by TMDB.

@@ -1,0 +1,188 @@
+// TMDB access and Stremio catalog/meta responses. Only TMDB is contacted, with the family's own key.
+import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, genresAllowed, searchCandidate } from './filters.js';
+
+const TMDB = 'https://api.themoviedb.org/3';
+const IMG = 'https://image.tmdb.org/t/p';
+export const PAGE_SIZE = 20;
+const MAX_SEASONS = 30; // keeps a series meta request under the Workers subrequest limit
+
+// Genre filter labels shown in the app, by title language.
+const GENRES = {
+  es: {
+    movie: { 'Animación': 16, 'Aventura': 12, 'Comedia': 35, 'Familia': 10751, 'Fantasía': 14, 'Música': 10402, 'Documental': 99 },
+    series: { 'Animación': 16, 'Acción y aventura': 10759, 'Comedia': 35, 'Familia': 10751, 'Infantil': 10762, 'Documental': 99 },
+  },
+  en: {
+    movie: { 'Animation': 16, 'Adventure': 12, 'Comedy': 35, 'Family': 10751, 'Fantasy': 14, 'Music': 10402, 'Documentary': 99 },
+    series: { 'Animation': 16, 'Action & Adventure': 10759, 'Comedy': 35, 'Family': 10751, 'Kids': 10762, 'Documentary': 99 },
+  },
+};
+const ui = (lang) => (lang.startsWith('es') ? 'es' : 'en');
+
+export function genreOptions(lang, type) {
+  return Object.keys(GENRES[ui(lang)][type]);
+}
+
+export function catalogIds(age) {
+  return { movie: `kidsplus-movies-${age}`, series: `kidsplus-series-${age}` };
+}
+
+export function catalogNames(lang, age) {
+  return ui(lang) === 'es'
+    ? { movie: `Películas ${age}+`, series: `Series ${age}+` }
+    : { movie: `Movies ${age}+`, series: `Series ${age}+` };
+}
+
+export class TmdbError extends Error {
+  constructor(status, msg) { super(msg); this.status = status; }
+}
+
+export async function tmdbFetch(key, path, params = {}) {
+  const u = new URL(`${TMDB}/${path}`);
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null) u.searchParams.set(k, String(v));
+  const headers = { Accept: 'application/json' };
+  if (key.startsWith('eyJ')) headers.Authorization = `Bearer ${key}`;
+  else u.searchParams.set('api_key', key);
+  const r = await fetch(u, { headers });
+  if (!r.ok) throw new TmdbError(r.status, `TMDB ${r.status} ${path.split('/')[0]}`);
+  return r.json();
+}
+
+// Used by the setup wizard to check a key before building the install link.
+export async function checkTmdbKey(key) {
+  try {
+    await tmdbFetch(key, 'configuration');
+    return true;
+  } catch (e) {
+    if (e instanceof TmdbError && (e.status === 401 || e.status === 403)) return false;
+    throw e;
+  }
+}
+
+function details(cfg, type, id, withCredits = true) {
+  const t = tmdbType(type);
+  const rating = t === 'movie' ? 'release_dates' : 'content_ratings';
+  return tmdbFetch(cfg.key, `${t}/${id}`, {
+    append_to_response: (withCredits ? 'credits,' : '') + 'external_ids,' + rating,
+    language: cfg.lang,
+  });
+}
+
+const visible = (cfg, type, d) => !d.adult && ratingAllowed(cfg.age, type, d) && genresAllowed(cfg.age, type, (d.genres || []).map((g) => g.id));
+
+// Every listed title is checked individually (full rating + genres), never trusting TMDB's discover filter alone.
+// `partial` is true when some lookups failed, so the caller does not cache an incomplete list.
+async function checkedPreviews(cfg, type, items) {
+  let partial = false;
+  const metas = await Promise.all(items.map(async (i) => {
+    try {
+      const d = await details(cfg, type, i.id, false);
+      const imdb = d.external_ids?.imdb_id;
+      return imdb && visible(cfg, type, d) ? preview(i, type, imdb) : null;
+    } catch { partial = true; return null; }
+  }));
+  return { metas: metas.filter(Boolean), partial };
+}
+
+export function genreId(lang, type, genre) {
+  const map = GENRES[ui(lang)][type];
+  return genre && Object.hasOwn(map, genre) ? map[genre] : undefined;
+}
+
+export async function discover(cfg, type, { page = 1, genre } = {}) {
+  const t = tmdbType(type);
+  const data = await tmdbFetch(cfg.key, `discover/${t}`, {
+    certification_country: 'US', // pre-filter only; each title is re-checked below
+    certification: CERTS[cfg.age][t].join('|'),
+    include_adult: false,
+    sort_by: 'popularity.desc',
+    'vote_count.gte': t === 'movie' ? 50 : 20,
+    with_genres: genreId(cfg.lang, type, genre) || DEFAULT_GENRES[cfg.age][t] || undefined,
+    without_genres: BLOCKED_GENRES[cfg.age][t].join(','),
+    page,
+    language: cfg.lang,
+  });
+  const items = (data.results || []).slice(0, PAGE_SIZE).filter((i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids));
+  return checkedPreviews(cfg, type, items);
+}
+
+export async function search(cfg, type, query) {
+  const t = tmdbType(type);
+  const data = await tmdbFetch(cfg.key, `search/${t}`, { query, include_adult: false, language: cfg.lang, page: 1 });
+  const cand = (data.results || []).filter((i) => searchCandidate(cfg.age, type, i)).slice(0, PAGE_SIZE);
+  return checkedPreviews(cfg, type, cand);
+}
+
+// A title outside the age band returns null even when requested directly by id
+// (cast filmographies, "more like this", shared links...).
+export async function meta(cfg, type, imdbId) {
+  const t = tmdbType(type);
+  const f = await tmdbFetch(cfg.key, `find/${imdbId}`, { external_source: 'imdb_id', language: cfg.lang });
+  const item = (t === 'movie' ? f.movie_results : f.tv_results)?.[0];
+  if (!item) return null;
+  const d = await details(cfg, type, item.id);
+  if (!visible(cfg, type, d)) return null;
+  const m = buildMeta(d, type, imdbId);
+  if (t === 'tv' && d.number_of_seasons) {
+    const n = Math.min(d.number_of_seasons, MAX_SEASONS);
+    const seasons = await Promise.all(
+      Array.from({ length: n }, (_, k) => tmdbFetch(cfg.key, `tv/${item.id}/season/${k + 1}`, { language: cfg.lang }).catch(() => null)),
+    );
+    const epWord = ui(cfg.lang) === 'es' ? 'Episodio' : 'Episode';
+    m.videos = [];
+    for (const s of seasons) for (const ep of s?.episodes || []) {
+      m.videos.push({
+        id: `${imdbId}:${ep.season_number}:${ep.episode_number}`,
+        title: ep.name || `${epWord} ${ep.episode_number}`,
+        season: ep.season_number,
+        episode: ep.episode_number,
+        released: ep.air_date ? `${ep.air_date}T00:00:00.000Z` : undefined,
+        overview: ep.overview || undefined,
+        thumbnail: img(ep.still_path, 'w300'),
+      });
+    }
+  }
+  return m;
+}
+
+const img = (p, size = 'w500') => (p ? `${IMG}/${size}${p}` : undefined);
+const year = (s) => (s ? s.split('-')[0] : undefined);
+
+export function preview(i, type, imdbId) {
+  return {
+    id: imdbId, type,
+    name: i.title || i.name,
+    poster: img(i.poster_path),
+    description: i.overview || undefined,
+    releaseInfo: year(i.release_date || i.first_air_date),
+    imdbRating: i.vote_average ? i.vote_average.toFixed(1) : undefined,
+  };
+}
+
+export function buildMeta(d, type, imdbId) {
+  const start = d.release_date || d.first_air_date;
+  let releaseInfo = year(start);
+  if (type === 'series' && releaseInfo) {
+    const end = year(d.last_air_date);
+    releaseInfo = d.status === 'Ended' || d.status === 'Canceled'
+      ? (end && end !== releaseInfo ? `${releaseInfo}-${end}` : releaseInfo)
+      : `${releaseInfo}-`;
+  }
+  const m = {
+    id: imdbId, type,
+    name: d.title || d.name,
+    poster: img(d.poster_path),
+    background: img(d.backdrop_path, 'w1280'),
+    description: d.overview || undefined,
+    releaseInfo,
+    released: start ? new Date(start).toISOString() : undefined,
+    imdbRating: d.vote_average ? d.vote_average.toFixed(1) : undefined,
+    genres: (d.genres || []).map((g) => g.name),
+    runtime: type === 'movie' && d.runtime ? `${d.runtime} min` : undefined,
+  };
+  const dir = (d.credits?.crew || []).filter((p) => p.job === 'Director').map((p) => p.name);
+  const cast = (d.credits?.cast || []).slice(0, 5).map((p) => p.name);
+  if (dir.length) m.director = dir;
+  if (cast.length) m.cast = cast;
+  return m;
+}

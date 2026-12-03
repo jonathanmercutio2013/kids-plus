@@ -1,0 +1,61 @@
+# Kids+ (ES/EN)
+
+**Catálogos de películas y series aptos para niños en Stremio y Nuvio, por edad, en español o inglés.**
+[Read in English](README.md) · [Guía para padres](docs/guia-padres.md)
+
+👉 **Instalar:** https://kids-plus.jonathanmercutio.workers.dev/configure
+
+En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la respuesta suele ser una lista larga de ajustes. Con Kids+ se reduce a tres addons en el perfil de los niños:
+
+| Addon | Qué hace |
+|---|---|
+| **Kids+** (este) | Filas del inicio y búsqueda, filtradas por edad |
+| Un addon de fuentes (p. ej. tu propia configuración de AIOStreams) | Reproduce lo que muestra Kids+ |
+| OpenSubtitles v3 (opcional) | Subtítulos cuando algo no está doblado |
+
+## Qué hace Kids+
+
+- **Bandas de edad:** 0+, 6+, 9+, 12+, con la clasificación oficial de EE. UU. que publica TMDB:
+
+  | Banda | Películas | Series | Géneros por defecto |
+  |---|---|---|---|
+  | 0+ | G | TV-Y | Animación, infantil/familia |
+  | 6+ | G, PG | TV-Y, TV-Y7, TV-G | Animación, infantil/familia |
+  | 9+ | G, PG | + TV-PG | + aventura, fantasía, comedia (películas) |
+  | 12+ | hasta PG-13 | hasta TV-14 | cualquiera (solo clasificación) |
+
+- **Excluye lo que TMDB etiqueta como terror o crimen** (películas), crimen y misterio (series), además de programas de entrevistas, reality, noticias y telenovelas. Por debajo de 12+ también bloquea bélico y suspenso. TMDB no tiene género de terror para series, así que una serie de miedo clasificada dentro de la banda y etiquetada, por ejemplo, como ciencia ficción, podría aparecer.
+- **Lo que no tiene clasificación queda fuera.** Una película aparece solo si *todas* sus clasificaciones de EE. UU. están permitidas, así que una PG con versión R queda fuera.
+- **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
+- **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
+- **Títulos y sinopsis** en español latino, español de España o inglés.
+
+## Qué no hace
+
+- **No da fuentes** para reproducir. Se combina con un addon de fuentes.
+- **No puede ocultar otros addons.** Los addons de Stremio/Nuvio pueden agregar contenido, pero no restringir la app. Mantén limpio el perfil infantil (ver la [guía para padres](docs/guia-padres.md)).
+- **Ningún filtro es perfecto.** Depende de los datos de clasificación y género de TMDB (por ejemplo, un video "Squid Game: Fireplace" clasificado G y etiquetado como familiar puede salir en la búsqueda). Kids+ ayuda, pero no reemplaza la supervisión de un adulto.
+
+## Privacidad y tu clave de TMDB
+
+Cada familia usa **su propia clave gratuita de TMDB**. La página de configuración la comprueba con TMDB y arma un enlace de instalación con tus ajustes y tu clave **cifrados (AES-GCM) dentro del enlace**. No se guarda nada en el servidor y los registros de peticiones están apagados, pero quien opera el servidor tiene el secreto para descifrar los enlaces; si prefieres, aloja tu propia copia. Trata tu enlace como una contraseña. Para invalidar un enlace perdido, regenera tu clave en TMDB.
+
+## Alojarlo tú mismo (Cloudflare Workers, plan gratis)
+
+```bash
+git clone <este repo> && cd kids-plus
+npm install
+openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
+npx wrangler deploy
+npm test        # 25 pruebas, TMDB simulado
+```
+
+Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.
+
+El plan gratis da 100.000 peticiones al día. Las respuestas se guardan en caché por edad, idioma y petición normalizada, así que las filas populares se comparten entre familias. Hay límites por IP para crear enlaces (10/min) y para las rutas del addon (120/min).
+
+## Créditos y licencia
+
+MIT. Fork de [Kids Content](https://github.com/manuelford/stremio-kids-addon) de Manuel Ford, adaptado a Cloudflare Workers, bilingüe y configurable, con filtros más estrictos.
+
+Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.
