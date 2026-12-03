@@ -1,29 +1,45 @@
-# Guía para padres: perfil infantil en Nuvio (y Stremio) con Kids+
+# Guía para padres: perfil infantil con Kids+ en Nuvio o Stremio
 
-Unos 15 minutos. Al final tendrás un perfil donde los niños solo ven y encuentran contenido para su edad.
+Unos 20 minutos. Al final los niños tendrán su propio espacio, donde solo ven y encuentran contenido para su edad.
 
 > Ningún filtro es perfecto. Kids+ usa la clasificación oficial de EE. UU. de TMDB y puede haber errores en esos datos. Revisa de vez en cuando lo que ven.
 
-## Por qué Nuvio
+## La regla principal: los niños nunca usan tu perfil
 
-Nuvio tiene **perfiles con PIN**, y cada perfil tiene sus propios addons. Stremio no tiene perfiles, y su catálogo oficial (Cinemeta) no se puede desinstalar desde la app, así que su búsqueda muestra todo. Si usas Stremio, crea una **cuenta aparte** para los niños y lee el punto 6.
+Antes de instalar nada, crea **un espacio aparte para los niños**: un **perfil** en Nuvio o una **cuenta** en Stremio. Los addons van por perfil (Nuvio) o por cuenta (Stremio). Si los niños usan los tuyos, verán todo lo que tú tienes instalado, y Kids+ no lo puede ocultar.
 
-## 1. Crea el perfil de los niños
+| | Nuvio | Stremio |
+|---|---|---|
+| Espacio de los niños | Perfil dentro de tu cuenta | Cuenta aparte (otro correo) |
+| PIN para perfiles de adultos | Sí | No existe |
+| Catálogo que no se puede quitar | Ninguno | Cinemeta (filas "Populares" y búsqueda sin filtro) |
+| Resultado | Solo ven lo que filtra Kids+ | Kids+ suma filas infantiles, pero Cinemeta sigue mostrando todo |
 
-En Nuvio, crea un perfil nuevo vacío, que no copie nada del tuyo.
+**Recomendación:** usa Nuvio si puedes. Con Stremio, Kids+ ayuda, pero no logra un perfil cerrado (ver [Opción B](#opción-b-stremio-paso-a-paso)).
 
-## 2. Instala Kids+
+---
+
+## Parte común: lo que necesitas para ambas apps
+
+### 1. Tu clave gratuita de TMDB
+
+1. Crea una cuenta en [themoviedb.org](https://www.themoviedb.org/signup) y confirma tu correo.
+2. Entra a tu perfil → **Configuración** → **API**.
+3. Solicita una clave de tipo **Developer**, para uso personal, y llena el formulario.
+4. Copia la **Clave de la API** (32 caracteres) o el **Token de acceso de lectura** (el largo que empieza por `eyJ`). Sirve cualquiera de los dos.
+
+### 2. Tu enlace de Kids+
 
 1. Abre https://kids-plus.jonathanmercutio.workers.dev/configure.
-2. Pega tu clave gratuita de TMDB. Se consigue en themoviedb.org → Configuración → API.
-3. Elige la edad (0+, 6+, 9+, 12+) y el idioma.
-4. Copia el enlace. En Nuvio, entra al perfil de los niños → Configuración → Addons → agregar addon → pega el enlace.
+2. Pega tu clave de TMDB.
+3. Elige la edad (0+, 6+, 9+, 12+) y el idioma de los títulos.
+4. Al final verás tu enlace, el botón **Instalar en Stremio** y el botón **Copiar enlace**.
 
-Guarda el enlace como si fuera una contraseña: lleva tu clave de TMDB cifrada. Cuando crezcan, crea un enlace nuevo con más edad y reemplaza el anterior.
+Guarda el enlace como si fuera una contraseña: lleva tu clave de TMDB cifrada.
 
-## 3. Agrega un addon de fuentes (para reproducir)
+### 3. Un addon de fuentes (para reproducir)
 
-Kids+ solo muestra catálogos. Para reproducir necesitas un addon de fuentes, normalmente con un servicio de debrid. Lo más cómodo es **tu propia configuración de AIOStreams** ([proyecto](https://github.com/Viren070/AIOStreams), con instancias públicas). Al configurarla:
+Kids+ solo muestra catálogos. Para reproducir necesitas un addon de fuentes, normalmente con un servicio de debrid. Lo más cómodo es **una configuración de AIOStreams solo para los niños** ([proyecto](https://github.com/Viren070/AIOStreams), con instancias públicas). Al configurarla:
 
 - Activa solo los recursos **stream** y **subtitles**. Desactiva catálogos y fichas (meta), porque si no se saltan el filtro de edad.
 - En idiomas preferidos pon el tuyo primero (por ejemplo "Latino" y luego "Spanish").
@@ -32,26 +48,61 @@ Kids+ solo muestra catálogos. Para reproducir necesitas un addon de fuentes, no
 
 **No compartas tu enlace de AIOStreams**: lleva tu clave de debrid.
 
-## 4. Subtítulos (opcional)
+### 4. Subtítulos (opcional)
 
 OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Sirve para cuando algo no está doblado.
 
-## 5. Cierra las puertas
+---
 
-- **Deja solo esos 3 addons** en el perfil infantil. Cualquier otro catálogo trae su propia búsqueda sin filtro.
-- **Pon PIN a los perfiles de adultos**, para que no puedan cambiarse a ellos.
-- **Nuvio en TV:** en el perfil infantil, Configuración → **Enriquecimiento TMDB → apagado**. Si está encendido, el reparto (con la filmografía de cada actor) y "Más como esto" muestran títulos sin filtrar. Kids+ igual impide abrirlos, pero se ven los pósters.
-- **Reinicia la app por completo** después de cambiar ajustes. La app guarda en memoria las fichas ya abiertas.
+## Opción A: Nuvio paso a paso
 
-## 6. Si usas Stremio
+1. **Entra a Nuvio con tu cuenta.** Así los perfiles y sus addons se sincronizan entre tus dispositivos.
+2. **Ponle PIN a tu perfil** y a cualquier otro perfil de adultos, desde la edición de cada perfil. Sin PIN, los niños pueden cambiarse a tu perfil.
+3. **Crea el perfil de los niños.** En la pantalla de perfiles elige agregar perfil, y ponle nombre y avatar. Debe quedar **vacío**: si la app ofrece copiar los addons de otro perfil, no lo actives.
+4. **Entra al perfil de los niños** → **Configuración** → **Addons**.
+5. **Quita cualquier addon** que ya aparezca en ese perfil.
+6. **Agrega Kids+:** usa la opción de agregar addon y pega tu enlace de Kids+.
+7. **Agrega tu addon de fuentes y, si quieres, OpenSubtitles**, de la misma forma.
+8. **Revisa que queden solo esos 2 o 3 addons.** Cualquier otro catálogo trae su propia búsqueda sin filtro.
+9. **Solo en Nuvio para TV:** en el perfil de los niños, Configuración → **Enriquecimiento TMDB → apagado**. Si está encendido, el reparto (con la filmografía de cada actor) y "Más como esto" muestran pósters sin filtrar. Kids+ igual impide abrirlos, pero se ven.
+10. **Cierra la app por completo y vuelve a abrirla.** La app guarda en memoria las fichas que ya se abrieron.
 
-- Usa una **cuenta de Stremio solo para los niños**.
-- Cinemeta no se puede desinstalar desde la app y su búsqueda no está filtrada. Algunas herramientas de la comunidad permiten ocultar sus catálogos; úsalas bajo tu responsabilidad.
+**Prueba en Nuvio:**
 
-## Prueba final
-
-1. Busca "Deadpool", "Chucky" y "Juego del Calamar": no debe salir nada.
+1. En el perfil de los niños, busca "Deadpool", "Chucky" y "Juego del Calamar": no debe salir nada.
 2. Abre una película infantil y un episodio de una serie: deben aparecer fuentes en tu idioma.
-3. Intenta cambiarte a un perfil de adulto: debe pedir PIN.
+3. Intenta cambiarte a un perfil de adultos: debe pedir PIN.
 
-¿Algo se coló? Abre un issue en GitHub con el nombre del título y la edad elegida.
+---
+
+## Opción B: Stremio paso a paso
+
+Stremio no tiene perfiles: el espacio de los niños es **otra cuenta**.
+
+1. **Crea una cuenta de Stremio para los niños.** Hazlo en [stremio.com](https://www.stremio.com/register) o desde la app, con un correo distinto al tuyo. Con Gmail sirve `tucorreo+ninos@gmail.com`: es otra cuenta para Stremio, pero los correos te llegan a tu misma bandeja. Usa una contraseña que los niños no sepan.
+2. **En el dispositivo de los niños, cierra tu sesión** (Configuración → Cerrar sesión) y entra con la cuenta nueva. No guardes tu contraseña en ese dispositivo.
+3. **Instala Kids+.** Abre la página de configuración en ese mismo dispositivo y pulsa **Instalar en Stremio**. Si el botón no abre la app, copia el enlace y en Stremio ve a **Addons**, pégalo en el buscador de arriba y pulsa **Instalar**.
+4. **Instala tu addon de fuentes** de la misma forma. OpenSubtitles v3 suele venir instalado; si no, agrégalo.
+5. **Revisa Addons → Instalados** y desinstala todo lo que no sean Kids+, tus fuentes y OpenSubtitles. Cinemeta y algunos addons del sistema no se pueden desinstalar.
+6. **Ordena los addons** para que Kids+ quede de primero, y así sus filas salgan arriba en el inicio. En Stremio el orden de las filas sigue el orden de los addons.
+
+**Lo que Stremio no deja cerrar:**
+
+- **Cinemeta sigue activo.** Sus filas de "Populares" aparecen en el inicio y su búsqueda muestra todo, aunque Kids+ esté instalado. Algunas herramientas de la comunidad permiten ocultar sus catálogos; úsalas bajo tu responsabilidad.
+- **No hay PIN.** Si los niños saben tu contraseña o el dispositivo tiene tu sesión abierta, pueden entrar a tu cuenta.
+
+**Prueba en Stremio:**
+
+1. En el inicio deben aparecer las filas de Kids+ con títulos para la edad elegida.
+2. Abre una película infantil y un episodio de una serie: deben aparecer fuentes en tu idioma.
+3. Al buscar "Deadpool", **los resultados de Kids+ deben salir vacíos**. Los de Cinemeta sí van a aparecer: es la limitación de arriba.
+
+---
+
+## Cuando crezcan
+
+Crea un enlace nuevo en la página de configuración con más edad. Instálalo en el perfil o la cuenta de los niños y **desinstala el anterior**.
+
+## ¿Algo se coló?
+
+Abre un issue en GitHub con el nombre del título, la app y la edad elegida.
