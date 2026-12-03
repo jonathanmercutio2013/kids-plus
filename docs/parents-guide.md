@@ -6,11 +6,11 @@ About 20 minutes. By the end, the kids will have their own space where they only
 
 ## The main rule: kids never use your profile
 
-Before installing anything, create **a separate space for the kids**: a **profile** in Nuvio, and in Stremio a **profile** or a separate **account** (see Option B). If the kids use your space, they see everything you have installed, and Kids+ can't hide it.
+Before installing anything, create **a kids profile**, in Nuvio or Stremio. In both apps each profile has its own addons. If the kids use your space, they see everything you have installed, and Kids+ can't hide it.
 
 | | Nuvio | Stremio |
 |---|---|---|
-| Kids' space | A profile inside your account | A profile (up to 3 free since Nov 2026) or a separate account |
+| Kids' space | A profile inside your account | A profile inside your account (up to 3 free since Nov 2026) |
 | PIN for adult profiles | Yes | Not confirmed |
 | Catalog you can't remove | None | Cinemeta ("Popular" rows and unfiltered search) |
 | Result | They only see what Kids+ filters | Kids+ adds kids rows, but Cinemeta still shows everything |
@@ -77,7 +77,7 @@ OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Useful when
 
 ## Option B: Stremio step by step
 
-Since November 2026 Stremio includes [up to 3 free profiles](https://blog.stremio.com/black-friday-deal-and-new-free-features/) on all platforms (update the app). Stremio hasn't said whether each profile has its own addons or whether profiles can have a PIN, so run this check first:
+Since November 2026 Stremio includes [up to 3 free profiles](https://blog.stremio.com/black-friday-deal-and-new-free-features/) on all platforms (update the app). Each profile has its own addons: what you install on the kids profile doesn't show up on yours. If your Stremio is an older version without profiles, update it or use a separate account. Just in case, run this check first:
 
 **0. Profile or separate account?**
 

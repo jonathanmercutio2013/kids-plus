@@ -6,11 +6,11 @@ Unos 20 minutos. Al final los niños tendrán su propio espacio, donde solo ven 
 
 ## La regla principal: los niños nunca usan tu perfil
 
-Antes de instalar nada, crea **un espacio aparte para los niños**: un **perfil** en Nuvio, y en Stremio un **perfil** o una **cuenta** aparte (ver la Opción B). Si los niños usan tu espacio, verán todo lo que tú tienes instalado, y Kids+ no lo puede ocultar.
+Antes de instalar nada, crea **un perfil para los niños**, en Nuvio o en Stremio. En las dos apps cada perfil tiene sus propios addons. Si los niños usan tu espacio, verán todo lo que tú tienes instalado, y Kids+ no lo puede ocultar.
 
 | | Nuvio | Stremio |
 |---|---|---|
-| Espacio de los niños | Perfil dentro de tu cuenta | Perfil (hasta 3 gratis desde nov. 2026) o cuenta aparte |
+| Espacio de los niños | Perfil dentro de tu cuenta | Perfil dentro de tu cuenta (hasta 3 gratis desde nov. 2026) |
 | PIN para perfiles de adultos | Sí | Sin confirmar |
 | Catálogo que no se puede quitar | Ninguno | Cinemeta (filas "Populares" y búsqueda sin filtro) |
 | Resultado | Solo ven lo que filtra Kids+ | Kids+ suma filas infantiles, pero Cinemeta sigue mostrando todo |
@@ -77,7 +77,7 @@ OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Sirve para 
 
 ## Opción B: Stremio paso a paso
 
-Desde noviembre de 2026 Stremio incluye [hasta 3 perfiles gratis](https://blog.stremio.com/black-friday-deal-and-new-free-features/) en todas las plataformas (actualiza la app). Stremio no ha publicado si cada perfil tiene sus propios addons ni si los perfiles llevan PIN, así que haz esta prueba primero:
+Desde noviembre de 2026 Stremio incluye [hasta 3 perfiles gratis](https://blog.stremio.com/black-friday-deal-and-new-free-features/) en todas las plataformas (actualiza la app). Cada perfil tiene sus propios addons: lo que instales en el perfil de los niños no aparece en el tuyo. Si tu Stremio es una versión antigua sin perfiles, actualízalo o usa una cuenta aparte. Por si acaso, haz esta prueba primero:
 
 **0. ¿Perfil o cuenta aparte?**
 
