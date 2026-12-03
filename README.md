@@ -10,7 +10,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 | Addon | What it does |
 |---|---|
 | **Kids+** (this one) | Home rows and search, filtered by age |
-| A streams addon (e.g. your own AIOStreams config) | Plays what Kids+ shows |
+| A streams addon (e.g. your own AIOStreams config) with a **paid debrid service**, from about €3/mo ([comparison](docs/parents-guide.md#3-a-debrid-service-paid)) | Plays what Kids+ shows |
 | OpenSubtitles v3 (optional) | Subtitles when something isn't dubbed |
 
 ## What Kids+ does

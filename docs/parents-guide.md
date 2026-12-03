@@ -37,10 +37,37 @@ Before installing anything, create **a kids profile**, in Nuvio or Stremio. In b
 
 Keep the link like a password: it carries your TMDB key, encrypted.
 
-### 3. A streams addon (to play)
+### 3. A debrid service (paid)
 
-Kids+ only shows catalogs. To play titles you need a streams addon, usually with a debrid service. The easiest option is **an AIOStreams configuration just for the kids** ([project](https://github.com/Viren070/AIOStreams), with public instances). When you set it up:
+To play titles you need a **debrid service**. It's a subscription of a few euros a month that downloads the video on its servers and delivers it to you fast, without buffering. **Kids+ doesn't include it and it isn't free.** You pay the service you choose directly, and its key goes into AIOStreams (step 4). Without debrid, AIOStreams finds almost no playable streams.
 
+All of these work with AIOStreams:
+
+| Service | Approx. price | Billing | Free plan | Good to know |
+|---|---|---|---|---|
+| [Real-Debrid](https://real-debrid.com) | €3 for 15 days, €4 for 30, €9 for 90, €16 for 180 | Prepaid, no auto-renewal | No | The most popular, with the most cached content. It only allows streaming from **one IP at a time**: fine at home, but if someone streams on a phone away from home while the kids watch on the TV, it can cut out. |
+| [TorBox](https://torbox.app) | Essential $3/mo, Standard $5, Pro $10 | Monthly or yearly subscription | Yes, very limited | A good Real-Debrid alternative. The free plan is enough to try it. |
+| [AllDebrid](https://alldebrid.com) | About €3/mo; longer packs work out cheaper | Subscription or packs | No | Similar to Real-Debrid. |
+| [Debrid-Link](https://debrid-link.com) | From €3 for 15 days up to about €25 for 300 days | Packs | No | Has a daily download cap. |
+| [Premiumize](https://www.premiumize.me) | About €10/mo, less if paid yearly | Subscription | No | The priciest, but includes cloud storage and a VPN. |
+
+Prices checked in December 2026 on comparison sites, not the official pages. They change often: confirm on each service's website before paying.
+
+**Which one?** If unsure, start with **Real-Debrid 30 days (€4)**, or try **TorBox** for free. If your household streams from several places at once, look at TorBox or AllDebrid.
+
+To connect it:
+
+1. Create the account with the service and pay for the plan.
+2. Copy your **API key**. It's usually under "My account" or in a section called API.
+3. Paste it into AIOStreams, in the services section, when you set it up (step 4).
+
+**Your debrid key is like a password:** don't share it, and don't share your AIOStreams link, which uses it.
+
+### 4. A streams addon (to play)
+
+Kids+ only shows catalogs. To play what it shows you need a streams addon connected to your debrid. The easiest option is **an AIOStreams configuration just for the kids** ([project](https://github.com/Viren070/AIOStreams), with public instances). When you set it up:
+
+- **Put your debrid key in the services section.** It won't work without it.
 - Enable only the **stream** and **subtitles** resources. Turn off catalogs and meta, otherwise they bypass the age filter.
 - Put your language first in preferred languages.
 - Don't include personal-library addons or third-party catalogs.
@@ -48,7 +75,7 @@ Kids+ only shows catalogs. To play titles you need a streams addon, usually with
 
 **Don't share your AIOStreams link**: it carries your debrid key.
 
-### 4. Subtitles (optional)
+### 5. Subtitles (optional)
 
 OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Useful when something isn't dubbed.
 

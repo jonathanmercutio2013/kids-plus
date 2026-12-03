@@ -37,10 +37,37 @@ Antes de instalar nada, crea **un perfil para los niños**, en Nuvio o en Stremi
 
 Guarda el enlace como si fuera una contraseña: lleva tu clave de TMDB cifrada.
 
-### 3. Un addon de fuentes (para reproducir)
+### 3. Un servicio de debrid (de pago)
 
-Kids+ solo muestra catálogos. Para reproducir necesitas un addon de fuentes, normalmente con un servicio de debrid. Lo más cómodo es **una configuración de AIOStreams solo para los niños** ([proyecto](https://github.com/Viren070/AIOStreams), con instancias públicas). Al configurarla:
+Para reproducir necesitas un **servicio de debrid**. Es una suscripción de pocos euros al mes que descarga el video en sus servidores y te lo entrega rápido y sin cortes. **Kids+ no lo incluye y no es gratis.** Lo pagas tú directamente al servicio que elijas, y su clave se pone en AIOStreams (paso 4). Sin debrid, AIOStreams casi no encuentra fuentes que se puedan reproducir.
 
+Todos estos funcionan con AIOStreams:
+
+| Servicio | Precio aproximado | Forma de pago | Plan gratis | Para tener en cuenta |
+|---|---|---|---|---|
+| [Real-Debrid](https://real-debrid.com) | €3 por 15 días, €4 por 30, €9 por 90, €16 por 180 | Prepago, no se renueva solo | No | El más usado y con más contenido en caché. Solo permite reproducir desde **una IP a la vez**: en casa no hay problema, pero si alguien ve desde el celular fuera de casa mientras los niños ven en la TV, puede cortarse. |
+| [TorBox](https://torbox.app) | Essential $3/mes, Standard $5, Pro $10 | Suscripción mensual o anual | Sí, muy limitado | Buena alternativa a Real-Debrid. El plan gratis sirve para probar. |
+| [AllDebrid](https://alldebrid.com) | Unos €3/mes; los paquetes largos salen más baratos | Suscripción o paquetes | No | Similar a Real-Debrid. |
+| [Debrid-Link](https://debrid-link.com) | Desde €3 por 15 días hasta unos €25 por 300 días | Paquetes | No | Tiene un límite de descarga diario. |
+| [Premiumize](https://www.premiumize.me) | Unos €10/mes, o menos pagando el año | Suscripción | No | El más caro, pero incluye almacenamiento en la nube y VPN. |
+
+Precios consultados en diciembre de 2026 en páginas comparativas, no en las oficiales. Cambian seguido: confírmalos en la web de cada servicio antes de pagar.
+
+**¿Cuál elegir?** Si no sabes, empieza con **Real-Debrid 30 días (€4)**, o prueba gratis con **TorBox**. Si en tu casa ven desde varios lugares a la vez, mira TorBox o AllDebrid.
+
+Para conectarlo:
+
+1. Crea la cuenta en el servicio y paga el plan.
+2. Copia tu **clave de API**. Suele estar en "Mi cuenta" o en una sección llamada API.
+3. Pégala en AIOStreams, en la sección de servicios, al configurarlo (paso 4).
+
+**Tu clave de debrid es como una contraseña:** no la compartas, ni compartas tu enlace de AIOStreams, que la usa.
+
+### 4. Un addon de fuentes (para reproducir)
+
+Kids+ solo muestra catálogos. Para reproducir lo que muestra necesitas un addon de fuentes conectado a tu debrid. Lo más cómodo es **una configuración de AIOStreams solo para los niños** ([proyecto](https://github.com/Viren070/AIOStreams), con instancias públicas). Al configurarla:
+
+- **Pon tu clave de debrid en la sección de servicios.** Sin eso no funciona.
 - Activa solo los recursos **stream** y **subtitles**. Desactiva catálogos y fichas (meta), porque si no se saltan el filtro de edad.
 - En idiomas preferidos pon el tuyo primero (por ejemplo "Latino" y luego "Spanish").
 - No incluyas addons de biblioteca personal ni catálogos de terceros.
@@ -48,7 +75,7 @@ Kids+ solo muestra catálogos. Para reproducir necesitas un addon de fuentes, no
 
 **No compartas tu enlace de AIOStreams**: lleva tu clave de debrid.
 
-### 4. Subtítulos (opcional)
+### 5. Subtítulos (opcional)
 
 OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Sirve para cuando algo no está doblado.
 

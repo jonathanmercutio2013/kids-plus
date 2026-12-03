@@ -10,7 +10,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 | Addon | Qué hace |
 |---|---|
 | **Kids+** (este) | Filas del inicio y búsqueda, filtradas por edad |
-| Un addon de fuentes (p. ej. tu propia configuración de AIOStreams) | Reproduce lo que muestra Kids+ |
+| Un addon de fuentes (p. ej. tu propia configuración de AIOStreams) con un **servicio de debrid de pago**, desde unos €3/mes ([comparativa](docs/guia-padres.md#3-un-servicio-de-debrid-de-pago)) | Reproduce lo que muestra Kids+ |
 | OpenSubtitles v3 (opcional) | Subtítulos cuando algo no está doblado |
 
 ## Qué hace Kids+
