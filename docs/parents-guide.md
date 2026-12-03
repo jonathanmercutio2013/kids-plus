@@ -91,7 +91,13 @@ Since November 2026 Stremio includes [up to 3 free profiles](https://blog.stremi
 2. **On the kids' device, sign out** (separate account only) (Settings → Log out) and sign in with the new account. Don't save your password on that device.
 3. **Install Kids+.** Open the setup page on that same device and press **Install in Stremio**. If the button doesn't open the app, copy the link, go to **Addons** in Stremio, paste it into the search box at the top and press **Install**.
 4. **Install your streams addon** the same way. OpenSubtitles v3 usually comes preinstalled; if not, add it.
-5. **Check Addons → Installed** and uninstall everything except Kids+, your streams addon and OpenSubtitles. Cinemeta and some system addons can't be uninstalled.
+5. **Check Addons → Installed** and uninstall everything except Kids+, your streams addon and OpenSubtitles. A new account comes with several default addons:
+   - **YouTube:** uninstall it. Its search shows any channel, unfiltered.
+   - **Public Domain Movies:** uninstall it. They're old, unrated movies, some of them horror.
+   - **WatchHub:** uninstall it. It only links out to Netflix, Amazon and other services and adds nothing to a kids profile.
+   - **OpenSubtitles** (the official one) and **OpenSubtitles v3:** one is enough; keep OpenSubtitles v3.
+   - **Local Files:** it only plays files on that device; you can keep it.
+   - **Cinemeta:** can't be uninstalled (see below).
 6. **Reorder the addons** so Kids+ is first and its rows show at the top of the home screen. In Stremio, home rows follow the addon order.
 
 **What Stremio won't let you lock down:**

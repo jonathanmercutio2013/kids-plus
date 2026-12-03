@@ -91,7 +91,13 @@ Desde noviembre de 2026 Stremio incluye [hasta 3 perfiles gratis](https://blog.s
 2. **En el dispositivo de los niños, cierra tu sesión** (solo con cuenta aparte) (Configuración → Cerrar sesión) y entra con la cuenta nueva. No guardes tu contraseña en ese dispositivo.
 3. **Instala Kids+.** Abre la página de configuración en ese mismo dispositivo y pulsa **Instalar en Stremio**. Si el botón no abre la app, copia el enlace y en Stremio ve a **Addons**, pégalo en el buscador de arriba y pulsa **Instalar**.
 4. **Instala tu addon de fuentes** de la misma forma. OpenSubtitles v3 suele venir instalado; si no, agrégalo.
-5. **Revisa Addons → Instalados** y desinstala todo lo que no sean Kids+, tus fuentes y OpenSubtitles. Cinemeta y algunos addons del sistema no se pueden desinstalar.
+5. **Revisa Addons → Instalados** y desinstala todo lo que no sean Kids+, tus fuentes y OpenSubtitles. Una cuenta nueva trae varios addons por defecto:
+   - **YouTube:** desinstálalo. Su búsqueda muestra cualquier canal, sin filtro.
+   - **Public Domain Movies:** desinstálalo. Son películas antiguas sin clasificación, incluidas algunas de terror.
+   - **WatchHub:** desinstálalo. Solo enlaza a Netflix, Amazon y otros servicios, y no aporta nada al perfil infantil.
+   - **OpenSubtitles** (el oficial) y **OpenSubtitles v3:** basta con uno; deja OpenSubtitles v3.
+   - **Local Files:** solo reproduce archivos de ese dispositivo; puedes dejarlo.
+   - **Cinemeta:** no se puede desinstalar (ver abajo).
 6. **Ordena los addons** para que Kids+ quede de primero, y así sus filas salgan arriba en el inicio. En Stremio el orden de las filas sigue el orden de los addons.
 
 **Lo que Stremio no deja cerrar:**
