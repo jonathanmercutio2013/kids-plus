@@ -151,4 +151,4 @@ Create a new link on the setup page with a higher age. Install it on the kids' p
 
 ## Did something slip through?
 
-Open a GitHub issue with the title, the app and the age you picked.
+[Open a GitHub issue](https://github.com/jonathanmercutio2013/kids-plus/issues) with the title, the app and the age you picked.

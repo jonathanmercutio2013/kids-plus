@@ -89,7 +89,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
-  <p><a href="https://github.com/" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT</p>
+  <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT</p>
 </footer>
 <script src="/assets/app.js"></script>
 </body>

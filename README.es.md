@@ -43,7 +43,7 @@ Cada familia usa **su propia clave gratuita de TMDB**. La página de configuraci
 ## Alojarlo tú mismo (Cloudflare Workers, plan gratis)
 
 ```bash
-git clone <este repo> && cd kids-plus
+git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
