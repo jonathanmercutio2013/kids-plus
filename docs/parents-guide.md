@@ -11,7 +11,7 @@ Before installing anything, create **a kids profile**, in Nuvio or Stremio. In b
 | | Nuvio | Stremio |
 |---|---|---|
 | Kids' space | A profile inside your account | A profile inside your account (up to 3 free since Nov 2026) |
-| PIN for adult profiles | Yes | Not confirmed |
+| PIN for adult profiles | Yes | Yes (4 digits) |
 | Catalog you can't remove | None | Cinemeta ("Popular" rows and unfiltered search) |
 | Result | They only see what Kids+ filters | Kids+ adds kids rows, but Cinemeta still shows everything |
 
@@ -77,39 +77,40 @@ OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Useful when
 
 ## Option B: Stremio step by step
 
-Since November 2026 Stremio includes [up to 3 free profiles](https://blog.stremio.com/black-friday-deal-and-new-free-features/) on all platforms (update the app). Each profile has its own addons: what you install on the kids profile doesn't show up on yours. If your Stremio is an older version without profiles, update it or use a separate account. Just in case, run this check first:
+Since November 2026 Stremio includes [up to 3 free profiles](https://blog.stremio.com/black-friday-deal-and-new-free-features/) on all platforms. Update the app. Each profile has its own addons, and profiles support a 4-digit PIN.
 
-**0. Profile or separate account?**
+Menu names below come from the Stremio web app and may differ slightly by app and language.
 
-1. Create a kids profile and install any addon on it.
-2. Go back to your profile and look at your installed addons.
-   - **If that addon isn't on your profile**, addons are per profile: follow the steps below inside the kids profile and skip steps 1 and 2.
-   - **If it is**, addons are shared across the account and a profile won't work. Uninstall that addon and use a separate account, starting at step 1.
-3. If profiles support a PIN, put one on your profile.
-
-1. **Create a Stremio account for the kids** (only if step 0 says so). Do it at [stremio.com](https://www.stremio.com/register) or in the app, with an email other than yours. With Gmail, `youremail+kids@gmail.com` works: Stremio sees a different account, but the emails land in your own inbox. Use a password the kids don't know.
-2. **On the kids' device, sign out** (separate account only) (Settings → Log out) and sign in with the new account. Don't save your password on that device.
-3. **Install Kids+.** Open the setup page on that same device and press **Install in Stremio**. If the button doesn't open the app, copy the link, go to **Addons** in Stremio, paste it into the search box at the top and press **Install**.
-4. **Install your streams addon** the same way. OpenSubtitles v3 usually comes preinstalled; if not, add it.
-5. **Check Addons → Installed** and uninstall everything except Kids+, your streams addon and OpenSubtitles. A new account comes with several default addons:
+1. **Put a PIN on your profile** from **Manage Profiles** → your profile → **Set a PIN**. Without a PIN, kids can switch to your profile.
+2. **Create the kids profile** with **Add profile**:
+   - Leave **"Clone addons" off**, so it doesn't copy your addons.
+   - Leave **"Allow profile to manage addons" off**. That way the kids can't install or remove addons; you manage them from your profile.
+3. **From your profile**, go to **Manage Profiles** → the kids profile → **Profile addons**. That's where you install and uninstall that profile's addons. If the profile lacks the permission, you'll see its uninstall buttons disabled when you're inside it.
+4. **Install Kids+:** copy your Kids+ link and add it under **Profile addons**. Alternatively, briefly turn on the manage-addons permission, open the kids profile, press **Install in Stremio** on the setup page, then turn the permission off again.
+5. **Install your streams addon** the same way. OpenSubtitles v3 usually comes preinstalled.
+6. **Uninstall what isn't needed.** A new profile comes with several default addons:
    - **YouTube:** uninstall it. Its search shows any channel, unfiltered.
    - **Public Domain Movies:** uninstall it. They're old, unrated movies, some of them horror.
    - **WatchHub:** uninstall it. It only links out to Netflix, Amazon and other services and adds nothing to a kids profile.
    - **OpenSubtitles** (the official one) and **OpenSubtitles v3:** one is enough; keep OpenSubtitles v3.
    - **Local Files:** it only plays files on that device; you can keep it.
-   - **Cinemeta:** can't be uninstalled (see below).
-6. **Reorder the addons** so Kids+ is first and its rows show at the top of the home screen. In Stremio, home rows follow the addon order.
+   - **Cinemeta:** it's a protected addon and can't be uninstalled (see below).
+7. **Reorder the addons** so Kids+ is first and its rows show at the top of the home screen. Stremio's organizer lets you order them separately for catalogs, search and streams: put Kids+ first in each.
+
+You don't need external "addon manager" tools that ask for your authKey. Those tools also only see the main account's addons, not each profile's.
+
+If your Stremio is an older version without profiles, update it. If you can't, create a separate account for the kids with another email. With Gmail, `youremail+kids@gmail.com` works and lands in your own inbox.
 
 **What Stremio won't let you lock down:**
 
-- **Cinemeta stays on.** Its "Popular" rows show on the home screen and its search shows everything, even with Kids+ installed. Stremio's new Addon Manager lets you order addons separately for catalogs, search and streams: put Kids+ first in each. Some community tools can hide Cinemeta's catalogs; use them at your own risk.
-- **Without a PIN, the profile isn't locked.** If Stremio profiles have no PIN, or the kids know your password, they can switch to your space.
+- **Cinemeta stays on.** Its "Popular" rows can show on the home screen, and its search shows everything even with Kids+ installed.
 
 **Stremio check:**
 
 1. The home screen should show the Kids+ rows with titles for the chosen age.
 2. Open a kids movie and a series episode: streams in your language should appear.
 3. When you search "Deadpool", **the Kids+ results should be empty**. Cinemeta's results will still appear: that's the limitation above.
+4. Try switching to your profile: it should ask for the PIN.
 
 ---
 

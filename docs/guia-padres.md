@@ -11,7 +11,7 @@ Antes de instalar nada, crea **un perfil para los niños**, en Nuvio o en Stremi
 | | Nuvio | Stremio |
 |---|---|---|
 | Espacio de los niños | Perfil dentro de tu cuenta | Perfil dentro de tu cuenta (hasta 3 gratis desde nov. 2026) |
-| PIN para perfiles de adultos | Sí | Sin confirmar |
+| PIN para perfiles de adultos | Sí | Sí (4 dígitos) |
 | Catálogo que no se puede quitar | Ninguno | Cinemeta (filas "Populares" y búsqueda sin filtro) |
 | Resultado | Solo ven lo que filtra Kids+ | Kids+ suma filas infantiles, pero Cinemeta sigue mostrando todo |
 
@@ -77,39 +77,40 @@ OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Sirve para 
 
 ## Opción B: Stremio paso a paso
 
-Desde noviembre de 2026 Stremio incluye [hasta 3 perfiles gratis](https://blog.stremio.com/black-friday-deal-and-new-free-features/) en todas las plataformas (actualiza la app). Cada perfil tiene sus propios addons: lo que instales en el perfil de los niños no aparece en el tuyo. Si tu Stremio es una versión antigua sin perfiles, actualízalo o usa una cuenta aparte. Por si acaso, haz esta prueba primero:
+Desde noviembre de 2026 Stremio incluye [hasta 3 perfiles gratis](https://blog.stremio.com/black-friday-deal-and-new-free-features/) en todas las plataformas. Actualiza la app. Cada perfil tiene sus propios addons, y los perfiles admiten un PIN de 4 dígitos.
 
-**0. ¿Perfil o cuenta aparte?**
+Los nombres de los menús salen de la versión web de Stremio y pueden variar un poco según la app y el idioma.
 
-1. Crea un perfil para los niños e instala en él un addon cualquiera.
-2. Vuelve a tu perfil y mira tus addons instalados.
-   - **Si ese addon no aparece en tu perfil**, los addons van por perfil: sigue los pasos de abajo dentro del perfil de los niños y sáltate los pasos 1 y 2.
-   - **Si aparece**, los addons se comparten en toda la cuenta y un perfil no sirve. Desinstala ese addon y usa una cuenta aparte, empezando por el paso 1.
-3. Si los perfiles permiten PIN, ponle uno a tu perfil.
-
-1. **Crea una cuenta de Stremio para los niños** (solo si el paso 0 lo indica). Hazlo en [stremio.com](https://www.stremio.com/register) o desde la app, con un correo distinto al tuyo. Con Gmail sirve `tucorreo+ninos@gmail.com`: es otra cuenta para Stremio, pero los correos te llegan a tu misma bandeja. Usa una contraseña que los niños no sepan.
-2. **En el dispositivo de los niños, cierra tu sesión** (solo con cuenta aparte) (Configuración → Cerrar sesión) y entra con la cuenta nueva. No guardes tu contraseña en ese dispositivo.
-3. **Instala Kids+.** Abre la página de configuración en ese mismo dispositivo y pulsa **Instalar en Stremio**. Si el botón no abre la app, copia el enlace y en Stremio ve a **Addons**, pégalo en el buscador de arriba y pulsa **Instalar**.
-4. **Instala tu addon de fuentes** de la misma forma. OpenSubtitles v3 suele venir instalado; si no, agrégalo.
-5. **Revisa Addons → Instalados** y desinstala todo lo que no sean Kids+, tus fuentes y OpenSubtitles. Una cuenta nueva trae varios addons por defecto:
+1. **Ponle PIN a tu perfil** desde **Administrar perfiles** → tu perfil → **Establezca un PIN**. Sin PIN, los niños pueden cambiarse a tu perfil.
+2. **Crea el perfil de los niños** con **Agregar perfil**:
+   - Deja **apagado "Clonar complementos"**, para que no copie tus addons.
+   - Deja **apagado "Permitir que el perfil administre complementos"**. Así los niños no pueden instalar ni quitar addons; los manejas tú desde tu perfil.
+3. **Desde tu perfil**, entra a **Administrar perfiles** → el perfil de los niños → **Complementos del perfil**. Ahí instalas y desinstalas los addons de ese perfil. Si el perfil no tiene permiso, entrando a él verás los botones de desinstalar desactivados.
+4. **Instala Kids+:** copia tu enlace de Kids+ y agrégalo en **Complementos del perfil**. Otra forma es activar un momento el permiso de administrar complementos, entrar al perfil de los niños, pulsar **Instalar en Stremio** en la página de configuración y volver a apagar el permiso.
+5. **Instala tu addon de fuentes** de la misma forma. OpenSubtitles v3 suele venir instalado.
+6. **Desinstala lo que no sirve.** Un perfil nuevo trae varios addons por defecto:
    - **YouTube:** desinstálalo. Su búsqueda muestra cualquier canal, sin filtro.
    - **Public Domain Movies:** desinstálalo. Son películas antiguas sin clasificación, incluidas algunas de terror.
    - **WatchHub:** desinstálalo. Solo enlaza a Netflix, Amazon y otros servicios, y no aporta nada al perfil infantil.
    - **OpenSubtitles** (el oficial) y **OpenSubtitles v3:** basta con uno; deja OpenSubtitles v3.
    - **Local Files:** solo reproduce archivos de ese dispositivo; puedes dejarlo.
-   - **Cinemeta:** no se puede desinstalar (ver abajo).
-6. **Ordena los addons** para que Kids+ quede de primero, y así sus filas salgan arriba en el inicio. En Stremio el orden de las filas sigue el orden de los addons.
+   - **Cinemeta:** es un addon protegido y no se puede desinstalar (ver abajo).
+7. **Ordena los addons** para que Kids+ quede de primero, y así sus filas salgan arriba en el inicio. El organizador de Stremio permite ordenarlos aparte para catálogos, búsqueda y fuentes: pon Kids+ de primero en cada uno.
+
+No necesitas herramientas externas de "addon manager" que piden tu authKey. Además, esas herramientas solo ven los addons de la cuenta principal, no los de cada perfil.
+
+Si tu Stremio es una versión antigua sin perfiles, actualízalo. Si no puedes, crea una cuenta aparte para los niños con otro correo. Con Gmail sirve `tucorreo+ninos@gmail.com`, que llega a tu misma bandeja.
 
 **Lo que Stremio no deja cerrar:**
 
-- **Cinemeta sigue activo.** Sus filas de "Populares" aparecen en el inicio y su búsqueda muestra todo, aunque Kids+ esté instalado. El nuevo Addon Manager de Stremio permite ordenar los addons por catálogos, búsqueda y fuentes: ponle a Kids+ el primer lugar en cada uno. Algunas herramientas de la comunidad permiten ocultar los catálogos de Cinemeta; úsalas bajo tu responsabilidad.
-- **Sin PIN, el perfil no está cerrado.** Si los perfiles de Stremio no tienen PIN, o los niños saben tu contraseña, pueden pasar a tu espacio.
+- **Cinemeta sigue activo.** Sus filas de "Populares" pueden aparecer en el inicio, y su búsqueda muestra todo aunque Kids+ esté instalado.
 
 **Prueba en Stremio:**
 
 1. En el inicio deben aparecer las filas de Kids+ con títulos para la edad elegida.
 2. Abre una película infantil y un episodio de una serie: deben aparecer fuentes en tu idioma.
 3. Al buscar "Deadpool", **los resultados de Kids+ deben salir vacíos**. Los de Cinemeta sí van a aparecer: es la limitación de arriba.
+4. Intenta cambiarte a tu perfil: debe pedir PIN.
 
 ---
 
