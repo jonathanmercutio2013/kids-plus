@@ -99,6 +99,7 @@ Los nombres de los menús salen de la versión web de Stremio y pueden variar un
    - **Board (inicio):** apaga las 4 filas de Cinemeta (Popular y Featured, de películas y de series). Deja encendidas solo las de Kids+.
    - **Search (búsqueda):** apaga Cinemeta y deja solo Kids+. Así la búsqueda queda filtrada por edad.
    - **Streams (fuentes):** deja encendido tu addon de fuentes.
+   - Para cambiar el orden dentro de cada pestaña, arrastra el ícono de puntos (⋮⋮) de la izquierda. La lista de addons como tal no se puede reordenar en Stremio, y no hace falta.
 
 No necesitas herramientas externas de "addon manager" que piden tu authKey. Además, esas herramientas solo ven los addons de la cuenta principal, no los de cada perfil.
 

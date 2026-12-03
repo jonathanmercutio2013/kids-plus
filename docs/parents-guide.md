@@ -99,6 +99,7 @@ Menu names below come from the Stremio web app and may differ slightly by app an
    - **Board:** turn off the 4 Cinemeta rows (Popular and Featured, movies and series). Leave only the Kids+ rows on.
    - **Search:** turn Cinemeta off and leave only Kids+. That makes search age-filtered.
    - **Streams:** keep your streams addon on.
+   - To change the order within a tab, drag the dots handle (⋮⋮) on the left. The addon list itself can't be reordered in Stremio, and it doesn't need to be.
 
 You don't need external "addon manager" tools that ask for your authKey. Those tools also only see the main account's addons, not each profile's.
 
