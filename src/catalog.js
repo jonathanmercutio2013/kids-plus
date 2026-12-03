@@ -119,14 +119,15 @@ export async function meta(cfg, type, imdbId) {
   const t = tmdbType(type);
   const f = await tmdbFetch(cfg.key, `find/${imdbId}`, { external_source: 'imdb_id', language: cfg.lang });
   const item = (t === 'movie' ? f.movie_results : f.tv_results)?.[0];
-  if (!item) return null;
+  if (!item) return { meta: null, partial: false };
   const d = await details(cfg, type, item.id);
-  if (!visible(cfg, type, d)) return null;
+  if (!visible(cfg, type, d)) return { meta: null, partial: false };
   const m = buildMeta(d, type, imdbId);
+  let partial = false;
   if (t === 'tv' && d.number_of_seasons) {
     const n = Math.min(d.number_of_seasons, MAX_SEASONS);
     const seasons = await Promise.all(
-      Array.from({ length: n }, (_, k) => tmdbFetch(cfg.key, `tv/${item.id}/season/${k + 1}`, { language: cfg.lang }).catch(() => null)),
+      Array.from({ length: n }, (_, k) => tmdbFetch(cfg.key, `tv/${item.id}/season/${k + 1}`, { language: cfg.lang }).catch(() => { partial = true; return null; })),
     );
     const epWord = ui(cfg.lang) === 'es' ? 'Episodio' : 'Episode';
     m.videos = [];
@@ -142,7 +143,7 @@ export async function meta(cfg, type, imdbId) {
       });
     }
   }
-  return m;
+  return { meta: m, partial };
 }
 
 const img = (p, size = 'w500') => (p ? `${IMG}/${size}${p}` : undefined);

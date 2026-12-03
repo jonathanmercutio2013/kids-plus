@@ -278,3 +278,15 @@ test('L2/M2: body limit, content type and addon rate limit', async () => {
 test('L4: empty or null age is refused, not turned into 0+', () => {
   for (const age of ['', null, [], undefined]) assert.throws(() => normalizeConfig({ age, lang: 'es-MX', key: V3 }));
 });
+
+test('meta: a series with a failed season is served but not cached', async () => {
+  const tok = await tokenFor(6);
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (input, init) => (String(input.url ?? input).includes('/season/') ? new Response('{}', { status: 500 }) : orig(input, init));
+  try {
+    const r = await get(`/${tok}/meta/series/tt7678620.json`);
+    assert.equal((await r.json()).meta.name, 'Bluey');
+    assert.equal(r.headers.get('Cache-Control'), 'no-store');
+    assert.equal(puts.length, 0);
+  } finally { globalThis.fetch = orig; }
+});

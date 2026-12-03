@@ -101,7 +101,9 @@ async function handle(req, env, ctx) {
   let body, maxAge, partial = false;
   try {
     if (q.kind === 'meta') {
-      body = { meta: await meta(cfg, q.type, q.id) };
+      const r = await meta(cfg, q.type, q.id);
+      body = { meta: r.meta };
+      partial = r.partial;
       maxAge = 24 * 3600;
     } else {
       const r = q.search ? await search(cfg, q.type, q.search) : await discover(cfg, q.type, { page: q.page, genre: q.genre });
