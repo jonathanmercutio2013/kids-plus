@@ -6,12 +6,12 @@ About 20 minutes. By the end, the kids will have their own space where they only
 
 ## The main rule: kids never use your profile
 
-Before installing anything, create **a separate space for the kids**: a **profile** in Nuvio or an **account** in Stremio. Addons belong to a profile (Nuvio) or an account (Stremio). If the kids use yours, they see everything you have installed, and Kids+ can't hide it.
+Before installing anything, create **a separate space for the kids**: a **profile** in Nuvio, and in Stremio a **profile** or a separate **account** (see Option B). If the kids use your space, they see everything you have installed, and Kids+ can't hide it.
 
 | | Nuvio | Stremio |
 |---|---|---|
-| Kids' space | A profile inside your account | A separate account (another email) |
-| PIN for adult profiles | Yes | Doesn't exist |
+| Kids' space | A profile inside your account | A profile (up to 3 free since Nov 2026) or a separate account |
+| PIN for adult profiles | Yes | Not confirmed |
 | Catalog you can't remove | None | Cinemeta ("Popular" rows and unfiltered search) |
 | Result | They only see what Kids+ filters | Kids+ adds kids rows, but Cinemeta still shows everything |
 
@@ -77,10 +77,18 @@ OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Useful when
 
 ## Option B: Stremio step by step
 
-Stremio has no profiles: the kids' space is **another account**.
+Since November 2026 Stremio includes [up to 3 free profiles](https://blog.stremio.com/black-friday-deal-and-new-free-features/) on all platforms (update the app). Stremio hasn't said whether each profile has its own addons or whether profiles can have a PIN, so run this check first:
 
-1. **Create a Stremio account for the kids.** Do it at [stremio.com](https://www.stremio.com/register) or in the app, with an email other than yours. With Gmail, `youremail+kids@gmail.com` works: Stremio sees a different account, but the emails land in your own inbox. Use a password the kids don't know.
-2. **On the kids' device, sign out** (Settings → Log out) and sign in with the new account. Don't save your password on that device.
+**0. Profile or separate account?**
+
+1. Create a kids profile and install any addon on it.
+2. Go back to your profile and look at your installed addons.
+   - **If that addon isn't on your profile**, addons are per profile: follow the steps below inside the kids profile and skip steps 1 and 2.
+   - **If it is**, addons are shared across the account and a profile won't work. Uninstall that addon and use a separate account, starting at step 1.
+3. If profiles support a PIN, put one on your profile.
+
+1. **Create a Stremio account for the kids** (only if step 0 says so). Do it at [stremio.com](https://www.stremio.com/register) or in the app, with an email other than yours. With Gmail, `youremail+kids@gmail.com` works: Stremio sees a different account, but the emails land in your own inbox. Use a password the kids don't know.
+2. **On the kids' device, sign out** (separate account only) (Settings → Log out) and sign in with the new account. Don't save your password on that device.
 3. **Install Kids+.** Open the setup page on that same device and press **Install in Stremio**. If the button doesn't open the app, copy the link, go to **Addons** in Stremio, paste it into the search box at the top and press **Install**.
 4. **Install your streams addon** the same way. OpenSubtitles v3 usually comes preinstalled; if not, add it.
 5. **Check Addons → Installed** and uninstall everything except Kids+, your streams addon and OpenSubtitles. Cinemeta and some system addons can't be uninstalled.
@@ -88,8 +96,8 @@ Stremio has no profiles: the kids' space is **another account**.
 
 **What Stremio won't let you lock down:**
 
-- **Cinemeta stays on.** Its "Popular" rows show on the home screen and its search shows everything, even with Kids+ installed. Some community tools can hide its catalogs; use them at your own risk.
-- **There's no PIN.** If the kids know your password, or your session is open on the device, they can get into your account.
+- **Cinemeta stays on.** Its "Popular" rows show on the home screen and its search shows everything, even with Kids+ installed. Stremio's new Addon Manager lets you order addons separately for catalogs, search and streams: put Kids+ first in each. Some community tools can hide Cinemeta's catalogs; use them at your own risk.
+- **Without a PIN, the profile isn't locked.** If Stremio profiles have no PIN, or the kids know your password, they can switch to your space.
 
 **Stremio check:**
 
