@@ -12,8 +12,8 @@ Antes de instalar nada, crea **un perfil para los niños**, en Nuvio o en Stremi
 |---|---|---|
 | Espacio de los niños | Perfil dentro de tu cuenta | Perfil dentro de tu cuenta (hasta 3 gratis desde nov. 2026) |
 | PIN para perfiles de adultos | Sí | Sí (4 dígitos) |
-| Catálogo que no se puede quitar | Ninguno | Cinemeta (filas "Populares" y búsqueda sin filtro) |
-| Resultado | Solo ven lo que filtra Kids+ | Kids+ suma filas infantiles, pero Cinemeta sigue mostrando todo |
+| Catálogo que no se puede quitar | Ninguno | Cinemeta (sus filas y su búsqueda sí se pueden apagar por perfil) |
+| Resultado | Solo ven lo que filtra Kids+ | Igual, si apagas las filas y la búsqueda de Cinemeta |
 
 **Recomendación:** usa Nuvio si puedes. Con Stremio, Kids+ ayuda, pero no logra un perfil cerrado (ver [Opción B](#opción-b-stremio-paso-a-paso)).
 
@@ -95,7 +95,10 @@ Los nombres de los menús salen de la versión web de Stremio y pueden variar un
    - **OpenSubtitles** (el oficial) y **OpenSubtitles v3:** basta con uno; deja OpenSubtitles v3.
    - **Local Files:** solo reproduce archivos de ese dispositivo; puedes dejarlo.
    - **Cinemeta:** es un addon protegido y no se puede desinstalar (ver abajo).
-7. **Ordena los addons** para que Kids+ quede de primero, y así sus filas salgan arriba en el inicio. El organizador de Stremio permite ordenarlos aparte para catálogos, búsqueda y fuentes: pon Kids+ de primero en cada uno.
+7. **Apaga Cinemeta en "Configuración de contenido"** del perfil de los niños. En inglés la sección se llama "Content settings" y tiene tres pestañas:
+   - **Board (inicio):** apaga las 4 filas de Cinemeta (Popular y Featured, de películas y de series). Deja encendidas solo las de Kids+.
+   - **Search (búsqueda):** apaga Cinemeta y deja solo Kids+. Así la búsqueda queda filtrada por edad.
+   - **Streams (fuentes):** deja encendido tu addon de fuentes.
 
 No necesitas herramientas externas de "addon manager" que piden tu authKey. Además, esas herramientas solo ven los addons de la cuenta principal, no los de cada perfil.
 
@@ -103,13 +106,13 @@ Si tu Stremio es una versión antigua sin perfiles, actualízalo. Si no puedes, 
 
 **Lo que Stremio no deja cerrar:**
 
-- **Cinemeta sigue activo.** Sus filas de "Populares" pueden aparecer en el inicio, y su búsqueda muestra todo aunque Kids+ esté instalado.
+- **Cinemeta no se puede desinstalar.** Sus filas y su búsqueda se pueden apagar en el paso 7, pero el addon sigue instalado y sigue dando las fichas de los títulos. Si alguien llega a un título por un enlace directo, Stremio lo puede abrir.
 
 **Prueba en Stremio:**
 
 1. En el inicio deben aparecer las filas de Kids+ con títulos para la edad elegida.
 2. Abre una película infantil y un episodio de una serie: deben aparecer fuentes en tu idioma.
-3. Al buscar "Deadpool", **los resultados de Kids+ deben salir vacíos**. Los de Cinemeta sí van a aparecer: es la limitación de arriba.
+3. Busca "Deadpool", "Chucky" y "Juego del Calamar": no debe salir nada. Si sale algo de Cinemeta, revisa la pestaña Search del paso 7.
 4. Intenta cambiarte a tu perfil: debe pedir PIN.
 
 ---

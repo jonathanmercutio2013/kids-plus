@@ -12,8 +12,8 @@ Before installing anything, create **a kids profile**, in Nuvio or Stremio. In b
 |---|---|---|
 | Kids' space | A profile inside your account | A profile inside your account (up to 3 free since Nov 2026) |
 | PIN for adult profiles | Yes | Yes (4 digits) |
-| Catalog you can't remove | None | Cinemeta ("Popular" rows and unfiltered search) |
-| Result | They only see what Kids+ filters | Kids+ adds kids rows, but Cinemeta still shows everything |
+| Catalog you can't remove | None | Cinemeta (its rows and search can be turned off per profile) |
+| Result | They only see what Kids+ filters | The same, once Cinemeta's rows and search are off |
 
 **Recommendation:** use Nuvio if you can. With Stremio, Kids+ helps, but it can't give you a locked-down profile (see [Option B](#option-b-stremio-step-by-step)).
 
@@ -95,7 +95,10 @@ Menu names below come from the Stremio web app and may differ slightly by app an
    - **OpenSubtitles** (the official one) and **OpenSubtitles v3:** one is enough; keep OpenSubtitles v3.
    - **Local Files:** it only plays files on that device; you can keep it.
    - **Cinemeta:** it's a protected addon and can't be uninstalled (see below).
-7. **Reorder the addons** so Kids+ is first and its rows show at the top of the home screen. Stremio's organizer lets you order them separately for catalogs, search and streams: put Kids+ first in each.
+7. **Turn Cinemeta off in the kids profile's "Content settings"**, which has three tabs:
+   - **Board:** turn off the 4 Cinemeta rows (Popular and Featured, movies and series). Leave only the Kids+ rows on.
+   - **Search:** turn Cinemeta off and leave only Kids+. That makes search age-filtered.
+   - **Streams:** keep your streams addon on.
 
 You don't need external "addon manager" tools that ask for your authKey. Those tools also only see the main account's addons, not each profile's.
 
@@ -103,13 +106,13 @@ If your Stremio is an older version without profiles, update it. If you can't, c
 
 **What Stremio won't let you lock down:**
 
-- **Cinemeta stays on.** Its "Popular" rows can show on the home screen, and its search shows everything even with Kids+ installed.
+- **Cinemeta can't be uninstalled.** Its rows and search can be turned off in step 7, but the addon stays installed and still provides title details. If someone reaches a title through a direct link, Stremio can open it.
 
 **Stremio check:**
 
 1. The home screen should show the Kids+ rows with titles for the chosen age.
 2. Open a kids movie and a series episode: streams in your language should appear.
-3. When you search "Deadpool", **the Kids+ results should be empty**. Cinemeta's results will still appear: that's the limitation above.
+3. Search "Deadpool", "Chucky" and "Squid Game": nothing should come up. If Cinemeta results appear, check the Search tab in step 7.
 4. Try switching to your profile: it should ask for the PIN.
 
 ---
