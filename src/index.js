@@ -68,7 +68,10 @@ async function handle(req, env, ctx) {
 
   // Static pages
   if (path === '/') return Response.redirect(`${url.origin}/configure`, 302);
-  if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path)) return page(PAGE_HTML, 'text/html; charset=utf-8');
+  if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path)) {
+    count(env, req, 'configure');
+    return page(PAGE_HTML, 'text/html; charset=utf-8');
+  }
   if (path === '/assets/app.js') return page(APP_JS, 'text/javascript; charset=utf-8', 3600);
   if (path === '/assets/app.css') return page(APP_CSS, 'text/css; charset=utf-8', 3600);
   if (path === '/logo.svg') return page(LOGO_SVG, 'image/svg+xml', 86400);
@@ -81,12 +84,16 @@ async function handle(req, env, ctx) {
   const cfg = await openConfig(env.CONFIG_SECRET, token);
   if (!cfg) return json({ err: 'invalid configuration' }, 404);
 
-  if (rest === 'manifest.json') return json(withLogo(buildManifest(cfg), url), 200, 3600);
+  if (rest === 'manifest.json') {
+    count(env, req, 'manifest', cfg);
+    return json(withLogo(buildManifest(cfg), url), 200, 3600);
+  }
 
   // Parse and validate first; the cache key is built only from validated, normalized values.
   const q = parseRoute(cfg, decodeSafe(rest));
   if (!q) return json({ err: 'not found' }, 404);
   if (q.empty) return json({ metas: [] }, 200, 3600);
+  count(env, req, q.kind === 'meta' ? 'meta' : q.search ? 'search' : 'catalog', cfg);
 
   // Shared edge cache: responses depend only on age, language and the normalized request, never on the key.
   const cache = caches.default;
@@ -120,6 +127,24 @@ async function handle(req, env, ctx) {
   const res = json(body, 200, partial ? 0 : maxAge);
   if (!partial) ctx.waitUntil(cache.put(cacheKey, res.clone()));
   return res;
+}
+
+// Anonymous usage counters (Workers Analytics Engine, optional binding STATS).
+// Only the event, age band, language and country are recorded: never the install link,
+// the TMDB key, the IP address, the title searched or the title opened.
+export const EVENTS = ['configure', 'link', 'manifest', 'catalog', 'search', 'meta'];
+export function count(env, req, event, cfg) {
+  if (!env.STATS || req.method === 'HEAD' || !EVENTS.includes(event)) return;
+  try {
+    const country = /^[A-Z]{2}$/.test(req.cf?.country || '') ? req.cf.country : '';
+    env.STATS.writeDataPoint({
+      indexes: [event],
+      blobs: [event, cfg ? String(cfg.age) : '', cfg ? cfg.lang : '', country],
+      doubles: [1],
+    });
+  } catch {
+    // Counting must never break a request.
+  }
 }
 
 function decodeSafe(s) {
@@ -187,6 +212,7 @@ async function createConfig(req, env, url) {
   try { valid = await checkTmdbKey(cfg.key); } catch { return json({ ok: false, err: 'tmdb-unreachable' }, 502); }
   if (!valid) return json({ ok: false, err: 'key-rejected' }, 400);
   const token = await sealConfig(env.CONFIG_SECRET, cfg);
+  count(env, req, 'link', cfg);
   return json({ ok: true, manifestUrl: `${url.origin}/${token}/manifest.json` }, 200);
 }
 

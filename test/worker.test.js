@@ -290,3 +290,40 @@ test('meta: a series with a failed season is served but not cached', async () =>
     assert.equal(puts.length, 0);
   } finally { globalThis.fetch = orig; }
 });
+
+test('stats: anonymous counters record only event, band, language and country', async () => {
+  const points = [];
+  const envStats = { ...env, STATS: { writeDataPoint: (p) => points.push(p) } };
+  const cfg = normalizeConfig({ age: 6, lang: 'es-MX', key: V3 });
+  const tok = await sealConfig(SECRET, cfg);
+  const IP = '203.0.113.77';
+  const withCf = (r) => { Object.defineProperty(r, 'cf', { value: { country: 'CO' } }); return r; };
+  const get = (path, method = 'GET') => worker.fetch(withCf(new Request(`${ORIGIN}${path}`, { method, headers: { 'CF-Connecting-IP': IP, 'X-Forwarded-For': IP } })), envStats, ctx);
+  const catId = buildManifest(cfg).catalogs[0].id;
+  await get('/configure');
+  await get(`/${tok}/manifest.json`);
+  await get(`/${tok}/catalog/movie/${catId}.json`);
+  await get(`/${tok}/catalog/movie/${catId}/search=deadpool.json`);
+  await get(`/${tok}/meta/movie/tt3521164.json`);
+  await get('/configure', 'HEAD');
+  await get(`/${tok}/manifest.json`, 'HEAD');
+  const link = await (await worker.fetch(withCf(new Request(`${ORIGIN}/api/config`, {
+    method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json', 'CF-Connecting-IP': IP },
+    body: JSON.stringify({ key: V3, age: 9, lang: 'en-US' }),
+  })), envStats, ctx)).json();
+  assert.equal(link.ok, true);
+  const P = (event, age = '', lang = '') => ({ indexes: [event], blobs: [event, age, lang, 'CO'], doubles: [1] });
+  assert.deepEqual(points, [
+    P('configure'), P('manifest', '6', 'es-MX'), P('catalog', '6', 'es-MX'),
+    P('search', '6', 'es-MX'), P('meta', '6', 'es-MX'), P('link', '9', 'en-US'),
+  ]);
+  const dump = JSON.stringify(points);
+  for (const secret of [V3, tok, link.manifestUrl.split('/')[3], 'deadpool', '3521164', IP]) assert.ok(!dump.includes(secret), `counter leaked ${secret}`);
+});
+
+test('stats: a failing counter never breaks a request, and no binding means no counting', async () => {
+  const envBroken = { ...env, STATS: { writeDataPoint: () => { throw new Error('boom'); } } };
+  assert.equal((await worker.fetch(new Request(`${ORIGIN}/configure`), envBroken, ctx)).status, 200);
+  assert.equal(env.STATS, undefined);
+  assert.equal((await worker.fetch(new Request(`${ORIGIN}/configure`), env, ctx)).status, 200);
+});

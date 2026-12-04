@@ -38,19 +38,25 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 
 ## Privacy and your TMDB key
 
-Each family uses **its own free TMDB key**. The setup page checks it with TMDB and builds an install link with your settings and key **encrypted (AES-GCM) inside the link**. Nothing is stored server-side and request logging is off, but whoever runs the server holds the decryption secret and could decrypt links; self-host if you prefer. Treat your install link like a password. To invalidate a lost link, regenerate your TMDB key.
+Each family uses **its own free TMDB key**. The setup page checks it with TMDB and builds an install link with your settings and key **encrypted (AES-GCM) inside the link**. Your settings and key are not stored server-side and request logging is off, but whoever runs the server holds the decryption secret and could decrypt links; self-host if you prefer. Treat your install link like a password. To invalidate a lost link, regenerate your TMDB key.
+
+**Anonymous usage counters.** To know how many families use it, the server counts events (setup page views, links created, manifest loads, rows loaded, searches and title pages opened) with Cloudflare Workers Analytics Engine. Each count records only the event, the age band, the language, the country and the time. The counters never record your install link, your TMDB key, your IP address, what was searched or which title was opened. Separately, Cloudflare's shared edge cache keeps responses for 1 to 24 hours, keyed by age band, language and the normalized request (for example a search term or a title id), never by key or link. Self-hosters can remove the `analytics_engine_datasets` binding from `wrangler.jsonc` and nothing is counted.
 
 ## Self-hosting (Cloudflare Workers, free plan)
+
+The usage counters are optional. If Workers Analytics Engine isn't enabled on your account, or you don't want them, delete the `analytics_engine_datasets` block from `wrangler.jsonc` before deploying. If you keep it, the counts go to your own Cloudflare account.
 
 ```bash
 git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 26 tests, TMDB mocked
+npm test        # 28 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.
+
+To read the counters, set `CF_ACCOUNT_ID` and `CF_API_TOKEN` (a token with *Account Analytics: Read*) in your environment and run `node scripts/stats.mjs 7`.
 
 The free plan gives 100,000 requests/day. Responses are cached by age, language and normalized request, so popular rows are shared between families. Per-IP rate limits apply to link creation (10/min) and addon routes (120/min).
 

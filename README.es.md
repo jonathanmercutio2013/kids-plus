@@ -38,19 +38,25 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 
 ## Privacidad y tu clave de TMDB
 
-Cada familia usa **su propia clave gratuita de TMDB**. La página de configuración la comprueba con TMDB y arma un enlace de instalación con tus ajustes y tu clave **cifrados (AES-GCM) dentro del enlace**. No se guarda nada en el servidor y los registros de peticiones están apagados, pero quien opera el servidor tiene el secreto para descifrar los enlaces; si prefieres, aloja tu propia copia. Trata tu enlace como una contraseña. Para invalidar un enlace perdido, regenera tu clave en TMDB.
+Cada familia usa **su propia clave gratuita de TMDB**. La página de configuración la comprueba con TMDB y arma un enlace de instalación con tus ajustes y tu clave **cifrados (AES-GCM) dentro del enlace**. Tus ajustes y tu clave no se guardan en el servidor y los registros de peticiones están apagados, pero quien opera el servidor tiene el secreto para descifrar los enlaces; si prefieres, aloja tu propia copia. Trata tu enlace como una contraseña. Para invalidar un enlace perdido, regenera tu clave en TMDB.
+
+**Contadores anónimos de uso.** Para saber cuántas familias lo usan, el servidor cuenta eventos (visitas a la página de configuración, enlaces creados, cargas del manifiesto, filas cargadas, búsquedas y fichas abiertas) con Cloudflare Workers Analytics Engine. Cada conteo guarda solo el evento, la edad, el idioma, el país y la hora. Los contadores nunca guardan tu enlace de instalación, tu clave de TMDB, tu IP, lo que se buscó ni qué título se abrió. Aparte, la caché compartida de Cloudflare guarda respuestas entre 1 y 24 horas, organizadas por edad, idioma y la petición normalizada (por ejemplo un término de búsqueda o el id de un título), nunca por clave ni por enlace. Si alojas tu propia copia, quita el enlace `analytics_engine_datasets` de `wrangler.jsonc` y no se cuenta nada.
 
 ## Alojarlo tú mismo (Cloudflare Workers, plan gratis)
+
+Los contadores de uso son opcionales. Si tu cuenta no tiene activado Workers Analytics Engine, o no los quieres, borra el bloque `analytics_engine_datasets` de `wrangler.jsonc` antes de desplegar. Si lo dejas, los conteos van a tu propia cuenta de Cloudflare.
 
 ```bash
 git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 26 pruebas, TMDB simulado
+npm test        # 28 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.
+
+Para ver los contadores, define `CF_ACCOUNT_ID` y `CF_API_TOKEN` (un token con el permiso *Account Analytics: Read*) en tu entorno y ejecuta `node scripts/stats.mjs 7`.
 
 El plan gratis da 100.000 peticiones al día. Las respuestas se guardan en caché por edad, idioma y petición normalizada, así que las filas populares se comparten entre familias. Hay límites por IP para crear enlaces (10/min) y para las rutas del addon (120/min).
 

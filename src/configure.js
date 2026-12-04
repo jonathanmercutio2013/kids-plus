@@ -173,7 +173,7 @@ export const APP_JS = String.raw`
       'err.rate': 'Demasiados intentos. Espera un minuto y vuelve a probar.',
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
-      'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda datos ni registros de uso.'
+      'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, país y hora).'
     },
     en: {
       's1.title': 'Welcome to Kids+',
@@ -222,7 +222,7 @@ export const APP_JS = String.raw`
       'err.rate': 'Too many attempts. Wait a minute and try again.',
       'err.generic': 'Could not create the link. Please try again in a moment.',
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
-      'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no data or usage logs.'
+      'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country and time).'
     }
   };
 
