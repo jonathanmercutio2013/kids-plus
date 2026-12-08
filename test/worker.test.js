@@ -4,7 +4,7 @@ import worker, { buildManifest } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
 import { ratingAllowed, genresAllowed, searchCandidate } from '../src/filters.js';
 import { SEASONS, seasonFor, monthDay, currentSeason } from '../src/seasons.js';
-import { ratingOf, SEASON_MAX } from '../src/catalog.js';
+import { ratingOf } from '../src/catalog.js';
 
 // ---- test doubles ----
 const SECRET = Buffer.alloc(32, 7).toString('base64');
@@ -151,11 +151,12 @@ test('http: bare manifest asks for configuration and has no catalogs', async () 
 
 test('http: configured manifest has the age band catalogs in the chosen language', async () => {
   const man = await (await get(`/${await tokenFor(9, 'es-MX')}/manifest.json`)).json();
-  assert.deepEqual(man.catalogs.map((c) => c.name), ['Películas 9+', 'Series 9+']);
+  assert.deepEqual(man.catalogs.map((c) => c.name), ['Películas 9+', 'Series 9+', 'Películas de temporada']);
   assert.match(man.description, /TMDB/);
   assert.equal(man.behaviorHints.configurationRequired, false);
   const en = buildManifest({ age: 0, lang: 'en-US', key: V3 });
-  assert.deepEqual(en.catalogs.map((c) => c.id), ['kidsplus-movies-0', 'kidsplus-series-0']);
+  assert.deepEqual(en.catalogs.map((c) => c.id), ['kidsplus-movies-0', 'kidsplus-series-0', 'kidsplus-season-0']);
+  assert.deepEqual(en.catalogs.map((c) => c.name), ['Movies 0+', 'Series 0+', 'Seasonal movies']);
 });
 
 test('http: invalid token gives 404', async () => {
@@ -278,7 +279,7 @@ test('L1: cache key is built from validated values only (no path traversal to an
   assert.equal(r.status, 404);
   await get(`/${tok}/catalog/movie/kidsplus-movies-0/skip=40&foo=bar.json`);
   assert.equal(puts.length, 1);
-  assert.ok(puts.every((p) => /^\/__cache\/[\d.]+\/0\/es-MX\/c\/movie\/p\/3\/g\/0(\/season\/[a-z]+)?$/.test(p)), JSON.stringify(puts));
+  assert.ok(puts.every((p) => /^\/__cache\/[\d.]+\/0\/es-MX\/c\/movie\/p\/3\/g\/0\/[a-z]+$/.test(p)), JSON.stringify(puts));
 });
 
 test('L2/M2: body limit, content type and addon rate limit', async () => {
@@ -382,83 +383,110 @@ test('seasons: the family\'s local date decides (title language gives the time z
   assert.equal(currentSeason('en-US', t).id, 'dogs');
 });
 
-test('seasons: in December the movies home row opens with Christmas titles, checked like any other, no duplicates', async () => {
+const SEASON_ROW = (age) => `catalog/movie/kidsplus-season-${age}`;
+
+test('seasons: the "Seasonal movies" row shows Christmas titles in December, checked like any other', async () => {
   seasonItems = XMAS_ITEMS;
   const tok = await tokenFor(6, 'es-MX');
   await withDate('2026-12-08T15:00:00Z', async () => {
-    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`);
-    const { metas } = await r.json();
-    assert.deepEqual(metas.map((m) => m.name), ['Snow Elf', 'Moana'], 'R-rated Christmas title dropped; Moana once, in the seasonal part');
+    const { metas } = await (await get(`/${tok}/${SEASON_ROW(6)}.json`)).json();
+    assert.deepEqual(metas.map((m) => m.name), ['Snow Elf', 'Moana'], 'the R-rated Christmas title is dropped');
     assert.match(metas[0].description, /^Especial de Navidad\. Clasificación PG \(EE\. UU\.\), permitida en 6\+\. An elf saves Christmas\.$/);
     const k = kw();
     assert.equal(k.length, 1);
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
-    assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal lookup');
+    assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, [`/__cache/1.1.0/6/es-MX/c/movie/p/1/g/0/season/christmas`]);
+    assert.deepEqual(puts, ['/__cache/1.2.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
-test('seasons: the theme changes with the calendar, with no reinstall (same manifest, same catalog id)', async () => {
+test('seasons: the row follows the calendar with the same manifest (nothing to reinstall)', async () => {
   seasonItems = XMAS_ITEMS;
   const tok = await tokenFor(9, 'en-US');
   const before = JSON.stringify(buildManifest({ age: 9, lang: 'en-US', key: V3 }).catalogs);
   await withDate('2027-01-20T15:00:00Z', async () => {
-    const { metas } = await (await get(`/${tok}/catalog/movie/kidsplus-movies-9.json`)).json();
+    const { metas } = await (await get(`/${tok}/${SEASON_ROW(9)}.json`)).json();
     assert.match(metas[0].description, /^Winter and snow\. Rated PG \(US\), allowed for 9\+\./);
     assert.equal(kw()[0].url.searchParams.get('with_keywords'), '1442|10794');
     assert.equal(JSON.stringify(buildManifest({ age: 9, lang: 'en-US', key: V3 }).catalogs), before);
   });
 });
 
-test('seasons: later pages leave the seasonal titles out, so none shows twice', async () => {
-  seasonItems = XMAS_ITEMS;
+test('seasons: the "Movies" row leaves the seasonal movies out (they live in the seasonal row)', async () => {
   const tok = await tokenFor(6);
   await withDate('2026-12-08T15:00:00Z', async () => {
-    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6/skip=26.json`);
-    const { metas } = await r.json();
-    assert.deepEqual(metas.map((m) => m.name), [], 'Moana was in the seasonal part of page 1');
-    assert.equal(kw().length, 1);
-    assert.deepEqual(puts, [`/__cache/1.1.0/6/es-MX/c/movie/p/2/g/0/season/christmas`]);
+    for (const path of ['catalog/movie/kidsplus-movies-6.json', 'catalog/movie/kidsplus-movies-6/skip=20.json', 'catalog/movie/kidsplus-movies-6/genre=Comedia.json']) {
+      calls = [];
+      await get(`/${tok}/${path}`);
+      const d = calls.find((c) => c.url.pathname.endsWith('discover/movie')).url.searchParams;
+      assert.equal(d.get('without_keywords'), '207317,5570,260365', path);
+    }
+    assert.ok(puts.every((p) => p.endsWith('/christmas')), JSON.stringify(puts));
+    calls = [];
+    await get(`/${tok}/catalog/series/kidsplus-series-6.json`);
+    assert.equal(calls[0].url.searchParams.get('without_keywords'), null, 'series are not touched');
   });
 });
 
-test('seasons: not added to series, a genre filter or search', async () => {
+test('seasons: the "Movies" row is otherwise the usual list, with no seasonal lookup', async () => {
   seasonItems = XMAS_ITEMS;
   const tok = await tokenFor(6);
   await withDate('2026-12-08T15:00:00Z', async () => {
-    for (const path of ['catalog/series/kidsplus-series-6.json',
+    for (const path of ['catalog/movie/kidsplus-movies-6.json', 'catalog/movie/kidsplus-movies-6/skip=20.json', 'catalog/series/kidsplus-series-6.json',
       'catalog/movie/kidsplus-movies-6/genre=Comedia.json', 'catalog/movie/kidsplus-movies-6/search=elf.json']) {
       calls = [];
       const { metas } = await (await get(`/${tok}/${path}`)).json();
       assert.equal(kw().length, 0, path);
       assert.ok(metas.every((m) => !/Navidad/.test(m.description || '')), path);
     }
+    const { metas } = await (await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`)).json();
+    assert.deepEqual(metas.map((m) => m.name), ['Moana']);
   });
 });
 
-test('seasons: a failed seasonal lookup still serves the usual row, uncached', async () => {
+test('seasons: the seasonal row pages with skip, and a row id from another band is empty', async () => {
+  seasonItems = XMAS_ITEMS;
+  const tok = await tokenFor(6);
+  await withDate('2026-12-08T15:00:00Z', async () => {
+    await get(`/${tok}/${SEASON_ROW(6)}/skip=20.json`);
+    assert.equal(kw()[0].url.searchParams.get('page'), '2');
+    calls = [];
+    const other = await (await get(`/${tok}/${SEASON_ROW(12)}.json`)).json();
+    assert.deepEqual(other.metas, []);
+    assert.equal(calls.length, 0);
+  });
+});
+
+test('seasons: a failed seasonal lookup leaves that row empty, uncached, and the other rows unharmed', async () => {
   seasonFails = true;
   const tok = await tokenFor(6);
   await withDate('2026-12-08T15:00:00Z', async () => {
-    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`);
+    const r = await get(`/${tok}/${SEASON_ROW(6)}.json`);
     assert.equal(r.status, 200);
-    assert.deepEqual((await r.json()).metas.map((m) => m.name), ['Moana']);
+    assert.deepEqual((await r.json()).metas, []);
     assert.equal(r.headers.get('Cache-Control'), 'no-store');
     assert.equal(puts.length, 0);
+    const ok = await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`);
+    assert.deepEqual((await ok.json()).metas.map((m) => m.name), ['Moana']);
   });
 });
 
-test('seasons: a full first page stays under 40 items and 50 subrequests (Workers limit)', async () => {
+test('seasons: a full seasonal page stays within the Workers limit of 50 subrequests', async () => {
   big = true;
   const tok = await tokenFor(6);
   await withDate('2026-12-08T15:00:00Z', async () => {
-    const { metas } = await (await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`)).json();
-    assert.equal(metas.length, SEASON_MAX + 20);
-    assert.ok(metas.length < 40);
+    const { metas } = await (await get(`/${tok}/${SEASON_ROW(6)}.json`)).json();
+    assert.equal(metas.length, 20);
     assert.ok(calls.length <= 50, 'subrequests ' + calls.length);
-    assert.equal(new Set(metas.map((m) => m.id)).size, metas.length);
   });
+});
+
+test('seasons: the seasonal row is last, so Stremio row settings keyed by position keep pointing at the same rows', () => {
+  const ids = buildManifest({ age: 9, lang: 'es-MX', key: V3 }).catalogs.map((c) => c.id);
+  assert.deepEqual(ids.slice(0, 2), ['kidsplus-movies-9', 'kidsplus-series-9']);
+  const row = buildManifest({ age: 9, lang: 'es-MX', key: V3 }).catalogs[2];
+  assert.deepEqual(row.extraSupported, ['skip'], 'no search extra: search settings keep their positions too');
 });
 
 // ---- rating shown to the adult ----

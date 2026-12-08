@@ -29,7 +29,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
 - **Títulos y sinopsis** en español latino, español de España o inglés.
-- **Películas de temporada, sin reinstalar nada.** Cada época del año tiene un tema, y hasta 12 de sus películas abren la fila de películas del inicio, antes de la lista habitual. Pasan por los mismos filtros de edad. El cambio de tema es automático, según la fecha local (por el idioma elegido: México, España o EE. UU.):
+- **Fila "Películas de temporada".** Cada época del año tiene un tema, y esta fila muestra sus películas, con los mismos filtros de edad. El tema cambia solo según la fecha local (por el idioma elegido: México, España o EE. UU.), y la descripción de cada título lo dice. Mientras dura una temporada, sus películas salen solo en esa fila, no en la de películas. Nuvio muestra la fila solo. Stremio guarda la lista de filas que tenía el addon cuando se instaló, así que un perfil de Stremio que instaló Kids+ antes de la versión 1.2 ve esta fila después de reinstalar el addon una vez. De ahí en adelante no hay que reinstalar nada: el tema cambia dentro de la fila.
 
 | Fechas | Tema |
 |---|---|

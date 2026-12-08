@@ -29,7 +29,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
 - **Titles and descriptions** in Latin American Spanish, Spain Spanish or English.
-- **Seasonal movies, with nothing to reinstall.** Each part of the year has a theme, and up to 12 of its movies open the home movies row, ahead of the usual list. They go through the same age filters. The theme changes on its own, by the local date (from the language you picked: Mexico, Spain or the US):
+- **A "Seasonal movies" row.** Each part of the year has a theme, and this row shows its movies, with the same age filters. The theme changes on its own by the local date (from the language you picked: Mexico, Spain or the US); each title's description names it. While a season lasts, its movies show only in that row, not in the movies row. Nuvio picks the row up by itself. Stremio keeps the list of rows it got when the addon was installed, so a Stremio profile that installed Kids+ before version 1.2 sees this row after reinstalling the addon once. After that, nothing to reinstall: the theme changes inside the row.
 
 | Dates | Theme |
 |---|---|

@@ -24,13 +24,15 @@ export function genreOptions(lang, type) {
 }
 
 export function catalogIds(age) {
-  return { movie: `kidsplus-movies-${age}`, series: `kidsplus-series-${age}` };
+  return { movie: `kidsplus-movies-${age}`, series: `kidsplus-series-${age}`, season: `kidsplus-season-${age}` };
 }
 
+// The seasonal row keeps one name all year: Stremio stores catalog names at install time and never refreshes them,
+// so a "Christmas" title would still be showing in July. Each title's description names the current theme.
 export function catalogNames(lang, age) {
   return ui(lang) === 'es'
-    ? { movie: `Películas ${age}+`, series: `Series ${age}+` }
-    : { movie: `Movies ${age}+`, series: `Series ${age}+` };
+    ? { movie: `Películas ${age}+`, series: `Series ${age}+`, season: 'Películas de temporada' }
+    : { movie: `Movies ${age}+`, series: `Series ${age}+`, season: 'Seasonal movies' };
 }
 
 export class TmdbError extends Error {
@@ -111,16 +113,7 @@ export function genreId(lang, type, genre) {
   return genre && Object.hasOwn(map, genre) ? map[genre] : undefined;
 }
 
-// At most this many seasonal titles open the first page. With the 20 regular ones a first page stays under 40 items,
-// so the app's next request (skip = items received) still maps to page 2, and the request stays well under the
-// Workers limit of 50 subrequests (2 discover calls + one details call per title).
-export const SEASON_MAX = 12;
-
-/** Whether the season shapes this catalog request: the movies row without a genre filter (page 1 gets the season's
- * titles first; later pages leave them out, so none shows twice). */
-export const seasonApplies = (type, genre) => type === 'movie' && !genre;
-
-function discoverPage(cfg, type, { page = 1, genre, keywords } = {}) {
+function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords } = {}) {
   const t = tmdbType(type);
   return tmdbFetch(cfg.key, `discover/${t}`, {
     certification_country: 'US', // pre-filter only; each title is re-checked below
@@ -131,6 +124,7 @@ function discoverPage(cfg, type, { page = 1, genre, keywords } = {}) {
     with_genres: genreId(cfg.lang, type, genre) || DEFAULT_GENRES[cfg.age][t] || undefined,
     without_genres: BLOCKED_GENRES[cfg.age][t].join(','),
     with_keywords: keywords ? keywords.join('|') : undefined,
+    without_keywords: withoutKeywords ? withoutKeywords.join(',') : undefined,
     page,
     language: cfg.lang,
   });
@@ -138,25 +132,22 @@ function discoverPage(cfg, type, { page = 1, genre, keywords } = {}) {
 
 const usable = (cfg, type) => (i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids);
 
+// While a season lasts, its movies live in the seasonal row only: the "Movies" row leaves them out.
 export async function discover(cfg, type, { page = 1, genre, season } = {}) {
-  if (!season || !seasonApplies(type, genre)) {
-    const data = await discoverPage(cfg, type, { page, genre });
-    return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
-  }
-  // Page 1: the season's titles first, then the usual list without them. Later pages: the usual list without them.
-  // A failed seasonal lookup only drops the seasonal part (and the response is not cached).
-  const [sdata, data] = await Promise.all([
-    discoverPage(cfg, type, { page: 1, keywords: season.keywords }).catch(() => null),
-    discoverPage(cfg, type, { page }),
-  ]);
-  const sItems = (sdata?.results || []).filter(usable(cfg, type)).slice(0, SEASON_MAX);
-  const taken = new Set(sItems.map((i) => i.id));
-  const items = (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)).filter((i) => !taken.has(i.id));
-  const [s, r] = await Promise.all([
-    page === 1 ? checkedPreviews(cfg, type, sItems, season) : { metas: [], partial: false },
-    checkedPreviews(cfg, type, items),
-  ]);
-  return { metas: [...s.metas, ...r.metas], partial: !sdata || s.partial || r.partial };
+  const withoutKeywords = season && type === 'movie' ? season.keywords : undefined;
+  const data = await discoverPage(cfg, type, { page, genre, withoutKeywords });
+  return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
+}
+
+/** The "Seasonal movies" row: movies on the current theme, same band rules, most popular first. */
+export async function seasonal(cfg, season, page = 1) {
+  // A failed lookup leaves this row empty (and uncached) instead of showing an error in the app.
+  const data = await discoverPage(cfg, 'movie', { page, keywords: season.keywords }).catch((e) => {
+    if (e instanceof TmdbError && [401, 403, 429].includes(e.status)) throw e;
+    return null;
+  });
+  if (!data) return { metas: [], partial: true };
+  return checkedPreviews(cfg, 'movie', (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, 'movie')), season);
 }
 
 export async function search(cfg, type, query) {

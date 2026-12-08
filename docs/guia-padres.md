@@ -152,7 +152,7 @@ Crea un enlace nuevo en la página de configuración con más edad. Instálalo e
 
 ## Temporadas y clasificación
 
-- Cada mes, la fila de películas de Kids+ empieza con películas del tema de la temporada (en diciembre, Navidad; en octubre, Halloween sin sustos). **No hay que reinstalar nada:** el tema cambia solo.
+- Kids+ tiene una fila **"Películas de temporada"** que cambia sola de tema (en diciembre, Navidad; en octubre, Halloween sin sustos). En Nuvio aparece sola. En Stremio, si instalaste Kids+ antes de la versión 1.2, reinstálalo una vez para que aparezca; después no hay que volver a hacerlo.
 - La descripción de cada título empieza con su clasificación oficial, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."* Si algo te parece fuera de lugar, ahí ves con qué clasificación entró.
 
 ## ¿Algo se coló?

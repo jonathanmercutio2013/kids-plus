@@ -3,11 +3,11 @@
 // Fork of "Kids Content" by Manuel Ford (MIT). See LICENSE.
 import { AGES } from './filters.js';
 import { sealConfig, openConfig, normalizeConfig } from './config.js';
-import { catalogIds, catalogNames, genreOptions, genreId, discover, search, meta, checkTmdbKey, seasonApplies, PAGE_SIZE, TmdbError } from './catalog.js';
+import { catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
 import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -40,9 +40,10 @@ export function buildManifest(cfg) {
     ...base,
     name: `Kids+ ${cfg.age}+`,
     description: (es
-      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Cada mes, películas de temporada al inicio (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `
-      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Seasonal movies first every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `) + TMDB_NOTICE,
-    catalogs: [cat('movie'), cat('series')],
+      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Fila de películas de temporada que cambia sola cada mes (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `
+      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. A seasonal movies row that changes on its own every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `) + TMDB_NOTICE,
+    // The seasonal row goes last, so Stremio's per-profile row settings (weights by catalog position) stay valid.
+    catalogs: [cat('movie'), cat('series'), { type: 'movie', id: ids.season, name: names.season, extra: [{ name: 'skip' }], extraSupported: ['skip'] }],
   };
 }
 
@@ -94,9 +95,11 @@ async function handle(req, env, ctx) {
   const q = parseRoute(cfg, decodeSafe(rest));
   if (!q) return json({ err: 'not found' }, 404);
   if (q.empty) return json({ metas: [] }, 200, 3600);
-  // The season (by the family's local date) is part of the cache key of the requests it changes.
-  const season = q.kind === 'catalog' && !q.search && seasonApplies(q.type, q.genre) ? currentSeason(cfg.lang) : null;
-  if (season) q.key += `/season/${season.id}`;
+  // The seasonal row, and the movies row that leaves the season's movies out, follow the family's local date,
+  // so the theme is part of their cache key.
+  const season = q.kind === 'season' || (q.kind === 'catalog' && q.type === 'movie' && !q.search) ? currentSeason(cfg.lang) : null;
+  if (q.kind === 'season' && !season) return json({ metas: [] }, 200, 3600);
+  if (season) q.key += `/${season.id}`;
   count(env, req, q.kind === 'meta' ? 'meta' : q.search ? 'search' : 'catalog', cfg);
 
   // Shared edge cache: responses depend only on age, language and the normalized request, never on the key.
@@ -116,6 +119,11 @@ async function handle(req, env, ctx) {
       body = { meta: r.meta };
       partial = r.partial;
       maxAge = 24 * 3600;
+    } else if (q.kind === 'season') {
+      const r = await seasonal(cfg, season, q.page);
+      body = { metas: r.metas };
+      partial = r.partial;
+      maxAge = 4 * 3600;
     } else {
       const r = q.search ? await search(cfg, q.type, q.search) : await discover(cfg, q.type, { page: q.page, genre: q.genre, season });
       body = { metas: r.metas };
@@ -167,8 +175,13 @@ export function parseRoute(cfg, rest) {
   let m = rest.match(/^catalog\/(movie|series)\/([a-z0-9-]{1,40})(?:\/([^/]{1,300}))?\.json$/);
   if (m) {
     const [, type, id, extraStr] = m;
-    if (id !== ids[type]) return { empty: true };
     const extra = new URLSearchParams(extraStr || '');
+    if (type === 'movie' && id === ids.season) {
+      const skip = Math.min(Math.max(parseInt(extra.get('skip') || '0', 10) || 0, 0), 2000);
+      const page = Math.floor(skip / PAGE_SIZE) + 1;
+      return { kind: 'season', type, page, key: `season/p/${page}` };
+    }
+    if (id !== ids[type]) return { empty: true };
     const search = (extra.get('search') || '').trim().replace(/\s+/g, ' ').slice(0, 100).toLowerCase();
     if (search) return { kind: 'catalog', type, search, key: `c/${type}/s/${encodeURIComponent(search)}` };
     const skip = Math.min(Math.max(parseInt(extra.get('skip') || '0', 10) || 0, 0), 2000);
