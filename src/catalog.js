@@ -116,8 +116,9 @@ export function genreId(lang, type, genre) {
 // Workers limit of 50 subrequests (2 discover calls + one details call per title).
 export const SEASON_MAX = 12;
 
-/** Whether this catalog request gets the season's titles: the movies home row, first page, no genre filter. */
-export const seasonApplies = (type, page, genre) => type === 'movie' && page === 1 && !genre;
+/** Whether the season shapes this catalog request: the movies row without a genre filter (page 1 gets the season's
+ * titles first; later pages leave them out, so none shows twice). */
+export const seasonApplies = (type, genre) => type === 'movie' && !genre;
 
 function discoverPage(cfg, type, { page = 1, genre, keywords } = {}) {
   const t = tmdbType(type);
@@ -138,11 +139,12 @@ function discoverPage(cfg, type, { page = 1, genre, keywords } = {}) {
 const usable = (cfg, type) => (i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids);
 
 export async function discover(cfg, type, { page = 1, genre, season } = {}) {
-  if (!season || !seasonApplies(type, page, genre)) {
+  if (!season || !seasonApplies(type, genre)) {
     const data = await discoverPage(cfg, type, { page, genre });
     return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
   }
-  // The season's titles first, then the usual list without them. A failed seasonal lookup only drops the seasonal part.
+  // Page 1: the season's titles first, then the usual list without them. Later pages: the usual list without them.
+  // A failed seasonal lookup only drops the seasonal part (and the response is not cached).
   const [sdata, data] = await Promise.all([
     discoverPage(cfg, type, { page: 1, keywords: season.keywords }).catch(() => null),
     discoverPage(cfg, type, { page }),
@@ -150,7 +152,10 @@ export async function discover(cfg, type, { page = 1, genre, season } = {}) {
   const sItems = (sdata?.results || []).filter(usable(cfg, type)).slice(0, SEASON_MAX);
   const taken = new Set(sItems.map((i) => i.id));
   const items = (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)).filter((i) => !taken.has(i.id));
-  const [s, r] = await Promise.all([checkedPreviews(cfg, type, sItems, season), checkedPreviews(cfg, type, items)]);
+  const [s, r] = await Promise.all([
+    page === 1 ? checkedPreviews(cfg, type, sItems, season) : { metas: [], partial: false },
+    checkedPreviews(cfg, type, items),
+  ]);
   return { metas: [...s.metas, ...r.metas], partial: !sdata || s.partial || r.partial };
 }
 

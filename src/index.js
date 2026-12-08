@@ -94,8 +94,8 @@ async function handle(req, env, ctx) {
   const q = parseRoute(cfg, decodeSafe(rest));
   if (!q) return json({ err: 'not found' }, 404);
   if (q.empty) return json({ metas: [] }, 200, 3600);
-  // The season (by the family's local date) is part of the cache key of the one request it changes.
-  const season = q.kind === 'catalog' && !q.search && seasonApplies(q.type, q.page, q.genre) ? currentSeason(cfg.lang) : null;
+  // The season (by the family's local date) is part of the cache key of the requests it changes.
+  const season = q.kind === 'catalog' && !q.search && seasonApplies(q.type, q.genre) ? currentSeason(cfg.lang) : null;
   if (season) q.key += `/season/${season.id}`;
   count(env, req, q.kind === 'meta' ? 'meta' : q.search ? 'search' : 'catalog', cfg);
 

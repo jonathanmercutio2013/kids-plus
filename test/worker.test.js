@@ -278,7 +278,7 @@ test('L1: cache key is built from validated values only (no path traversal to an
   assert.equal(r.status, 404);
   await get(`/${tok}/catalog/movie/kidsplus-movies-0/skip=40&foo=bar.json`);
   assert.equal(puts.length, 1);
-  assert.ok(puts.every((p) => /^\/__cache\/[\d.]+\/0\/es-MX\/c\/movie\/p\/3\/g\/0$/.test(p)), JSON.stringify(puts));
+  assert.ok(puts.every((p) => /^\/__cache\/[\d.]+\/0\/es-MX\/c\/movie\/p\/3\/g\/0(\/season\/[a-z]+)?$/.test(p)), JSON.stringify(puts));
 });
 
 test('L2/M2: body limit, content type and addon rate limit', async () => {
@@ -411,11 +411,23 @@ test('seasons: the theme changes with the calendar, with no reinstall (same mani
   });
 });
 
-test('seasons: not added to series, later pages, a genre filter or search', async () => {
+test('seasons: later pages leave the seasonal titles out, so none shows twice', async () => {
   seasonItems = XMAS_ITEMS;
   const tok = await tokenFor(6);
   await withDate('2026-12-08T15:00:00Z', async () => {
-    for (const path of ['catalog/series/kidsplus-series-6.json', 'catalog/movie/kidsplus-movies-6/skip=20.json',
+    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6/skip=26.json`);
+    const { metas } = await r.json();
+    assert.deepEqual(metas.map((m) => m.name), [], 'Moana was in the seasonal part of page 1');
+    assert.equal(kw().length, 1);
+    assert.deepEqual(puts, [`/__cache/1.1.0/6/es-MX/c/movie/p/2/g/0/season/christmas`]);
+  });
+});
+
+test('seasons: not added to series, a genre filter or search', async () => {
+  seasonItems = XMAS_ITEMS;
+  const tok = await tokenFor(6);
+  await withDate('2026-12-08T15:00:00Z', async () => {
+    for (const path of ['catalog/series/kidsplus-series-6.json',
       'catalog/movie/kidsplus-movies-6/genre=Comedia.json', 'catalog/movie/kidsplus-movies-6/search=elf.json']) {
       calls = [];
       const { metas } = await (await get(`/${tok}/${path}`)).json();
