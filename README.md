@@ -29,6 +29,24 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
 - **Titles and descriptions** in Latin American Spanish, Spain Spanish or English.
+- **Seasonal movies, with nothing to reinstall.** Each part of the year has a theme, and up to 12 of its movies open the home movies row, ahead of the usual list. They go through the same age filters. The theme changes on its own, by the local date (from the language you picked: Mexico, Spain or the US):
+
+| Dates | Theme |
+|---|---|
+| Dec 1 – Jan 6 | Christmas |
+| Jan 7 – 31 | Winter and snow |
+| February | Friendship |
+| March | Dinosaurs |
+| April | Oceans and seas |
+| May | Mom's month |
+| June | Dad's month |
+| July | Summer vacation |
+| August | Back to school |
+| September | Space adventures |
+| October | Not-so-scary Halloween |
+| November | Dogs |
+
+- **The rating is always visible.** Every title's description starts with its official rating and the band, e.g. *"Rated PG (US), allowed for 6+."*, so the adult knows why it shows up. Seasonal titles also name the theme (*"Christmas special."*).
 
 ## What it doesn't do
 

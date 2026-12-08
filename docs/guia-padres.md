@@ -150,6 +150,11 @@ Si tu Stremio es una versión antigua sin perfiles, actualízalo. Si no puedes, 
 
 Crea un enlace nuevo en la página de configuración con más edad. Instálalo en el perfil o la cuenta de los niños y **desinstala el anterior**.
 
+## Temporadas y clasificación
+
+- Cada mes, la fila de películas de Kids+ empieza con películas del tema de la temporada (en diciembre, Navidad; en octubre, Halloween sin sustos). **No hay que reinstalar nada:** el tema cambia solo.
+- La descripción de cada título empieza con su clasificación oficial, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."* Si algo te parece fuera de lugar, ahí ves con qué clasificación entró.
+
 ## ¿Algo se coló?
 
 [Abre un issue en GitHub](https://github.com/jonathanmercutio2013/kids-plus/issues) con el nombre del título, la app y la edad elegida.

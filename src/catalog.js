@@ -70,15 +70,37 @@ function details(cfg, type, id, withCredits = true) {
 
 const visible = (cfg, type, d) => !d.adult && ratingAllowed(cfg.age, type, d) && genresAllowed(cfg.age, type, (d.genres || []).map((g) => g.id));
 
+// The official US rating a title was let in with: the strictest of its US movie certifications, or its US TV rating.
+export function ratingOf(type, d) {
+  if (tmdbType(type) === 'movie') {
+    const us = (d.release_dates?.results || []).find((r) => r.iso_3166_1 === 'US');
+    const certs = (us?.release_dates || []).map((x) => x.certification).filter(Boolean);
+    const order = CERTS[12].movie;
+    return certs.sort((a, b) => order.indexOf(b) - order.indexOf(a))[0] || '';
+  }
+  return (d.content_ratings?.results || []).find((r) => r.iso_3166_1 === 'US')?.rating || '';
+}
+
+// Shown at the start of every description, so the adult sees why a title is there.
+export function ratingNote(cfg, type, d) {
+  const r = ratingOf(type, d);
+  if (!r) return '';
+  return ui(cfg.lang) === 'es' ? `Clasificación ${r} (EE. UU.), permitida en ${cfg.age}+.` : `Rated ${r} (US), allowed for ${cfg.age}+.`;
+}
+
+const describe = (prefix, overview) => [prefix, overview].filter(Boolean).join(' ') || undefined;
+
 // Every listed title is checked individually (full rating + genres), never trusting TMDB's discover filter alone.
 // `partial` is true when some lookups failed, so the caller does not cache an incomplete list.
-async function checkedPreviews(cfg, type, items) {
+async function checkedPreviews(cfg, type, items, season) {
   let partial = false;
+  const seasonNote = season ? `${season.name[ui(cfg.lang)]}.` : '';
   const metas = await Promise.all(items.map(async (i) => {
     try {
       const d = await details(cfg, type, i.id, false);
       const imdb = d.external_ids?.imdb_id;
-      return imdb && visible(cfg, type, d) ? preview(i, type, imdb) : null;
+      if (!imdb || !visible(cfg, type, d)) return null;
+      return preview(i, type, imdb, describe([seasonNote, ratingNote(cfg, type, d)].filter(Boolean).join(' '), i.overview));
     } catch { partial = true; return null; }
   }));
   return { metas: metas.filter(Boolean), partial };
@@ -89,9 +111,17 @@ export function genreId(lang, type, genre) {
   return genre && Object.hasOwn(map, genre) ? map[genre] : undefined;
 }
 
-export async function discover(cfg, type, { page = 1, genre } = {}) {
+// At most this many seasonal titles open the first page. With the 20 regular ones a first page stays under 40 items,
+// so the app's next request (skip = items received) still maps to page 2, and the request stays well under the
+// Workers limit of 50 subrequests (2 discover calls + one details call per title).
+export const SEASON_MAX = 12;
+
+/** Whether this catalog request gets the season's titles: the movies home row, first page, no genre filter. */
+export const seasonApplies = (type, page, genre) => type === 'movie' && page === 1 && !genre;
+
+function discoverPage(cfg, type, { page = 1, genre, keywords } = {}) {
   const t = tmdbType(type);
-  const data = await tmdbFetch(cfg.key, `discover/${t}`, {
+  return tmdbFetch(cfg.key, `discover/${t}`, {
     certification_country: 'US', // pre-filter only; each title is re-checked below
     certification: CERTS[cfg.age][t].join('|'),
     include_adult: false,
@@ -99,11 +129,29 @@ export async function discover(cfg, type, { page = 1, genre } = {}) {
     'vote_count.gte': t === 'movie' ? 50 : 20,
     with_genres: genreId(cfg.lang, type, genre) || DEFAULT_GENRES[cfg.age][t] || undefined,
     without_genres: BLOCKED_GENRES[cfg.age][t].join(','),
+    with_keywords: keywords ? keywords.join('|') : undefined,
     page,
     language: cfg.lang,
   });
-  const items = (data.results || []).slice(0, PAGE_SIZE).filter((i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids));
-  return checkedPreviews(cfg, type, items);
+}
+
+const usable = (cfg, type) => (i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids);
+
+export async function discover(cfg, type, { page = 1, genre, season } = {}) {
+  if (!season || !seasonApplies(type, page, genre)) {
+    const data = await discoverPage(cfg, type, { page, genre });
+    return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
+  }
+  // The season's titles first, then the usual list without them. A failed seasonal lookup only drops the seasonal part.
+  const [sdata, data] = await Promise.all([
+    discoverPage(cfg, type, { page: 1, keywords: season.keywords }).catch(() => null),
+    discoverPage(cfg, type, { page }),
+  ]);
+  const sItems = (sdata?.results || []).filter(usable(cfg, type)).slice(0, SEASON_MAX);
+  const taken = new Set(sItems.map((i) => i.id));
+  const items = (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)).filter((i) => !taken.has(i.id));
+  const [s, r] = await Promise.all([checkedPreviews(cfg, type, sItems, season), checkedPreviews(cfg, type, items)]);
+  return { metas: [...s.metas, ...r.metas], partial: !sdata || s.partial || r.partial };
 }
 
 export async function search(cfg, type, query) {
@@ -122,7 +170,7 @@ export async function meta(cfg, type, imdbId) {
   if (!item) return { meta: null, partial: false };
   const d = await details(cfg, type, item.id);
   if (!visible(cfg, type, d)) return { meta: null, partial: false };
-  const m = buildMeta(d, type, imdbId);
+  const m = buildMeta(d, type, imdbId, ratingNote(cfg, type, d));
   let partial = false;
   if (t === 'tv' && d.number_of_seasons) {
     const n = Math.min(d.number_of_seasons, MAX_SEASONS);
@@ -149,18 +197,18 @@ export async function meta(cfg, type, imdbId) {
 const img = (p, size = 'w500') => (p ? `${IMG}/${size}${p}` : undefined);
 const year = (s) => (s ? s.split('-')[0] : undefined);
 
-export function preview(i, type, imdbId) {
+export function preview(i, type, imdbId, description = i.overview || undefined) {
   return {
     id: imdbId, type,
     name: i.title || i.name,
     poster: img(i.poster_path),
-    description: i.overview || undefined,
+    description,
     releaseInfo: year(i.release_date || i.first_air_date),
     imdbRating: i.vote_average ? i.vote_average.toFixed(1) : undefined,
   };
 }
 
-export function buildMeta(d, type, imdbId) {
+export function buildMeta(d, type, imdbId, note = '') {
   const start = d.release_date || d.first_air_date;
   let releaseInfo = year(start);
   if (type === 'series' && releaseInfo) {
@@ -174,7 +222,7 @@ export function buildMeta(d, type, imdbId) {
     name: d.title || d.name,
     poster: img(d.poster_path),
     background: img(d.backdrop_path, 'w1280'),
-    description: d.overview || undefined,
+    description: describe(note, d.overview),
     releaseInfo,
     released: start ? new Date(start).toISOString() : undefined,
     imdbRating: d.vote_average ? d.vote_average.toFixed(1) : undefined,

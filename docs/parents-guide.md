@@ -150,6 +150,11 @@ If your Stremio is an older version without profiles, update it. If you can't, c
 
 Create a new link on the setup page with a higher age. Install it on the kids' profile or account and **uninstall the old one**.
 
+## Seasons and ratings
+
+- Every month, the Kids+ movies row starts with movies on the season's theme (Christmas in December, not-so-scary Halloween in October). **Nothing to reinstall:** the theme changes on its own.
+- Every title's description starts with its official rating, e.g. *"Rated PG (US), allowed for 6+."* If something looks out of place, that's the rating it came in with.
+
 ## Did something slip through?
 
 [Open a GitHub issue](https://github.com/jonathanmercutio2013/kids-plus/issues) with the title, the app and the age you picked.

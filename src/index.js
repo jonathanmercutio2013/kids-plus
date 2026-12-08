@@ -3,10 +3,11 @@
 // Fork of "Kids Content" by Manuel Ford (MIT). See LICENSE.
 import { AGES } from './filters.js';
 import { sealConfig, openConfig, normalizeConfig } from './config.js';
-import { catalogIds, catalogNames, genreOptions, genreId, discover, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
+import { catalogIds, catalogNames, genreOptions, genreId, discover, search, meta, checkTmdbKey, seasonApplies, PAGE_SIZE, TmdbError } from './catalog.js';
+import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 
-const VERSION = '1.0.1';
+const VERSION = '1.1.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -39,8 +40,8 @@ export function buildManifest(cfg) {
     ...base,
     name: `Kids+ ${cfg.age}+`,
     description: (es
-      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. No reemplaza la supervisión de un adulto. `
-      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Not a substitute for adult supervision. `) + TMDB_NOTICE,
+      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Cada mes, películas de temporada al inicio (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `
+      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Seasonal movies first every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `) + TMDB_NOTICE,
     catalogs: [cat('movie'), cat('series')],
   };
 }
@@ -93,6 +94,9 @@ async function handle(req, env, ctx) {
   const q = parseRoute(cfg, decodeSafe(rest));
   if (!q) return json({ err: 'not found' }, 404);
   if (q.empty) return json({ metas: [] }, 200, 3600);
+  // The season (by the family's local date) is part of the cache key of the one request it changes.
+  const season = q.kind === 'catalog' && !q.search && seasonApplies(q.type, q.page, q.genre) ? currentSeason(cfg.lang) : null;
+  if (season) q.key += `/season/${season.id}`;
   count(env, req, q.kind === 'meta' ? 'meta' : q.search ? 'search' : 'catalog', cfg);
 
   // Shared edge cache: responses depend only on age, language and the normalized request, never on the key.
@@ -113,7 +117,7 @@ async function handle(req, env, ctx) {
       partial = r.partial;
       maxAge = 24 * 3600;
     } else {
-      const r = q.search ? await search(cfg, q.type, q.search) : await discover(cfg, q.type, { page: q.page, genre: q.genre });
+      const r = q.search ? await search(cfg, q.type, q.search) : await discover(cfg, q.type, { page: q.page, genre: q.genre, season });
       body = { metas: r.metas };
       partial = r.partial;
       maxAge = q.search ? 3600 : 4 * 3600;

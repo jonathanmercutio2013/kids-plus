@@ -1,8 +1,10 @@
-import { test, beforeEach } from 'node:test';
+import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { buildManifest } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
 import { ratingAllowed, genresAllowed, searchCandidate } from '../src/filters.js';
+import { SEASONS, seasonFor, monthDay, currentSeason } from '../src/seasons.js';
+import { ratingOf, SEASON_MAX } from '../src/catalog.js';
 
 // ---- test doubles ----
 const SECRET = Buffer.alloc(32, 7).toString('base64');
@@ -20,6 +22,9 @@ const TV = (rating) => ({ results: [{ iso_3166_1: 'US', rating }] });
 const MOVIES = {
   1: { id: 1, title: 'Moana', genres: [{ id: 16, name: 'Animación' }], release_dates: R('PG'), external_ids: { imdb_id: 'tt3521164' } },
   2: { id: 2, title: 'Deadpool', genres: [{ id: 28, name: 'Acción' }], release_dates: R('R'), external_ids: { imdb_id: 'tt1431045' } },
+  6: { id: 6, title: 'Snow Elf', overview: 'An elf saves Christmas.', genres: [{ id: 16 }, { id: 10751 }], release_dates: R('PG'), external_ids: { imdb_id: 'tt0000006' } },
+  7: { id: 7, title: 'Bad Santa', genres: [{ id: 35 }], release_dates: R('R'), external_ids: { imdb_id: 'tt0000007' } },
+  8: { id: 8, title: 'Two releases', genres: [{ id: 16 }], release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'G' }, { certification: 'PG' }] }] }, external_ids: { imdb_id: 'tt0000008' } },
   3: { id: 3, title: 'Two cuts', genres: [{ id: 16, name: 'Animación' }], release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'PG' }, { certification: 'R' }] }] }, external_ids: { imdb_id: 'tt0000003' } },
 };
 const SHOWS = {
@@ -30,6 +35,12 @@ let calls = [];
 let rejectKey = false;
 let failIds = new Set();
 let puts = [];
+// What discover returns when a seasonal keyword filter is sent (empty unless a test sets it), and whether it fails.
+let seasonItems = [];
+let seasonFails = false;
+// Big lists: discover returns 20 regular and 30 seasonal PG titles (ids 100+ and 200+), to check page size and subrequests.
+let big = false;
+const bigMovie = (id) => ({ id, title: 'Film ' + id, genres: [{ id: 16 }], release_dates: R('PG'), external_ids: { imdb_id: 'tt9' + String(id).padStart(6, '0') } });
 globalThis.caches.default.put = async (k) => { puts.push(new URL(k.url).pathname); };
 
 function respond(obj, status = 200) {
@@ -44,15 +55,21 @@ globalThis.fetch = async (input, init = {}) => {
   const idm = p.match(/^(movie|tv)\/(\d+)$/);
   if (idm && failIds.has(Number(idm[2]))) return respond({}, 500);
   if (p === 'configuration') return respond({ images: {} });
+  if (p === 'discover/movie' && u.searchParams.get('with_keywords')) {
+    if (seasonFails) return respond({}, 500);
+    return respond({ results: big ? Array.from({ length: 30 }, (_, k) => ({ id: 200 + k, title: 'Film', genre_ids: [16] })) : seasonItems });
+  }
+  if (p === 'discover/movie' && big) return respond({ results: Array.from({ length: 20 }, (_, k) => ({ id: 100 + k, title: 'Film', genre_ids: [16] })) });
   if (p === 'discover/movie') return respond({ results: [{ id: 1, title: 'Moana', genre_ids: [16], vote_count: 900 }, { id: 2, title: 'Deadpool', genre_ids: [28, 27], vote_count: 900 }, { id: 3, title: 'Two cuts', genre_ids: [16], vote_count: 900 }] });
   if (p === 'discover/tv') return respond({ results: [{ id: 4, name: 'Bluey', genre_ids: [16, 10762], vote_count: 300 }, { id: 5, name: 'Adult show', genre_ids: [16], vote_count: 300 }] });
-  if (p === 'search/movie') return respond({ results: Object.values(MOVIES).map((m) => ({ id: m.id, title: m.title, genre_ids: m.genres.map((g) => g.id), vote_count: 500 })) });
+  if (p === 'search/movie') return respond({ results: Object.values(MOVIES).filter((x) => x.id <= 3).map((m) => ({ id: m.id, title: m.title, genre_ids: m.genres.map((g) => g.id), vote_count: 500 })) });
   if (p === 'search/tv') return respond({ results: Object.values(SHOWS).map((s) => ({ id: s.id, name: s.name, genre_ids: s.genres.map((g) => g.id), vote_count: 500 })) });
   let m = p.match(/^(movie|tv)\/(\d+)\/external_ids$/);
   if (m) return respond((m[1] === 'movie' ? MOVIES : SHOWS)[m[2]].external_ids);
   m = p.match(/^tv\/(\d+)\/season\/(\d+)$/);
   if (m) return respond({ episodes: [{ season_number: 1, episode_number: 1, name: 'Ep 1' }] });
   m = p.match(/^(movie|tv)\/(\d+)$/);
+  if (m && m[1] === 'movie' && Number(m[2]) >= 100) return respond(bigMovie(Number(m[2])));
   if (m) return respond((m[1] === 'movie' ? MOVIES : SHOWS)[m[2]]);
   m = p.match(/^find\/(tt\d+)$/);
   if (m) {
@@ -72,7 +89,7 @@ async function tokenFor(age = 6, lang = 'es-MX', key = V3) {
   return sealConfig(SECRET, { age, lang, key });
 }
 
-beforeEach(() => { calls = []; rejectKey = false; failIds = new Set(); puts = []; });
+beforeEach(() => { calls = []; rejectKey = false; failIds = new Set(); puts = []; seasonItems = []; seasonFails = false; big = false; });
 
 // ---- config ----
 test('config: seal/open round trip keeps age, language and key', async () => {
@@ -326,4 +343,128 @@ test('stats: a failing counter never breaks a request, and no binding means no c
   assert.equal((await worker.fetch(new Request(`${ORIGIN}/configure`), envBroken, ctx)).status, 200);
   assert.equal(env.STATS, undefined);
   assert.equal((await worker.fetch(new Request(`${ORIGIN}/configure`), env, ctx)).status, 200);
+});
+
+// ---- seasons (monthly theme at the start of the movies home row) ----
+const XMAS_ITEMS = [
+  { id: 6, title: 'Snow Elf', overview: 'An elf saves Christmas.', genre_ids: [16, 10751] },
+  { id: 7, title: 'Bad Santa', genre_ids: [35] },
+  { id: 1, title: 'Moana', genre_ids: [16] },
+];
+const withDate = async (iso, fn) => {
+  mock.timers.enable({ apis: ['Date'], now: new Date(iso) });
+  try { return await fn(); } finally { mock.timers.reset(); }
+};
+const kw = () => calls.filter((c) => c.url.pathname.endsWith('discover/movie') && c.url.searchParams.get('with_keywords'));
+
+test('seasons: every day of the year has exactly one season, ranges wrap around New Year', () => {
+  for (let t = Date.UTC(2028, 0, 1); t < Date.UTC(2029, 0, 1); t += 86400000) {
+    const md = new Date(t).toISOString().slice(5, 10);
+    const n = SEASONS.filter((s) => (s.from <= s.to ? md >= s.from && md <= s.to : md >= s.from || md <= s.to)).length;
+    assert.equal(n, 1, md);
+  }
+  assert.equal(seasonFor('12-08').id, 'christmas');
+  assert.equal(seasonFor('01-06').id, 'christmas');
+  assert.equal(seasonFor('01-07').id, 'winter');
+  assert.equal(seasonFor('02-29').id, 'friendship');
+  assert.equal(seasonFor('10-31').id, 'halloween');
+  for (const s of SEASONS) {
+    assert.ok(s.keywords.length && s.keywords.every(Number.isInteger), s.id);
+    assert.ok(s.name.es && s.name.en, s.id);
+  }
+});
+
+test('seasons: the family\'s local date decides (title language gives the time zone)', () => {
+  const t = new Date('2026-12-01T03:00:00Z'); // Nov 30, 9 p.m. in Mexico City; Dec 1, 4 a.m. in Madrid
+  assert.equal(monthDay('America/Mexico_City', t), '11-30');
+  assert.equal(currentSeason('es-MX', t).id, 'dogs');
+  assert.equal(currentSeason('es-ES', t).id, 'christmas');
+  assert.equal(currentSeason('en-US', t).id, 'dogs');
+});
+
+test('seasons: in December the movies home row opens with Christmas titles, checked like any other, no duplicates', async () => {
+  seasonItems = XMAS_ITEMS;
+  const tok = await tokenFor(6, 'es-MX');
+  await withDate('2026-12-08T15:00:00Z', async () => {
+    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`);
+    const { metas } = await r.json();
+    assert.deepEqual(metas.map((m) => m.name), ['Snow Elf', 'Moana'], 'R-rated Christmas title dropped; Moana once, in the seasonal part');
+    assert.match(metas[0].description, /^Especial de Navidad\. Clasificación PG \(EE\. UU\.\), permitida en 6\+\. An elf saves Christmas\.$/);
+    const k = kw();
+    assert.equal(k.length, 1);
+    assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
+    assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal lookup');
+    assert.match(k[0].url.searchParams.get('without_genres'), /27/);
+    assert.deepEqual(puts, [`/__cache/1.1.0/6/es-MX/c/movie/p/1/g/0/season/christmas`]);
+  });
+});
+
+test('seasons: the theme changes with the calendar, with no reinstall (same manifest, same catalog id)', async () => {
+  seasonItems = XMAS_ITEMS;
+  const tok = await tokenFor(9, 'en-US');
+  const before = JSON.stringify(buildManifest({ age: 9, lang: 'en-US', key: V3 }).catalogs);
+  await withDate('2027-01-20T15:00:00Z', async () => {
+    const { metas } = await (await get(`/${tok}/catalog/movie/kidsplus-movies-9.json`)).json();
+    assert.match(metas[0].description, /^Winter and snow\. Rated PG \(US\), allowed for 9\+\./);
+    assert.equal(kw()[0].url.searchParams.get('with_keywords'), '1442|10794');
+    assert.equal(JSON.stringify(buildManifest({ age: 9, lang: 'en-US', key: V3 }).catalogs), before);
+  });
+});
+
+test('seasons: not added to series, later pages, a genre filter or search', async () => {
+  seasonItems = XMAS_ITEMS;
+  const tok = await tokenFor(6);
+  await withDate('2026-12-08T15:00:00Z', async () => {
+    for (const path of ['catalog/series/kidsplus-series-6.json', 'catalog/movie/kidsplus-movies-6/skip=20.json',
+      'catalog/movie/kidsplus-movies-6/genre=Comedia.json', 'catalog/movie/kidsplus-movies-6/search=elf.json']) {
+      calls = [];
+      const { metas } = await (await get(`/${tok}/${path}`)).json();
+      assert.equal(kw().length, 0, path);
+      assert.ok(metas.every((m) => !/Navidad/.test(m.description || '')), path);
+    }
+  });
+});
+
+test('seasons: a failed seasonal lookup still serves the usual row, uncached', async () => {
+  seasonFails = true;
+  const tok = await tokenFor(6);
+  await withDate('2026-12-08T15:00:00Z', async () => {
+    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`);
+    assert.equal(r.status, 200);
+    assert.deepEqual((await r.json()).metas.map((m) => m.name), ['Moana']);
+    assert.equal(r.headers.get('Cache-Control'), 'no-store');
+    assert.equal(puts.length, 0);
+  });
+});
+
+test('seasons: a full first page stays under 40 items and 50 subrequests (Workers limit)', async () => {
+  big = true;
+  const tok = await tokenFor(6);
+  await withDate('2026-12-08T15:00:00Z', async () => {
+    const { metas } = await (await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`)).json();
+    assert.equal(metas.length, SEASON_MAX + 20);
+    assert.ok(metas.length < 40);
+    assert.ok(calls.length <= 50, 'subrequests ' + calls.length);
+    assert.equal(new Set(metas.map((m) => m.id)).size, metas.length);
+  });
+});
+
+// ---- rating shown to the adult ----
+test('rating: catalog, search and meta descriptions start with the official rating and the band', async () => {
+  const tok = await tokenFor(6, 'es-MX');
+  const tv = await (await get(`/${tok}/catalog/series/kidsplus-series-6.json`)).json();
+  assert.match(tv.metas[0].description, /^Clasificación TV-Y \(EE\. UU\.\), permitida en 6\+\.$/);
+  const s = await (await get(`/${tok}/catalog/movie/kidsplus-movies-6/search=moana.json`)).json();
+  assert.match(s.metas[0].description, /^Clasificación PG \(EE\. UU\.\)/);
+  const m = (await (await get(`/${tok}/meta/series/tt7678620.json`)).json()).meta;
+  assert.match(m.description, /^Clasificación TV-Y \(EE\. UU\.\), permitida en 6\+\./);
+  const en = (await (await get(`/${await tokenFor(9, 'en-US')}/meta/movie/tt3521164.json`)).json()).meta;
+  assert.match(en.description, /^Rated PG \(US\), allowed for 9\+\./);
+});
+
+test('rating: the strictest US certification is the one shown', () => {
+  assert.equal(ratingOf('movie', MOVIES[8]), 'PG');
+  assert.equal(ratingOf('movie', MOVIES[1]), 'PG');
+  assert.equal(ratingOf('series', SHOWS[4]), 'TV-Y');
+  assert.equal(ratingOf('movie', { release_dates: { results: [] } }), '');
 });

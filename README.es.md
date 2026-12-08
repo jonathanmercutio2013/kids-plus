@@ -29,6 +29,24 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
 - **Títulos y sinopsis** en español latino, español de España o inglés.
+- **Películas de temporada, sin reinstalar nada.** Cada época del año tiene un tema, y hasta 12 de sus películas abren la fila de películas del inicio, antes de la lista habitual. Pasan por los mismos filtros de edad. El cambio de tema es automático, según la fecha local (por el idioma elegido: México, España o EE. UU.):
+
+| Fechas | Tema |
+|---|---|
+| 1 dic – 6 ene | Navidad |
+| 7 – 31 ene | Invierno y nieve |
+| Febrero | Amistad |
+| Marzo | Dinosaurios |
+| Abril | Océanos y mares |
+| Mayo | Mes de mamá |
+| Junio | Mes de papá |
+| Julio | Vacaciones de verano |
+| Agosto | Regreso a clases |
+| Septiembre | Aventuras en el espacio |
+| Octubre | Halloween sin sustos |
+| Noviembre | Perros |
+
+- **La clasificación siempre a la vista.** La descripción de cada título empieza con su clasificación oficial y la banda, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."*, para que el adulto sepa por qué aparece. Los títulos de temporada además dicen el tema (*"Especial de Navidad."*).
 
 ## Qué no hace
 
