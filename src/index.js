@@ -8,7 +8,7 @@ import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 import { OG_PNG } from './og.js';
 
-const VERSION = '1.6.0';
+const VERSION = '1.7.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -25,7 +25,7 @@ export function buildManifest(cfg) {
   if (!cfg) {
     return {
       ...base,
-      description: `Kid-safe movie and series catalogs by age (0+, 6+, 9+, 12+) using official ratings, in English, Spanish, Portuguese or French. Open the setup page to add your free TMDB key. / Catálogos infantiles por edad con clasificación oficial. / Catálogos infantis por idade. / Catalogues pour enfants par âge. ${TMDB_NOTICE}`,
+      description: `Kid-safe movie and series catalogs by age (0+, 3+, 6+, 9+, 12+) using official ratings, in English, Spanish, Portuguese or French. Open the setup page to add your free TMDB key. / Catálogos infantiles por edad con clasificación oficial. / Catálogos infantis por idade. / Catalogues pour enfants par âge. ${TMDB_NOTICE}`,
       catalogs: [],
     };
   }

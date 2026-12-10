@@ -1,7 +1,7 @@
 // Age bands, ratings and genre rules. Ratings are official US certifications from TMDB.
 // Bandas de edad, clasificaciones y reglas de género (clasificación oficial de EE. UU. vía TMDB).
 
-export const AGES = [0, 6, 9, 12];
+export const AGES = [0, 3, 6, 9, 12];
 export const LANGS = ['es-MX', 'es-ES', 'en-US', 'pt-BR', 'fr-FR'];
 // Optional extra check with other countries' ratings, chosen by the parent: 'us' (US rating only, the default),
 // 'two' (left out when 2 of ES/MX/DE/GB rate it 3+ years above the band) or 'any' (left out when any of them rates it above).
@@ -10,6 +10,7 @@ export const INTL_COUNTRIES = ['ES', 'MX', 'DE', 'GB'];
 
 export const CERTS = {
   0: { movie: ['G'], tv: ['TV-Y'] },
+  3: { movie: ['G'], tv: ['TV-Y', 'TV-G'] }, // adds general-audience series, still without TV-Y7 (fantasy violence)
   6: { movie: ['G', 'PG'], tv: ['TV-Y', 'TV-Y7', 'TV-G'] },
   9: { movie: ['G', 'PG'], tv: ['TV-Y', 'TV-Y7', 'TV-G', 'TV-PG'] },
   12: { movie: ['G', 'PG', 'PG-13'], tv: ['TV-Y', 'TV-Y7', 'TV-G', 'TV-PG', 'TV-14'] },
@@ -21,6 +22,7 @@ export const CERTS = {
 // Default browse genres (OR). null = no genre restriction (ratings only).
 export const DEFAULT_GENRES = {
   0: { movie: '16|10751', tv: '16|10762' },
+  3: { movie: '16|10751', tv: '16|10762' },
   6: { movie: '16|10751', tv: '16|10762' },
   9: { movie: '16|10751|12|14|35', tv: '16|10762|10751' },
   12: { movie: null, tv: null },
@@ -32,6 +34,7 @@ export const DEFAULT_GENRES = {
 const NON_SCRIPTED = [10767, 10764, 10763, 10766];
 export const BLOCKED_GENRES = {
   0: { movie: [27, 80, 10752, 53], tv: [80, 10768, 9648, ...NON_SCRIPTED] },
+  3: { movie: [27, 80, 10752, 53], tv: [80, 10768, 9648, ...NON_SCRIPTED] },
   6: { movie: [27, 80, 10752, 53], tv: [80, 10768, 9648, ...NON_SCRIPTED] },
   9: { movie: [27, 80, 53], tv: [80, 9648, ...NON_SCRIPTED] },
   12: { movie: [27, 80], tv: [80, 9648, ...NON_SCRIPTED] },
@@ -40,6 +43,7 @@ export const BLOCKED_GENRES = {
 // In search, a result must carry one of these genres (null = any) and a minimum vote count.
 export const SEARCH_GENRES = {
   0: { movie: [16, 10751], tv: [16, 10762] },
+  3: { movie: [16, 10751], tv: [16, 10762] },
   6: { movie: [16, 10751], tv: [16, 10762] },
   9: { movie: [16, 10751, 12, 14, 35], tv: [16, 10762, 10751] },
   12: { movie: null, tv: null },

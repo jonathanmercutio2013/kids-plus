@@ -32,7 +32,7 @@ Before installing anything, create **a kids profile**, in Nuvio or Stremio. In b
 
 1. Open https://kids-plus.jonathanmercutio.workers.dev/configure.
 2. Paste your TMDB key.
-3. Pick the age (0+, 6+, 9+, 12+) and the title language.
+3. Pick the age (0+, 3+, 6+, 9+, 12+) and the title language.
 4. At the end you'll see your link, an **Install in Stremio** button and a **Copy link** button.
 
 Keep the link like a password: it carries your TMDB key, encrypted.

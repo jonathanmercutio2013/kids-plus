@@ -9,16 +9,16 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kids+ · Películas y series para niños por edad · Kids movies & series by age</title>
-<meta name="description" content="Kids+: free Stremio addon with kid-safe movie and series catalogs by age (0+, 6+, 9+, 12+), using official ratings. Español, English, Português, Français.">
+<meta name="description" content="Kids+: free Stremio addon with kid-safe movie and series catalogs by age (0+, 3+, 6+, 9+, 12+), using official ratings. Español, English, Português, Français.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Kids+">
 <meta property="og:title" content="Kids+ · Películas y series para niños, por edad">
-<meta property="og:description" content="Addon gratuito para Stremio: catálogos infantiles por edad (0+, 6+, 9+, 12+) con clasificación oficial. Free kids catalogs by age · Grátis · Gratuit.">
+<meta property="og:description" content="Addon gratuito para Stremio: catálogos infantiles por edad (0+, 3+, 6+, 9+, 12+) con clasificación oficial. Free kids catalogs by age · Grátis · Gratuit.">
 <meta property="og:url" content="__ORIGIN__/configure">
 <meta property="og:image" content="__ORIGIN__/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kids+: películas y series para niños por edad, 0+ 6+ 9+ 12+">
+<meta property="og:image:alt" content="Kids+: películas y series para niños por edad, 0+ 3+ 6+ 9+ 12+">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg">
 <link rel="stylesheet" href="/assets/app.css">
@@ -72,6 +72,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <h2 data-t="s3.title"></h2>
     <div class="cards" role="radiogroup">
       <label class="card"><input type="radio" name="age" value="0"><b>0+</b><span data-t="age.0"></span></label>
+      <label class="card"><input type="radio" name="age" value="3"><b>3+</b><span data-t="age.3"></span></label>
       <label class="card"><input type="radio" name="age" value="6" checked><b>6+</b><span data-t="age.6"></span></label>
       <label class="card"><input type="radio" name="age" value="9"><b>9+</b><span data-t="age.9"></span></label>
       <label class="card"><input type="radio" name="age" value="12"><b>12+</b><span data-t="age.12"></span></label>
@@ -203,7 +204,8 @@ export const APP_JS = String.raw`
       's2.hide': 'Ocultar',
       's2.privacy': 'El servidor no guarda tu clave: va cifrada dentro de tu enlace de instalación, que debes tratar como una contraseña. Quien opera el servidor podría descifrarla; si prefieres, aloja tu propia copia (es gratis y está explicado en GitHub). Para invalidar un enlace perdido, regenera tu clave en TMDB.',
       's3.title': '¿Para qué edad?',
-      'age.0': 'Preescolar. Películas G, series TV-Y. Solo animación e infantil.',
+      'age.0': 'Los más pequeños. Películas G, series TV-Y. Solo animación e infantil.',
+      'age.3': 'Preescolar (3 a 5). Igual que 0+ y series TV-G para todo público, sin TV-Y7.',
       'age.6': 'Películas G/PG, series TV-Y, TV-Y7, TV-G. Animación, familia, infantil.',
       'age.9': 'Igual que 6+ y series TV-PG. Suma aventura, fantasía y comedia.',
       'age.12': 'Películas hasta PG-13, series hasta TV-14. Excluye terror, crimen y misterio etiquetados en TMDB.',
@@ -279,7 +281,8 @@ export const APP_JS = String.raw`
       's2.hide': 'Hide',
       's2.privacy': 'The server does not store your key: it travels encrypted inside your install link, which you should treat like a password. Whoever runs the server could decrypt it; if you prefer, host your own copy (free, explained on GitHub). To invalidate a lost link, regenerate your key on TMDB.',
       's3.title': 'Which age?',
-      'age.0': 'Preschool. G movies, TV-Y series. Animation and kids only.',
+      'age.0': 'The youngest. G movies, TV-Y series. Animation and kids only.',
+      'age.3': 'Preschool (3 to 5). Same as 0+ plus TV-G all-ages series, no TV-Y7.',
       'age.6': 'G/PG movies, TV-Y, TV-Y7, TV-G series. Animation, family, kids.',
       'age.9': 'Same as 6+ plus TV-PG series. Adds adventure, fantasy and comedy.',
       'age.12': 'Movies up to PG-13, series up to TV-14. Leaves out titles TMDB tags as horror, crime or mystery.',
@@ -355,7 +358,8 @@ export const APP_JS = String.raw`
       's2.hide': 'Ocultar',
       's2.privacy': 'O servidor não guarda sua chave: ela vai criptografada dentro do seu link de instalação, que você deve tratar como uma senha. Quem opera o servidor poderia descriptografá-la; se preferir, hospede sua própria cópia (é grátis e está explicado no GitHub). Para invalidar um link perdido, gere uma nova chave no TMDB.',
       's3.title': 'Para qual idade?',
-      'age.0': 'Pré-escola. Filmes G, séries TV-Y. Só animação e infantil.',
+      'age.0': 'Os menores. Filmes G, séries TV-Y. Só animação e infantil.',
+      'age.3': 'Pré-escola (3 a 5). Igual a 0+ mais séries TV-G livres, sem TV-Y7.',
       'age.6': 'Filmes G/PG, séries TV-Y, TV-Y7, TV-G. Animação, família, infantil.',
       'age.9': 'Igual a 6+ mais séries TV-PG. Inclui aventura, fantasia e comédia.',
       'age.12': 'Filmes até PG-13, séries até TV-14. Exclui terror, crime e mistério marcados no TMDB.',
@@ -431,7 +435,8 @@ export const APP_JS = String.raw`
       's2.hide': 'Masquer',
       's2.privacy': 'Le serveur ne conserve pas votre clé : elle est chiffrée dans votre lien d’installation, à traiter comme un mot de passe. Celui qui gère le serveur pourrait la déchiffrer ; si vous préférez, hébergez votre propre copie (gratuit, expliqué sur GitHub). Pour invalider un lien perdu, régénérez votre clé sur TMDB.',
       's3.title': 'Pour quel âge ?',
-      'age.0': 'Maternelle. Films G, séries TV-Y. Animation et jeunesse uniquement.',
+      'age.0': 'Les tout-petits. Films G, séries TV-Y. Animation et jeunesse uniquement.',
+      'age.3': 'Maternelle (3 à 5 ans). Comme 0+ avec les séries TV-G tous publics, sans TV-Y7.',
       'age.6': 'Films G/PG, séries TV-Y, TV-Y7, TV-G. Animation, famille, jeunesse.',
       'age.9': 'Comme 6+ avec les séries TV-PG. Ajoute aventure, fantastique et comédie.',
       'age.12': 'Films jusqu’à PG-13, séries jusqu’à TV-14. Exclut l’horreur, le crime et le mystère selon TMDB.',

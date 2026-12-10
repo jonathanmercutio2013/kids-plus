@@ -29,7 +29,7 @@ d.text((80 + 64 * s + 56, 270), 'Stremio addon', font=font(False, 40), fill=SOFT
 d.text((80, 370), 'Películas y series para niños, por edad', font=font(True, 46), fill=WHITE)
 d.text((80, 428), 'Movies & series for kids, by age · Filmes e séries · Films et séries', font=font(False, 32), fill=SOFT)
 x = 80
-for band in ('0+', '6+', '9+', '12+'):
+for band in ('0+', '3+', '6+', '9+', '12+'):
     f = font(True, 38)
     w = d.textlength(band, font=f) + 44
     d.rounded_rectangle((x, 500, x + w, 562), radius=31, fill=YEL)

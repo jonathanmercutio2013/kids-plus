@@ -32,7 +32,7 @@ Antes de instalar nada, crea **un perfil para los niños**, en Nuvio o en Stremi
 
 1. Abre https://kids-plus.jonathanmercutio.workers.dev/configure.
 2. Pega tu clave de TMDB.
-3. Elige la edad (0+, 6+, 9+, 12+) y el idioma de los títulos.
+3. Elige la edad (0+, 3+, 6+, 9+, 12+) y el idioma de los títulos.
 4. Al final verás tu enlace, el botón **Instalar en Stremio** y el botón **Copiar enlace**.
 
 Guarda el enlace como si fuera una contraseña: lleva tu clave de TMDB cifrada.

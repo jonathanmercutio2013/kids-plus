@@ -137,7 +137,7 @@ test('filters: TV ratings per band', () => {
 });
 
 test('filters: horror is blocked in every band; search needs a kids genre below 12+', () => {
-  for (const age of [0, 6, 9, 12]) assert.equal(genresAllowed(age, 'movie', [16, 27]), false);
+  for (const age of [0, 3, 6, 9, 12]) assert.equal(genresAllowed(age, 'movie', [16, 27]), false);
   assert.equal(searchCandidate(6, 'movie', { genre_ids: [28], vote_count: 999 }), false);
   assert.equal(searchCandidate(12, 'movie', { genre_ids: [28], vote_count: 999 }), true);
   assert.equal(searchCandidate(6, 'movie', { genre_ids: [16], vote_count: 2 }), false, 'too few votes');
@@ -312,10 +312,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.6.0/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.7.0/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.6.0/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.7.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -471,7 +471,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.6.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.7.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -575,7 +575,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.6.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.7.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -705,4 +705,32 @@ test('pages: four languages on the page; "recommend" shares the bare setup page,
   const man = await (await get('/manifest.json')).json();
   assert.equal(man.name, 'Kids+');
   assert.match(man.description, /Portuguese or French/);
+});
+
+// ---- 1.7.0: 3+ band ----
+test('3+: G movies only; series add TV-G but not TV-Y7; same genres as 0+', () => {
+  assert.equal(ratingAllowed(3, 'movie', { release_dates: R('G') }), true);
+  assert.equal(ratingAllowed(3, 'movie', MOVIES[1]), false, 'PG is above 3+');
+  assert.equal(ratingAllowed(3, 'series', { content_ratings: TV('TV-Y') }), true);
+  assert.equal(ratingAllowed(3, 'series', { content_ratings: TV('TV-G') }), true);
+  assert.equal(ratingAllowed(0, 'series', { content_ratings: TV('TV-G') }), false, '0+ stays TV-Y only');
+  assert.equal(ratingAllowed(3, 'series', { content_ratings: TV('TV-Y7') }), false);
+  assert.equal(genresAllowed(3, 'movie', [10752]), false, 'war is blocked');
+  assert.equal(searchCandidate(3, 'movie', { genre_ids: [28], vote_count: 500 }), false, 'search needs a kids genre');
+});
+
+test('3+: links, manifest rows, TMDB query and setup page', async () => {
+  assert.equal(normalizeConfig({ age: 3, lang: 'es-MX', key: V3 }).age, 3);
+  const tok = await tokenFor(3, 'es-MX');
+  const man = await (await get(`/${tok}/manifest.json`)).json();
+  assert.equal(man.name, 'Kids+ 3+');
+  assert.deepEqual(man.catalogs.map((c) => c.id), ['kidsplus-season-3', 'kidsplus-season-series-3', 'kidsplus-movies-3', 'kidsplus-series-3']);
+  await get(`/${tok}/catalog/series/kidsplus-series-3.json`);
+  const q = calls.find((c) => c.url.pathname.endsWith('discover/tv'));
+  assert.ok(q, 'series row asks TMDB');
+  const html = await (await get('/configure')).text();
+  assert.ok(html.includes('name="age" value="3"'));
+  const js = await (await get('/assets/app.js')).text();
+  assert.equal(js.split("'age.3':").length - 1, 4, 'described in the four languages');
+  assert.equal((await (await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`)).json()).metas.length, 0, 'another band id is empty');
 });

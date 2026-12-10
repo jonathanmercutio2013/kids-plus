@@ -15,16 +15,17 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 
 ## Qué hace Kids+
 
-- **Bandas de edad:** 0+, 6+, 9+, 12+, con la clasificación oficial de EE. UU. que publica TMDB:
+- **Bandas de edad:** 0+, 3+, 6+, 9+, 12+, con la clasificación oficial de EE. UU. que publica TMDB:
 
   | Banda | Películas | Series | Géneros por defecto |
   |---|---|---|---|
   | 0+ | G | TV-Y | Animación, infantil/familia |
+  | 3+ | G | TV-Y, TV-G | Animación, infantil/familia |
   | 6+ | G, PG | TV-Y, TV-Y7, TV-G | Animación, infantil/familia |
   | 9+ | G, PG | + TV-PG | + aventura, fantasía, comedia (películas) |
   | 12+ | hasta PG-13 | hasta TV-14 | cualquiera (solo clasificación) |
 
-- **Excluye lo que TMDB etiqueta como terror o crimen** (películas), crimen y misterio (series), además de programas de entrevistas, reality, noticias y telenovelas. Por debajo de 12+ también bloquea suspenso (películas), y en 0+ y 6+ también bélico. TMDB no tiene género de terror para series, así que una serie de miedo clasificada dentro de la banda y etiquetada, por ejemplo, como ciencia ficción, podría aparecer.
+- **Excluye lo que TMDB etiqueta como terror o crimen** (películas), crimen y misterio (series), además de programas de entrevistas, reality, noticias y telenovelas. Por debajo de 12+ también bloquea suspenso (películas), y en 0+, 3+ y 6+ también bélico. TMDB no tiene género de terror para series, así que una serie de miedo clasificada dentro de la banda y etiquetada, por ejemplo, como ciencia ficción, podría aparecer.
 - **Lo que no tiene clasificación queda fuera.** Una película aparece solo si *todas* sus clasificaciones de EE. UU. están permitidas, así que una PG con versión R queda fuera.
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
@@ -72,7 +73,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 55 pruebas, TMDB simulado
+npm test        # 57 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

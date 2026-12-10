@@ -15,16 +15,17 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 
 ## What Kids+ does
 
-- **Age bands:** 0+, 6+, 9+, 12+, using official US ratings from TMDB:
+- **Age bands:** 0+, 3+, 6+, 9+, 12+, using official US ratings from TMDB:
 
   | Band | Movies | Series | Default genres |
   |---|---|---|---|
   | 0+ | G | TV-Y | Animation, Kids/Family |
+  | 3+ | G | TV-Y, TV-G | Animation, Kids/Family |
   | 6+ | G, PG | TV-Y, TV-Y7, TV-G | Animation, Kids/Family |
   | 9+ | G, PG | + TV-PG | + Adventure, Fantasy, Comedy (movies) |
   | 12+ | up to PG-13 | up to TV-14 | any (ratings only) |
 
-- **Leaves out what TMDB tags as horror or crime** (movies), crime and mystery (series), plus talk shows, reality, news and soaps. Below 12+ it also blocks thriller (movies), and at 0+ and 6+ war too. TMDB has no horror genre for series, so a scary series rated within the band and tagged e.g. Sci-Fi can still appear.
+- **Leaves out what TMDB tags as horror or crime** (movies), crime and mystery (series), plus talk shows, reality, news and soaps. Below 12+ it also blocks thriller (movies), and at 0+, 3+ and 6+ war too. TMDB has no horror genre for series, so a scary series rated within the band and tagged e.g. Sci-Fi can still appear.
 - **Unrated titles are excluded.** A movie is shown only if *every* US certification it has is allowed, so a PG film with an R-rated cut stays out.
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
@@ -72,7 +73,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 55 tests, TMDB mocked
+npm test        # 57 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.
