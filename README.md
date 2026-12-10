@@ -29,7 +29,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
 - **Titles and descriptions** in Latin American Spanish, Spain Spanish or English.
-- **A "Seasonal movies" row.** Each part of the year has a theme, and this row shows its movies, with the same age filters. The theme changes on its own by the local date (from the language you picked: Mexico, Spain or the US); each title's description names it. While a season lasts, its movies show only in that row, not in the movies row. Nuvio picks the row up by itself. Stremio keeps the list of rows it got when the addon was installed, so a Stremio profile that installed Kids+ before version 1.2 sees this row after reinstalling the addon once. After that, nothing to reinstall: the theme changes inside the row.
+- **"Seasonal movies" and "Seasonal series" rows, first on the home screen.** Each part of the year has a theme, and these two rows show its movies and series, with the same age filters; then come the usual "Movies" and "Series" rows. The theme changes on its own by the local date (from the language you picked: Mexico, Spain or the US); each title's description names it. While a season lasts, its titles show only in the seasonal rows, not in the usual ones. Some themes have few kids' series on TMDB, and an empty row is simply not shown. Nuvio picks the rows up by itself. Stremio keeps the list of rows it got when the addon was installed, so a Stremio profile that installed Kids+ before version 1.3 sees the new rows and order after reinstalling the addon once. After that, nothing to reinstall: the theme changes inside the rows.
 
 | Dates | Theme |
 |---|---|
@@ -71,7 +71,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 28 tests, TMDB mocked
+npm test        # 42 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.
@@ -79,6 +79,10 @@ For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte bas
 To read the counters, set `CF_ACCOUNT_ID` and `CF_API_TOKEN` (a token with *Account Analytics: Read*) in your environment and run `node scripts/stats.mjs 7`.
 
 The free plan gives 100,000 requests/day. Responses are cached by age, language and normalized request, so popular rows are shared between families. Per-IP rate limits apply to link creation (10/min) and addon routes (120/min).
+
+## Support Kids+
+
+Kids+ is free, ad-free and has no paid plan. If it helps your family and you want to chip in for the coffee, you can do it on [Ko-fi](https://ko-fi.com/jonathanmercutio). Thank you!
 
 ## Credits and license
 

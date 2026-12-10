@@ -24,15 +24,15 @@ export function genreOptions(lang, type) {
 }
 
 export function catalogIds(age) {
-  return { movie: `kidsplus-movies-${age}`, series: `kidsplus-series-${age}`, season: `kidsplus-season-${age}` };
+  return { movie: `kidsplus-movies-${age}`, series: `kidsplus-series-${age}`, season: `kidsplus-season-${age}`, seasonSeries: `kidsplus-season-series-${age}` };
 }
 
-// The seasonal row keeps one name all year: Stremio stores catalog names at install time and never refreshes them,
+// The seasonal rows keep one name all year: Stremio stores catalog names at install time and never refreshes them,
 // so a "Christmas" title would still be showing in July. Each title's description names the current theme.
 export function catalogNames(lang, age) {
   return ui(lang) === 'es'
-    ? { movie: `Películas ${age}+`, series: `Series ${age}+`, season: 'Películas de temporada' }
-    : { movie: `Movies ${age}+`, series: `Series ${age}+`, season: 'Seasonal movies' };
+    ? { movie: `Películas ${age}+`, series: `Series ${age}+`, season: 'Películas de temporada', seasonSeries: 'Series de temporada' }
+    : { movie: `Movies ${age}+`, series: `Series ${age}+`, season: 'Seasonal movies', seasonSeries: 'Seasonal series' };
 }
 
 export class TmdbError extends Error {
@@ -132,22 +132,22 @@ function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords } 
 
 const usable = (cfg, type) => (i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids);
 
-// While a season lasts, its movies live in the seasonal row only: the "Movies" row leaves them out.
+// While a season lasts, its titles live in the seasonal rows only: the "Movies" and "Series" rows leave them out.
 export async function discover(cfg, type, { page = 1, genre, season } = {}) {
-  const withoutKeywords = season && type === 'movie' ? season.keywords : undefined;
+  const withoutKeywords = season ? season.keywords : undefined;
   const data = await discoverPage(cfg, type, { page, genre, withoutKeywords });
   return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
 }
 
-/** The "Seasonal movies" row: movies on the current theme, same band rules, most popular first. */
-export async function seasonal(cfg, season, page = 1) {
+/** The "Seasonal movies" / "Seasonal series" rows: titles on the current theme, same band rules, most popular first. */
+export async function seasonal(cfg, season, page = 1, type = 'movie') {
   // A failed lookup leaves this row empty (and uncached) instead of showing an error in the app.
-  const data = await discoverPage(cfg, 'movie', { page, keywords: season.keywords }).catch((e) => {
+  const data = await discoverPage(cfg, type, { page, keywords: season.keywords }).catch((e) => {
     if (e instanceof TmdbError && [401, 403, 429].includes(e.status)) throw e;
     return null;
   });
   if (!data) return { metas: [], partial: true };
-  return checkedPreviews(cfg, 'movie', (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, 'movie')), season);
+  return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)), season);
 }
 
 export async function search(cfg, type, query) {

@@ -29,7 +29,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
 - **Títulos y sinopsis** en español latino, español de España o inglés.
-- **Fila "Películas de temporada".** Cada época del año tiene un tema, y esta fila muestra sus películas, con los mismos filtros de edad. El tema cambia solo según la fecha local (por el idioma elegido: México, España o EE. UU.), y la descripción de cada título lo dice. Mientras dura una temporada, sus películas salen solo en esa fila, no en la de películas. Nuvio muestra la fila solo. Stremio guarda la lista de filas que tenía el addon cuando se instaló, así que un perfil de Stremio que instaló Kids+ antes de la versión 1.2 ve esta fila después de reinstalar el addon una vez. De ahí en adelante no hay que reinstalar nada: el tema cambia dentro de la fila.
+- **Filas "Películas de temporada" y "Series de temporada", primero en el inicio.** Cada época del año tiene un tema, y estas dos filas muestran sus películas y series, con los mismos filtros de edad; después vienen las filas habituales de "Películas" y "Series". El tema cambia solo según la fecha local (por el idioma elegido: México, España o EE. UU.), y la descripción de cada título lo dice. Mientras dura una temporada, sus títulos salen solo en las filas de temporada, no en las habituales. Algunos temas tienen pocas series infantiles en TMDB, y una fila vacía simplemente no aparece. Nuvio muestra las filas solo. Stremio guarda la lista de filas que tenía el addon cuando se instaló, así que un perfil de Stremio que instaló Kids+ antes de la versión 1.3 ve las filas nuevas y el orden nuevo después de reinstalar el addon una vez. De ahí en adelante no hay que reinstalar nada: el tema cambia dentro de las filas.
 
 | Fechas | Tema |
 |---|---|
@@ -71,7 +71,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 28 pruebas, TMDB simulado
+npm test        # 42 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.
@@ -79,6 +79,10 @@ Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor ale
 Para ver los contadores, define `CF_ACCOUNT_ID` y `CF_API_TOKEN` (un token con el permiso *Account Analytics: Read*) en tu entorno y ejecuta `node scripts/stats.mjs 7`.
 
 El plan gratis da 100.000 peticiones al día. Las respuestas se guardan en caché por edad, idioma y petición normalizada, así que las filas populares se comparten entre familias. Hay límites por IP para crear enlaces (10/min) y para las rutas del addon (120/min).
+
+## Apoyar Kids+
+
+Kids+ es gratis, sin anuncios y sin plan de pago. Si le sirve a tu familia y quieres aportar para el café, puedes hacerlo en [Ko-fi](https://ko-fi.com/jonathanmercutio). ¡Gracias!
 
 ## Créditos y licencia
 

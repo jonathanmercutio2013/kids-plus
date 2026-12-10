@@ -78,6 +78,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
         <li data-t="next.stremio"></li>
       </ol>
       <p class="note" data-t="s5.keep"></p>
+      <p class="donate"><a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="s5.donate"></a></p>
     </div>
   </section>
 
@@ -89,7 +90,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
-  <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT</p>
+  <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
 </footer>
 <script src="/assets/app.js"></script>
 </body>
@@ -120,6 +121,7 @@ button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);
 #status.err{color:#c62828}
 footer{max-width:760px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
 footer a{color:inherit}a{color:var(--accent)}
+.donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
 `;
 
 export const APP_JS = String.raw`
@@ -173,6 +175,8 @@ export const APP_JS = String.raw`
       'err.rate': 'Demasiados intentos. Espera un minuto y vuelve a probar.',
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
+      'foot.donate': 'Invítame un café',
+      's5.donate': '☕ ¿Te sirvió Kids+? Es gratis y sin anuncios. Si quieres apoyarlo, invítame un café en Ko-fi.',
       'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, país y hora).'
     },
     en: {
@@ -222,6 +226,8 @@ export const APP_JS = String.raw`
       'err.rate': 'Too many attempts. Wait a minute and try again.',
       'err.generic': 'Could not create the link. Please try again in a moment.',
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+      'foot.donate': 'Buy me a coffee',
+      's5.donate': '☕ Found Kids+ useful? It is free and ad-free. If you want to support it, buy me a coffee on Ko-fi.',
       'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country and time).'
     }
   };

@@ -59,3 +59,40 @@ table('Setup page views by country', await sql(
 table('Activity per day (all events)', await sql(
   `SELECT toDate(timestamp) AS day, ${n} FROM kids_plus_usage WHERE ${since} GROUP BY day ORDER BY day`),
   ['day']);
+
+// ---- This week against the week before (all events, by type) ----
+const weekly = await sql(
+  `SELECT blob1 AS event, SUM(IF(timestamp > NOW() - INTERVAL '7' DAY, _sample_interval, 0)) AS now, ` +
+  `SUM(IF(timestamp <= NOW() - INTERVAL '7' DAY, _sample_interval, 0)) AS before ` +
+  `FROM kids_plus_usage WHERE timestamp > NOW() - INTERVAL '14' DAY GROUP BY event`);
+console.log('\nLast 7 days vs the 7 days before');
+for (const key of Object.keys(LABELS)) {
+  const r = weekly.find((t) => t.event === key) || { now: 0, before: 0 };
+  const now = Number(r.now), before = Number(r.before);
+  const change = before ? `${now >= before ? '+' : ''}${Math.round(((now - before) / before) * 100)}%` : 'new';
+  console.log(`  ${LABELS[key].padEnd(42)} ${String(now).padStart(6)}  (before ${before}, ${change})`);
+}
+
+// ---- Setup page visitors by country (Cloudflare Web Analytics, cookieless; only the bare /configure page) ----
+// Uses the same token (Account Analytics: Read). Bots that do not run JavaScript are not counted here.
+try {
+  const sinceIso = new Date(Date.now() - days * 86400000).toISOString();
+  const query = `{viewer{accounts(filter:{accountTag:"${account}"}){rumPageloadEventsAdaptiveGroups(limit:30,` +
+    `filter:{datetime_geq:"${sinceIso}",requestHost:"kids-plus.jonathanmercutio.workers.dev"},orderBy:[sum_visits_DESC])` +
+    `{count sum{visits} dimensions{countryName}}}}}`;
+  const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query }),
+    signal: AbortSignal.timeout(30000),
+  });
+  const j = await r.json();
+  if (j.errors) throw new Error(j.errors[0]?.message || 'GraphQL error');
+  const rows = j.data.viewer.accounts[0].rumPageloadEventsAdaptiveGroups;
+  console.log(`\nSetup page visits by country, Web Analytics (last ${days} day(s))`);
+  if (!rows.length) console.log('  (none yet)');
+  const total = rows.reduce((a, x) => a + x.sum.visits, 0);
+  for (const x of rows) console.log(`  ${(x.dimensions.countryName || '-').padEnd(28)} ${String(x.sum.visits).padStart(5)}  ${Math.round((x.sum.visits / total) * 100)}%`);
+} catch (e) {
+  console.log(`\nWeb Analytics: could not read it (${e.message}).`);
+}

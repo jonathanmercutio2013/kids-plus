@@ -7,7 +7,7 @@ import { catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, se
 import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -31,6 +31,7 @@ export function buildManifest(cfg) {
   const ids = catalogIds(cfg.age);
   const names = catalogNames(cfg.lang, cfg.age);
   const es = cfg.lang.startsWith('es');
+  const seasonRow = (type, id, name) => ({ type, id, name, extra: [{ name: 'skip' }], extraSupported: ['skip'] });
   const cat = (type) => ({
     type, id: ids[type], name: names[type],
     extra: [{ name: 'genre', options: genreOptions(cfg.lang, type) }, { name: 'skip' }, { name: 'search' }],
@@ -40,10 +41,11 @@ export function buildManifest(cfg) {
     ...base,
     name: `Kids+ ${cfg.age}+`,
     description: (es
-      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Fila de películas de temporada que cambia sola cada mes (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `
-      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. A seasonal movies row that changes on its own every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `) + TMDB_NOTICE,
-    // The seasonal row goes last, so Stremio's per-profile row settings (weights by catalog position) stay valid.
-    catalogs: [cat('movie'), cat('series'), { type: 'movie', id: ids.season, name: names.season, extra: [{ name: 'skip' }], extraSupported: ['skip'] }],
+      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Filas de películas y series de temporada que cambian solas cada mes (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `
+      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Seasonal movies and series rows that change on their own every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `) + TMDB_NOTICE,
+    // Seasonal rows first (the owner's choice). Stremio keeps each install's manifest as it was, so existing
+    // installs keep their old order; new installs and apps that re-read manifests get this one.
+    catalogs: [seasonRow('movie', ids.season, names.season), seasonRow('series', ids.seasonSeries, names.seasonSeries), cat('movie'), cat('series')],
   };
 }
 
@@ -99,9 +101,9 @@ async function handle(req, env, ctx) {
   const q = parseRoute(cfg, decodeSafe(rest));
   if (!q) return json({ err: 'not found' }, 404);
   if (q.empty) return json({ metas: [] }, 200, 3600);
-  // The seasonal row, and the movies row that leaves the season's movies out, follow the family's local date,
+  // The seasonal rows, and the movies/series rows that leave the season's titles out, follow the family's local date,
   // so the theme is part of their cache key.
-  const season = q.kind === 'season' || (q.kind === 'catalog' && q.type === 'movie' && !q.search) ? currentSeason(cfg.lang) : null;
+  const season = q.kind === 'season' || (q.kind === 'catalog' && !q.search) ? currentSeason(cfg.lang) : null;
   if (q.kind === 'season' && !season) return json({ metas: [] }, 200, 3600);
   if (season) q.key += `/${season.id}`;
   count(env, req, q.kind === 'meta' ? 'meta' : q.search ? 'search' : 'catalog', cfg);
@@ -124,7 +126,7 @@ async function handle(req, env, ctx) {
       partial = r.partial;
       maxAge = 24 * 3600;
     } else if (q.kind === 'season') {
-      const r = await seasonal(cfg, season, q.page);
+      const r = await seasonal(cfg, season, q.page, q.type);
       body = { metas: r.metas };
       partial = r.partial;
       maxAge = 4 * 3600;
@@ -180,10 +182,10 @@ export function parseRoute(cfg, rest) {
   if (m) {
     const [, type, id, extraStr] = m;
     const extra = new URLSearchParams(extraStr || '');
-    if (type === 'movie' && id === ids.season) {
+    if ((type === 'movie' && id === ids.season) || (type === 'series' && id === ids.seasonSeries)) {
       const skip = Math.min(Math.max(parseInt(extra.get('skip') || '0', 10) || 0, 0), 2000);
       const page = Math.floor(skip / PAGE_SIZE) + 1;
-      return { kind: 'season', type, page, key: `season/p/${page}` };
+      return { kind: 'season', type, page, key: type === 'movie' ? `season/p/${page}` : `season-tv/p/${page}` };
     }
     if (id !== ids[type]) return { empty: true };
     const search = (extra.get('search') || '').trim().replace(/\s+/g, ' ').slice(0, 100).toLowerCase();

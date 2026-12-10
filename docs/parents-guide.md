@@ -152,7 +152,7 @@ Create a new link on the setup page with a higher age. Install it on the kids' p
 
 ## Seasons and ratings
 
-- Kids+ has a **"Seasonal movies"** row that changes theme on its own (Christmas in December, not-so-scary Halloween in October). Nuvio shows it by itself. In Stremio, if you installed Kids+ before version 1.2, reinstall it once to get the row; after that, never again.
+- Kids+ has two rows, **"Seasonal movies"** and **"Seasonal series"**, shown first, that change theme on their own (Christmas in December, not-so-scary Halloween in October). Nuvio shows them by itself. In Stremio, if you installed Kids+ before version 1.3, reinstall it once to see them in that order; after that, never again.
 - Every title's description starts with its official rating, e.g. *"Rated PG (US), allowed for 6+."* If something looks out of place, that's the rating it came in with.
 
 ## Did something slip through?
