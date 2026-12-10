@@ -1,4 +1,5 @@
 // TMDB access and Stremio catalog/meta responses. Only TMDB is contacted, with the family's own key.
+import { BLOCKED } from './blocklist.js';
 import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, intlAllowed, genresAllowed, searchCandidate, countryLabels } from './filters.js';
 
 const TMDB = 'https://api.themoviedb.org/3';
@@ -82,7 +83,8 @@ function details(cfg, type, id, withCredits = true) {
   });
 }
 
-const visible = (cfg, type, d) => !d.adult && ratingAllowed(cfg.age, type, d) && intlAllowed(cfg.age, type, d, cfg.intl)
+// BLOCKED: titles removed by hand after a parent's report (src/blocklist.js).
+const visible = (cfg, type, d) => !d.adult && !BLOCKED.has(d.external_ids?.imdb_id) && ratingAllowed(cfg.age, type, d) && intlAllowed(cfg.age, type, d, cfg.intl)
   && genresAllowed(cfg.age, type, (d.genres || []).map((g) => g.id));
 
 // The official US rating a title was let in with: the strictest of its US movie certifications, or its US TV rating.

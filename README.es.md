@@ -29,6 +29,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 - **Lo que no tiene clasificación queda fuera.** Una película aparece solo si *todas* sus clasificaciones de EE. UU. están permitidas, así que una PG con versión R queda fuera.
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
+- **Guía para padres en cuatro idiomas**, en el mismo sitio (`/es/…`, `/en/…`, `/pt/…`, `/fr/…`), con sitemap para los buscadores.
 - **Títulos y sinopsis** en español latino, español de España, inglés, portugués de Brasil o francés. La página de configuración también está en esos cuatro idiomas, tiene vista previa al compartir el enlace y un botón «Recomendar Kids+» que comparte solo la página de configuración, nunca tu enlace de instalación.
 - **Filas "Películas de temporada" y "Series de temporada", primero en el inicio.** Cada época del año tiene un tema, y estas dos filas muestran sus películas y series, con los mismos filtros de edad; después vienen las filas habituales de "Películas" y "Series". El tema cambia solo según la fecha local (por el idioma elegido: México, España, EE. UU., Brasil o Francia), y la descripción de cada título lo dice. Mientras dura una temporada, sus títulos salen solo en las filas de temporada, no en las habituales. Algunos temas tienen pocas series infantiles en TMDB, y una fila vacía simplemente no aparece. Nuvio muestra las filas solo. Stremio guarda la lista de filas que tenía el addon cuando se instaló, así que un perfil de Stremio que instaló Kids+ antes de la versión 1.3 ve las filas nuevas y el orden nuevo después de reinstalar el addon una vez. De ahí en adelante no hay que reinstalar nada: el tema cambia dentro de las filas.
 
@@ -60,6 +61,12 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 
 Cada familia usa **su propia clave gratuita de TMDB**. La página de configuración la comprueba con TMDB y arma un enlace de instalación con tus ajustes y tu clave **cifrados (AES-GCM) dentro del enlace**. Tus ajustes y tu clave no se guardan en el servidor y los registros de peticiones están apagados, pero quien opera el servidor tiene el secreto para descifrar los enlaces; si prefieres, aloja tu propia copia. Trata tu enlace como una contraseña. Para invalidar un enlace perdido, regenera tu clave en TMDB.
 
+**Enlaces cortos (opcional).** En el último paso puedes crear un enlace corto (`/i/abcd2345/manifest.json`) y su código QR, mucho más fáciles de escribir en un TV. Solo en ese caso el servidor guarda tu enlace, igual de cifrado, bajo ese código aleatorio (Cloudflare KV). El enlace corto es tan secreto como el largo.
+
+**Reportes de títulos.** La ficha de cada título tiene un enlace «⚑ Reportar este título» a un formulario (`/report`). Un reporte guarda el título, el motivo, el comentario opcional, la edad, el idioma y el país; nada que identifique al padre. Los títulos confirmados van a `src/blocklist.js` y desaparecen para todas las familias sin reinstalar.
+
+**Conteo de familias.** La página de configuración muestra «ya lo usan más de N familias en M países»: un contador de enlaces creados y la lista de sus países, redondeado hacia abajo a decenas y visible solo desde 20.
+
 **Contadores anónimos de uso.** Para saber cuántas familias lo usan, el servidor cuenta eventos (visitas a la página de configuración, enlaces creados, cargas del manifiesto, filas cargadas, búsquedas y fichas abiertas) con Cloudflare Workers Analytics Engine. Cada conteo guarda solo el evento, la edad, el idioma, el filtro de países que elegiste, el país y la hora. Los contadores nunca guardan tu enlace de instalación, tu clave de TMDB, tu IP, lo que se buscó ni qué título se abrió. Aparte, la caché compartida de Cloudflare guarda respuestas entre 1 y 24 horas, organizadas por edad, filtro de países, idioma y la petición normalizada (por ejemplo un término de búsqueda o el id de un título), nunca por clave ni por enlace. Si alojas tu propia copia, quita el enlace `analytics_engine_datasets` de `wrangler.jsonc` y no se cuenta nada.
 
 **Visitas a la página de configuración.** La página pública de configuración (`/configure`, solo esa página) también carga Cloudflare Web Analytics para ver de qué países llegan las visitas. No usa cookies ni huella digital del navegador, y nunca se carga en las rutas del addon ni en la página `/<tu enlace>/configure`, así que tu enlace nunca le llega. En una copia propia solo se activa si defines el secreto opcional `WEB_ANALYTICS_TOKEN`.
@@ -73,7 +80,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 57 pruebas, TMDB simulado
+npm test        # 61 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

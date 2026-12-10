@@ -7,8 +7,10 @@ import { ui, catalogIds, catalogNames, genreOptions, genreId, discover, seasonal
 import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 import { OG_PNG } from './og.js';
+import { GUIDE_PAGES, SITEMAP } from './guides.js';
+import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL } from './extras.js';
 
-const VERSION = '1.7.0';
+const VERSION = '1.8.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -70,8 +72,10 @@ async function handle(req, env, ctx) {
 
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors() });
 
-  if (req.method === 'POST' && path === '/api/config') return createConfig(req, env, url);
+  if (req.method === 'POST' && path === '/api/config') return createConfig(req, env, url, ctx);
   if (req.method === 'POST' && path === '/api/check-key') return checkKey(req, env, url);
+  if (req.method === 'POST' && path === '/api/short') return createShort(req, env, url);
+  if (req.method === 'POST' && path === '/api/report') return saveReport(req, env, url);
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ err: 'method' }, 405);
 
   // Static pages
@@ -90,11 +94,35 @@ async function handle(req, env, ctx) {
   if (path === '/assets/app.css') return page(APP_CSS, 'text/css; charset=utf-8', 3600);
   if (path === '/logo.svg') return page(LOGO_SVG, 'image/svg+xml', 86400);
   if (path === '/manifest.json') return json(withLogo(buildManifest(null), url), 200, 3600);
+  if (Object.hasOwn(GUIDE_PAGES, path)) return page(GUIDE_PAGES[path], 'text/html; charset=utf-8', 3600);
+  if (path === '/robots.txt') return page(`User-agent: *\nAllow: /configure\nAllow: /es/\nAllow: /en/\nAllow: /pt/\nAllow: /fr/\nDisallow: /\nSitemap: ${url.origin}/sitemap.xml\n`, 'text/plain; charset=utf-8', 86400);
+  if (path === '/sitemap.xml') return page(SITEMAP, 'application/xml; charset=utf-8', 86400);
+  if (path === '/api/families') return json(await publicStats(env.KIDS_KV), 200, 3600);
+  if (path === '/report') {
+    const q = Object.fromEntries(['id', 'type', 'age', 'name'].map((k) => [k, (url.searchParams.get(k) || '').slice(0, 100)]));
+    return page(reportPage(pageLang(url.searchParams.get('l'), req.headers.get('Accept-Language')), q), 'text/html; charset=utf-8', 0, { form: "'self'" });
+  }
 
-  const m = path.match(/^\/([\w-]{20,2048})\/(.+)$/);
-  if (!m) return json({ err: 'not found' }, 404);
-  if (!(await allowed(env.ADDON_LIMITER, req))) return json({ err: 'rate' }, 429);
-  const [, token, rest] = m;
+  // A short link (/i/<code>/...) is an alias of the family's long link; /i/<code> alone is a small install page.
+  const sm = path.match(/^\/i\/([a-z0-9]{8})(?:\/(.*))?$/);
+  let token, rest;
+  if (sm) {
+    if (!(await allowed(env.ADDON_LIMITER, req))) return json({ err: 'rate' }, 429);
+    token = await resolveAlias(env.KIDS_KV, sm[1]);
+    if (!token) return json({ err: 'not found' }, 404);
+    rest = sm[2] || '';
+    const short = `${url.origin}/i/${sm[1]}/manifest.json`;
+    if (rest === 'qr.svg') return page(qrSvg(`${url.origin}/i/${sm[1]}`), 'image/svg+xml', 86400);
+    if (rest === '') {
+      const c = await openConfig(env.CONFIG_SECRET, token);
+      return page(installPage(c ? c.lang.slice(0, 2) : 'en', short), 'text/html; charset=utf-8');
+    }
+  } else {
+    const m = path.match(/^\/([\w-]{20,2048})\/(.+)$/);
+    if (!m) return json({ err: 'not found' }, 404);
+    if (!(await allowed(env.ADDON_LIMITER, req))) return json({ err: 'rate' }, 429);
+    [, token, rest] = m;
+  }
   const cfg = await openConfig(env.CONFIG_SECRET, token);
   if (!cfg) return json({ err: 'invalid configuration' }, 404);
 
@@ -129,7 +157,7 @@ async function handle(req, env, ctx) {
   try {
     if (q.kind === 'meta') {
       const r = await meta(cfg, q.type, q.id);
-      body = { meta: r.meta };
+      body = { meta: r.meta && withReportLink(r.meta, cfg, q.type, url) };
       partial = r.partial;
       maxAge = 24 * 3600;
     } else if (q.kind === 'season') {
@@ -248,7 +276,7 @@ async function checkKey(req, env, url) {
   return valid ? json({ ok: true }, 200) : json({ ok: false, err: 'key-rejected' }, 400);
 }
 
-async function createConfig(req, env, url) {
+async function createConfig(req, env, url, ctx) {
   const body = await setupBody(req, env, url);
   if (body instanceof Response) return body;
   let cfg;
@@ -258,7 +286,43 @@ async function createConfig(req, env, url) {
   if (!valid) return json({ ok: false, err: 'key-rejected' }, 400);
   const token = await sealConfig(env.CONFIG_SECRET, cfg);
   count(env, req, 'link', cfg);
+  ctx.waitUntil(bumpFamilies(env.KIDS_KV, req.cf?.country));
   return json({ ok: true, manifestUrl: `${url.origin}/${token}/manifest.json` }, 200);
+}
+
+// The title page links to the report form, with the title already filled in.
+function withReportLink(meta, cfg, type, url) {
+  const l = ui(cfg.lang);
+  const q = new URLSearchParams({ id: meta.id, type, age: String(cfg.age), l, name: meta.name || '' });
+  return { ...meta, links: [...(meta.links || []), { name: REPORT_LABEL[l], category: 'Kids+', url: `${url.origin}/report?${q}` }] };
+}
+
+// Setup page step 5: a short alias of the family's link, easy to type on a TV, plus its QR code.
+async function createShort(req, env, url) {
+  if (!env.KIDS_KV) return json({ ok: false, err: 'unavailable' }, 503);
+  const body = await setupBody(req, env, url);
+  if (body instanceof Response) return body;
+  const m = String(body?.manifestUrl || '').match(/^https?:\/\/[^/]+\/([\w-]{20,2048})\/manifest\.json$/);
+  if (!m || !(await openConfig(env.CONFIG_SECRET, m[1]))) return json({ ok: false, err: 'link' }, 400);
+  const code = await saveAlias(env.KIDS_KV, m[1]);
+  return json({ ok: true, short: `${url.origin}/i/${code}/manifest.json`, page: `${url.origin}/i/${code}`, qr: `/i/${code}/qr.svg` }, 200);
+}
+
+// Report form (application/x-www-form-urlencoded, same origin, rate limited). Kept in Analytics Engine for review.
+async function saveReport(req, env, url) {
+  if (req.headers.get('Origin') !== url.origin) return json({ ok: false, err: 'origin' }, 403);
+  if (!(await allowed(env.RATE_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);
+  const text = await readBody(req, 2048);
+  if (text === null) return json({ ok: false, err: 'size' }, 413);
+  const f = new URLSearchParams(text);
+  const lang = pageLang(f.get('l'));
+  const r = cleanReport(f);
+  if (!r) return json({ ok: false, err: 'report' }, 400);
+  try {
+    const country = /^[A-Z]{2}$/.test(req.cf?.country || '') ? req.cf.country : '';
+    env.STATS?.writeDataPoint({ indexes: ['report'], blobs: ['report', r.age, lang, country, r.type, r.id, r.reason, r.name, r.comment], doubles: [1] });
+  } catch { /* never fails the form */ }
+  return page(thanksPage(lang), 'text/html; charset=utf-8');
 }
 
 function withLogo(man, url) {
@@ -292,6 +356,7 @@ function webAnalyticsToken(env) {
 function page(body, type, maxAge = 0, extra = {}) {
   const script = ["'self'", extra.script].filter(Boolean).join(' ');
   const connect = ["'self'", extra.connect].filter(Boolean).join(' ');
+  const form = extra.form || "'none'";
   return new Response(body, {
     headers: {
       'Content-Type': type,
@@ -299,7 +364,7 @@ function page(body, type, maxAge = 0, extra = {}) {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'X-Frame-Options': 'DENY',
-      'Content-Security-Policy': `default-src 'none'; script-src ${script}; style-src 'self'; img-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+      'Content-Security-Policy': `default-src 'none'; script-src ${script}; style-src 'self'; img-src 'self'; connect-src ${connect}; base-uri 'none'; form-action ${form}; frame-ancestors 'none'`,
     },
   });
 }

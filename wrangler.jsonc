@@ -14,6 +14,10 @@
   // Anonymous usage counters: event, age band, language and country only. Optional binding: the code works without it.
   "analytics_engine_datasets": [
     { "binding": "STATS", "dataset": "kids_plus_usage" }
+  ],
+  // Short install links (opt-in, step 5) and the public family count. Optional binding: without it those features are off.
+  "kv_namespaces": [
+    { "binding": "KIDS_KV", "id": "be5295cd0f0942279ca37c051d8635db" }
   ]
   // Secret: CONFIG_SECRET (32 random bytes, base64). `openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET`
 }

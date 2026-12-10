@@ -312,10 +312,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.7.0/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.8.0/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.7.0/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.8.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -471,7 +471,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.7.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.8.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -575,7 +575,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.7.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.8.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -733,4 +733,85 @@ test('3+: links, manifest rows, TMDB query and setup page', async () => {
   const js = await (await get('/assets/app.js')).text();
   assert.equal(js.split("'age.3':").length - 1, 4, 'described in the four languages');
   assert.equal((await (await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`)).json()).metas.length, 0, 'another band id is empty');
+});
+
+// ---- 1.8.0: short links for TVs, report a title, family count, guide pages ----
+const kvStore = () => { const m = new Map(); return { m, get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } }; };
+
+test('short link: created only for a valid link from the setup page; it works as an alias and has an install page and QR', async () => {
+  const KIDS_KV = kvStore();
+  const e = { ...env, KIDS_KV };
+  const tok = await tokenFor(9, 'pt-BR');
+  const mk = (body, origin = ORIGIN) => worker.fetch(new Request(ORIGIN + '/api/short', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(body) }), e, ctx);
+  assert.equal((await mk({ manifestUrl: `${ORIGIN}/${tok}/manifest.json` }, 'https://evil.example')).status, 403);
+  assert.equal((await (await mk({ manifestUrl: `${ORIGIN}/not-a-real-token-at-all-xx/manifest.json` })).json()).err, 'link');
+  const j = await (await mk({ manifestUrl: `${ORIGIN}/${tok}/manifest.json` })).json();
+  assert.match(j.short, /^https:\/\/kids\.example\/i\/[a-z2-9]{8}\/manifest\.json$/);
+  assert.ok(!/[01lo]/.test(j.short.split('/i/')[1].slice(0, 8)), 'no look-alike characters');
+  const code = j.short.split('/')[4];
+  assert.equal(KIDS_KV.m.get(`s:${code}`), tok);
+  const g = (p) => worker.fetch(new Request(ORIGIN + p), e, ctx);
+  const man = await (await g(`/i/${code}/manifest.json`)).json();
+  assert.equal(man.name, 'Kids+ 9+');
+  assert.equal((await (await g(`/i/${code}/catalog/movie/kidsplus-movies-9.json`)).json()).metas.length >= 0, true);
+  const html = await (await g(`/i/${code}`)).text();
+  assert.ok(html.includes(`stremio://kids.example/i/${code}/manifest.json`) && html.includes('Instalar no Stremio'));
+  const qr = await g(`/i/${code}/qr.svg`);
+  assert.equal(qr.headers.get('Content-Type'), 'image/svg+xml');
+  assert.match(await qr.text(), /^<svg/);
+  assert.equal((await g('/i/zzzzzzzz/manifest.json')).status, 404);
+  assert.equal((await worker.fetch(new Request(ORIGIN + '/api/short', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: '{}' }), env, ctx)).status, 503, 'no KV: feature off');
+});
+
+test('families: link creation bumps the public count; shown rounded down and only from 20', async () => {
+  const KIDS_KV = kvStore();
+  const e = { ...env, KIDS_KV };
+  const fam = async () => (await worker.fetch(new Request(ORIGIN + '/api/families'), e, ctx)).json();
+  assert.deepEqual(await fam(), { families: 0, countries: 0 });
+  const waits = [];
+  const c2 = { waitUntil: (p) => waits.push(p) };
+  const r = new Request(ORIGIN + '/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: JSON.stringify({ key: V3, age: 6, lang: 'es-MX' }) });
+  Object.defineProperty(r, 'cf', { value: { country: 'CO' } });
+  await worker.fetch(r, e, c2);
+  await Promise.all(waits);
+  assert.deepEqual(JSON.parse(KIDS_KV.m.get('stats')), { links: 1, countries: ['CO'] });
+  KIDS_KV.m.set('stats', JSON.stringify({ links: 47, countries: ['CO', 'ES', 'US'] }));
+  assert.deepEqual(await fam(), { families: 40, countries: 3 });
+});
+
+test('report: the title page links to a prefilled form; reports are validated and recorded; blocked titles disappear', async () => {
+  const m = (await (await get(`/${await tokenFor(9, 'fr-FR')}/meta/movie/tt0000010.json`)).json()).meta;
+  const link = m.links.find((x) => x.category === 'Kids+');
+  assert.equal(link.name, '⚑ Signaler ce titre');
+  const u = new URL(link.url);
+  assert.equal(u.pathname, '/report');
+  assert.equal(u.searchParams.get('id'), 'tt0000010');
+  const form = await get(`/report?${u.searchParams}`);
+  assert.match(form.headers.get('Content-Security-Policy'), /form-action 'self'/);
+  const html = await form.text();
+  assert.ok(html.includes('value="Space saga"') && html.includes('Signaler un titre'));
+  assert.ok(!(await (await get('/report?name=%3Cscript%3E')).text()).includes('<script>'), 'escaped');
+  const points = [];
+  const e = { ...env, STATS: { writeDataPoint: (p) => points.push(p) } };
+  const send = (body, origin = ORIGIN) => worker.fetch(new Request(ORIGIN + '/api/report', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin }, body }), e, ctx);
+  assert.equal((await send('id=tt0000010&reason=scary&l=fr', 'https://evil.example')).status, 403);
+  assert.equal((await send('id=nope&reason=scary')).status, 400);
+  assert.equal((await send('reason=scary')).status, 400, 'needs an id or a name');
+  const ok = await send('id=tt0000010&type=movie&age=9&name=Space+saga&reason=scary&comment=dark+scene&l=fr');
+  assert.match(await ok.text(), /Merci/);
+  assert.deepEqual(points[0].blobs, ['report', '9', 'fr', '', 'movie', 'tt0000010', 'scary', 'Space saga', 'dark scene']);
+});
+
+test('guides: four indexed guide pages with hreflang, a sitemap and robots that keep family links out', async () => {
+  for (const p of ['/es/guia-perfil-infantil-stremio', '/en/kids-profile-stremio-guide', '/pt/perfil-infantil-stremio', '/fr/profil-enfant-stremio']) {
+    const r = await get(p);
+    assert.equal(r.status, 200, p);
+    const h = await r.text();
+    assert.ok(h.includes('rel="canonical"') && h.includes('hreflang="pt"') && h.includes('href="/configure"'), p);
+    assert.ok(!/\*\*|\]\(/.test(h.split('<article')[1]), `${p}: markdown fully rendered`);
+  }
+  assert.match(await (await get('/sitemap.xml')).text(), /\/fr\/profil-enfant-stremio/);
+  const robots = await (await get('/robots.txt')).text();
+  assert.match(robots, /Disallow: \//);
+  assert.match(robots, /Allow: \/es\//);
 });

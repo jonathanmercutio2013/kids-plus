@@ -1,0 +1,141 @@
+// Short install links (for TVs), their QR code, the public family count and title reports.
+// Storage: optional KV binding KIDS_KV. Without it these features answer 404/503 and the rest of Kids+ works as before.
+import qrcode from 'qrcode-generator';
+
+// ---- short links: /i/<code>/manifest.json is an alias of the family's long link ----
+// Created only when the family asks for one on the setup page. The code is as secret as the long link.
+const CODE_RE = /^[a-z0-9]{8}$/;
+const ALPHABET = 'abcdefghijkmnpqrstuvwxyz23456789'; // no 0/o, 1/l: easy to type on a TV remote
+const aliasCache = new Map();
+
+export function newCode() {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return Array.from(b, (x) => ALPHABET[x % 32]).join('');
+}
+export const validCode = (c) => CODE_RE.test(c);
+
+export async function saveAlias(kv, token) {
+  for (let i = 0; i < 3; i++) {
+    const code = newCode();
+    if (await kv.get(`s:${code}`)) continue;
+    await kv.put(`s:${code}`, token);
+    return code;
+  }
+  throw new Error('code');
+}
+
+export async function resolveAlias(kv, code) {
+  if (!kv || !validCode(code)) return null;
+  if (aliasCache.has(code)) return aliasCache.get(code);
+  const token = await kv.get(`s:${code}`);
+  if (token) {
+    if (aliasCache.size > 500) aliasCache.clear();
+    aliasCache.set(code, token);
+  }
+  return token;
+}
+
+export function qrSvg(text) {
+  const q = qrcode(0, 'M');
+  q.addData(text);
+  q.make();
+  return q.createSvgTag({ cellSize: 6, margin: 3, scalable: true });
+}
+
+// ---- public family count (social proof): links created and their countries, nothing else ----
+export async function bumpFamilies(kv, country) {
+  if (!kv) return;
+  try {
+    const s = JSON.parse((await kv.get('stats')) || '{"links":0,"countries":[]}');
+    s.links += 1;
+    if (country && !s.countries.includes(country)) s.countries.push(country);
+    await kv.put('stats', JSON.stringify(s));
+  } catch {
+    // counting must never break link creation
+  }
+}
+
+export async function publicStats(kv) {
+  if (!kv) return { families: 0, countries: 0 };
+  const s = JSON.parse((await kv.get('stats')) || '{"links":0,"countries":[]}');
+  // Rounded down to tens, and only shown from 20 on.
+  const families = Math.floor(s.links / 10) * 10;
+  return families >= 20 ? { families, countries: s.countries.length } : { families: 0, countries: 0 };
+}
+
+// ---- small server-rendered pages (install page, report form), in the family's language ----
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export function pageLang(param, acceptLanguage) {
+  const want = String(param || acceptLanguage || 'en').toLowerCase().slice(0, 2);
+  return ['es', 'en', 'pt', 'fr'].includes(want) ? want : 'en';
+}
+
+function shell(lang, title, body) {
+  return `<!DOCTYPE html>
+<html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex"><title>${esc(title)}</title><link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/app.css"></head>
+<body><header><img src="/logo.svg" alt="" width="40" height="40"><h1>Kids+</h1></header><main><section>${body}</section></main></body></html>`;
+}
+
+const INSTALL_T = {
+  es: { title: 'Instalar Kids+', p: 'Este es el enlace corto de tu Kids+. Trátalo como una contraseña.', stremio: 'Instalar en Stremio', other: 'En otras apps: agregar addon y pegar el enlace.' },
+  en: { title: 'Install Kids+', p: 'This is your Kids+ short link. Treat it like a password.', stremio: 'Install in Stremio', other: 'In other apps: add addon and paste the link.' },
+  pt: { title: 'Instalar o Kids+', p: 'Este é o link curto do seu Kids+. Trate-o como uma senha.', stremio: 'Instalar no Stremio', other: 'Em outros apps: adicionar addon e colar o link.' },
+  fr: { title: 'Installer Kids+', p: 'Voici le lien court de votre Kids+. Traitez-le comme un mot de passe.', stremio: 'Installer dans Stremio', other: 'Dans d’autres apps : ajouter un addon et coller le lien.' },
+};
+
+export function installPage(lang, manifestUrl) {
+  const t = INSTALL_T[lang] || INSTALL_T.en;
+  return shell(lang, t.title, `<h2>${esc(t.title)}</h2><p>${esc(t.p)}</p>
+<p><input type="text" readonly value="${esc(manifestUrl)}" class="full mono"></p>
+<p><a class="btn" href="${esc(manifestUrl.replace(/^https?:\/\//, 'stremio://'))}">${esc(t.stremio)}</a></p>
+<p class="note">${esc(t.other)}</p>`);
+}
+
+// ---- title reports: a parent flags a title; the owner reviews them with scripts/stats.mjs ----
+export const REASONS = ['violence', 'scary', 'language', 'sexual', 'other'];
+const REPORT_T = {
+  es: { title: 'Reportar un título', intro: 'Si algo no te parece apto para la edad que elegiste, cuéntanos. Lo revisamos y, si corresponde, lo quitamos para todas las familias.', name: 'Título', reason: 'Motivo', violence: 'Violencia', scary: 'Da miedo', language: 'Lenguaje', sexual: 'Contenido sexual', other: 'Otro', comment: 'Comentario (opcional, sin datos personales)', send: 'Enviar reporte', thanks: '¡Gracias! Recibimos tu reporte.', back: 'Volver a Kids+', privacy: 'Se guarda el título, el motivo, tu comentario, la edad, el idioma y el país. Nada que te identifique.' },
+  en: { title: 'Report a title', intro: 'If something does not look right for the age you chose, tell us. We review it and, if needed, remove it for every family.', name: 'Title', reason: 'Reason', violence: 'Violence', scary: 'Scary', language: 'Language', sexual: 'Sexual content', other: 'Other', comment: 'Comment (optional, no personal data)', send: 'Send report', thanks: 'Thank you! We got your report.', back: 'Back to Kids+', privacy: 'We keep the title, the reason, your comment, the age band, the language and the country. Nothing that identifies you.' },
+  pt: { title: 'Denunciar um título', intro: 'Se algo não parece adequado para a idade escolhida, conte para nós. Revisamos e, se for o caso, tiramos para todas as famílias.', name: 'Título', reason: 'Motivo', violence: 'Violência', scary: 'Dá medo', language: 'Linguagem', sexual: 'Conteúdo sexual', other: 'Outro', comment: 'Comentário (opcional, sem dados pessoais)', send: 'Enviar denúncia', thanks: 'Obrigado! Recebemos sua denúncia.', back: 'Voltar ao Kids+', privacy: 'Guardamos o título, o motivo, seu comentário, a idade, o idioma e o país. Nada que identifique você.' },
+  fr: { title: 'Signaler un titre', intro: 'Si quelque chose ne vous semble pas adapté à l’âge choisi, dites-le-nous. Nous vérifions et, si besoin, le retirons pour toutes les familles.', name: 'Titre', reason: 'Motif', violence: 'Violence', scary: 'Fait peur', language: 'Langage', sexual: 'Contenu sexuel', other: 'Autre', comment: 'Commentaire (facultatif, sans données personnelles)', send: 'Envoyer', thanks: 'Merci ! Nous avons reçu votre signalement.', back: 'Retour à Kids+', privacy: 'Nous gardons le titre, le motif, votre commentaire, la tranche d’âge, la langue et le pays. Rien qui vous identifie.' },
+};
+
+export function reportPage(lang, q) {
+  const t = REPORT_T[lang] || REPORT_T.en;
+  const hidden = ['id', 'type', 'age'].map((k) => `<input type="hidden" name="${k}" value="${esc(q[k] || '')}">`).join('');
+  const radios = REASONS.map((r, i) => `<label class="card"><input type="radio" name="reason" value="${r}"${i === 0 ? ' checked' : ''}><b>${esc(t[r])}</b></label>`).join('');
+  return shell(lang, t.title, `<h2>${esc(t.title)}</h2><p>${esc(t.intro)}</p>
+<form method="post" action="/api/report">${hidden}<input type="hidden" name="l" value="${lang}">
+<p><label for="name">${esc(t.name)}</label><br><input id="name" name="name" maxlength="100" value="${esc(q.name || '')}" class="full"></p>
+<p>${esc(t.reason)}</p><div class="cards">${radios}</div>
+<p><label for="comment">${esc(t.comment)}</label><br><textarea id="comment" name="comment" maxlength="300" rows="3" class="full"></textarea></p>
+<p><button type="submit" class="primary">${esc(t.send)}</button></p></form>
+<p class="note">${esc(t.privacy)}</p>`);
+}
+
+export function thanksPage(lang) {
+  const t = REPORT_T[lang] || REPORT_T.en;
+  return shell(lang, t.title, `<h2>${esc(t.thanks)}</h2><p><a href="/configure">${esc(t.back)}</a></p>`);
+}
+
+// Validates a submitted report; returns the clean fields or null.
+export function cleanReport(f) {
+  const id = String(f.get('id') || '');
+  const type = String(f.get('type') || '');
+  const age = String(f.get('age') || '');
+  const reason = String(f.get('reason') || '');
+  const name = String(f.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  const comment = String(f.get('comment') || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+  if (!REASONS.includes(reason)) return null;
+  if (id && !/^tt\d{1,10}$/.test(id)) return null;
+  if (!id && !name) return null;
+  return {
+    id, name, comment, reason,
+    type: ['movie', 'series'].includes(type) ? type : '',
+    age: /^(0|3|6|9|12)$/.test(age) ? age : '',
+  };
+}
+
+export const REPORT_LABEL = { es: '⚑ Reportar este título', en: '⚑ Report this title', pt: '⚑ Denunciar este título', fr: '⚑ Signaler ce titre' };

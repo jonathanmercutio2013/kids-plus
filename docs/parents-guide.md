@@ -158,4 +158,4 @@ Create a new link on the setup page with a higher age. Install it on the kids' p
 
 ## Did something slip through?
 
-[Open a GitHub issue](https://github.com/jonathanmercutio2013/kids-plus/issues) with the title, the app and the age you picked.
+Every Kids+ title page has a **⚑ Report this title** link (in Stremio it shows next to the genres and cast). You can also use the form at https://kids-plus.jonathanmercutio.workers.dev/report or [open a GitHub issue](https://github.com/jonathanmercutio2013/kids-plus/issues) with the title, the app and the age you picked. Confirmed titles are removed for every family, with nothing to reinstall.

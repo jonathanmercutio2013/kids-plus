@@ -100,3 +100,12 @@ try {
 } catch (e) {
   console.log(`\nWeb Analytics: could not read it (${e.message}).`);
 }
+
+// Title reports sent by parents (/report). Review them and add confirmed ids to src/blocklist.js.
+const reports = await sql(`SELECT timestamp, blob2 AS age, blob3 AS lang, blob4 AS country, blob5 AS type, blob6 AS id, blob7 AS reason, blob8 AS name, blob9 AS comment FROM kids_plus_usage WHERE ${since} AND blob1 = 'report' ORDER BY timestamp DESC LIMIT 100`);
+console.log(`\nTitle reports (last ${days} day(s))`);
+if (!reports.length) console.log('  (none)');
+for (const r of reports) {
+  console.log(`  ${String(r.timestamp).slice(0, 16)}  ${(r.id || '-').padEnd(11)} ${(r.name || '').slice(0, 30).padEnd(30)} ${r.reason.padEnd(9)} ${r.age ? r.age + '+' : '?'} ${r.lang} ${r.country}`);
+  if (r.comment) console.log(`      "${r.comment}"`);
+}

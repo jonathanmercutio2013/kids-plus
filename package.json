@@ -1,6 +1,6 @@
 {
   "name": "kids-plus",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "description": "Kid-safe Stremio/Nuvio catalog addon (ES/EN) on Cloudflare Workers. Bring your own TMDB key.",
@@ -12,5 +12,8 @@
   },
   "devDependencies": {
     "wrangler": "^4.170.0"
+  },
+  "dependencies": {
+    "qrcode-generator": "^1.5.2"
   }
 }

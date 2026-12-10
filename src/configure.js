@@ -41,7 +41,9 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <h2 data-t="s1.title"></h2>
     <p data-t="s1.p1"></p>
     <ul><li data-t="s1.li1"></li><li data-t="s1.li2"></li><li data-t="s1.li3"></li></ul>
+    <p class="proof" id="proof" hidden></p>
     <p class="note" data-t="s1.note"></p>
+    <p><a class="guideLink" href="#" data-t="s1.guide"></a></p>
   </section>
 
   <section data-step="2" hidden>
@@ -106,6 +108,15 @@ export const PAGE_HTML = `<!DOCTYPE html>
       <div class="row"><input id="manifest" type="text" readonly><button type="button" id="copy" data-t="s5.copy"></button></div>
       <p><a id="installStremio" class="btn" href="#" data-t="s5.stremio"></a></p>
       <p class="note" data-t="s5.nuvio"></p>
+      <div class="share">
+        <p data-t="s5.tv"></p>
+        <p><button type="button" id="makeShort" data-t="s5.tvBtn"></button></p>
+        <div id="shortBox" hidden>
+          <div class="row"><input id="shortUrl" type="text" readonly><button type="button" id="copyShort" data-t="s5.copy"></button></div>
+          <img id="qr" class="qr" alt="QR">
+          <p class="note" data-t="s5.tvNote"></p>
+        </div>
+      </div>
       <h3 data-t="next.title"></h3>
       <ol class="howto">
         <li data-t="next.profile"></li>
@@ -133,6 +144,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
+  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a></p>
   <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="foot.share"></a> · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
 </footer>
 <script src="/assets/app.js"></script>
@@ -168,6 +180,15 @@ button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);
 footer{max-width:760px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
 footer a{color:inherit}a{color:var(--accent)}
 .lang{display:flex;flex-wrap:wrap;gap:6px}
+.full{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}.mono{font-family:ui-monospace,monospace}
+.qr{display:block;width:200px;height:200px;background:#fff;border-radius:8px;margin:.5rem 0}
+.proof{font-weight:600;color:var(--accent)}
+.guide{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;line-height:1.6}
+.guide h1{font-size:1.6rem;line-height:1.3}.guide h2{margin-top:1.8rem}.guide img{max-width:100%}
+.guide blockquote{margin:1rem 0;padding:.6rem 1rem;border-left:4px solid var(--accent);background:var(--bg);border-radius:6px}
+.tablewrap{overflow-x:auto}.guide table{border-collapse:collapse;width:100%;font-size:.92rem}.guide th,.guide td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.guide code{background:var(--bg);padding:1px 4px;border-radius:4px;word-break:break-all}.cta{text-align:center;margin:1rem 0}
+header nav.lang a{margin:0 2px}
 .share{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}.share p{margin:.4rem 0}
 .donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
 `;
@@ -244,6 +265,13 @@ export const APP_JS = String.raw`
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
       'foot.donate': 'Invítame un café',
+      's1.guide': 'Guía para padres: cómo armar un perfil infantil paso a paso',
+      'foot.guide': 'Guía para padres',
+      'foot.report': 'Reportar un título',
+      'proof': 'Ya lo usan más de {n} familias en {c} países.',
+      's5.tv': '¿Lo vas a instalar en un TV? Crea un enlace corto: es mucho más fácil de escribir con el control remoto, o escanea el código QR con el celular.',
+      's5.tvBtn': 'Crear enlace corto',
+      's5.tvNote': 'El enlace corto vale lo mismo que el largo: trátalo como una contraseña. Para crearlo, el servidor guarda tu enlace cifrado (tu clave sigue cifrada dentro).',
       'foot.share': 'Recomendar por WhatsApp',
       's5.share': '¿Conoces a otra familia a la que le sirva? Compárteles esta página (no tu enlace: ese es solo tuyo).',
       's5.shareBtn': 'Recomendar Kids+',
@@ -321,6 +349,13 @@ export const APP_JS = String.raw`
       'err.generic': 'Could not create the link. Please try again in a moment.',
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
       'foot.donate': 'Buy me a coffee',
+      's1.guide': 'Parents\' guide: set up a kids profile step by step',
+      'foot.guide': 'Parents\' guide',
+      'foot.report': 'Report a title',
+      'proof': 'Already used by more than {n} families in {c} countries.',
+      's5.tv': 'Installing on a TV? Create a short link: much easier to type with a remote, or scan the QR code with your phone.',
+      's5.tvBtn': 'Create short link',
+      's5.tvNote': 'The short link works just like the long one: treat it like a password. To create it, the server stores your encrypted link (your key stays encrypted inside).',
       'foot.share': 'Share on WhatsApp',
       's5.share': 'Know another family who could use it? Share this page with them (not your link: that one is yours only).',
       's5.shareBtn': 'Recommend Kids+',
@@ -398,6 +433,13 @@ export const APP_JS = String.raw`
       'err.generic': 'Não foi possível criar o link. Tente de novo em um momento.',
       'foot.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
       'foot.donate': 'Me pague um café',
+      's1.guide': 'Guia para pais: como montar um perfil infantil passo a passo',
+      'foot.guide': 'Guia para pais',
+      'foot.report': 'Denunciar um título',
+      'proof': 'Já usado por mais de {n} famílias em {c} países.',
+      's5.tv': 'Vai instalar numa TV? Crie um link curto: é muito mais fácil de digitar com o controle remoto, ou escaneie o QR code com o celular.',
+      's5.tvBtn': 'Criar link curto',
+      's5.tvNote': 'O link curto vale o mesmo que o longo: trate-o como uma senha. Para criá-lo, o servidor guarda seu link criptografado (sua chave continua criptografada dentro).',
       'foot.share': 'Recomendar pelo WhatsApp',
       's5.share': 'Conhece outra família que pode gostar? Compartilhe esta página com ela (não o seu link: ele é só seu).',
       's5.shareBtn': 'Recomendar o Kids+',
@@ -475,6 +517,13 @@ export const APP_JS = String.raw`
       'err.generic': 'Impossible de créer le lien. Réessayez dans un instant.',
       'foot.tmdb': 'Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.',
       'foot.donate': 'Offrez-moi un café',
+      's1.guide': 'Guide pour les parents : créer un profil enfant pas à pas',
+      'foot.guide': 'Guide pour les parents',
+      'foot.report': 'Signaler un titre',
+      'proof': 'Déjà utilisé par plus de {n} familles dans {c} pays.',
+      's5.tv': 'Vous installez sur une TV ? Créez un lien court : bien plus simple à taper avec la télécommande, ou scannez le QR code avec votre téléphone.',
+      's5.tvBtn': 'Créer un lien court',
+      's5.tvNote': 'Le lien court vaut autant que le long : traitez-le comme un mot de passe. Pour le créer, le serveur conserve votre lien chiffré (votre clé reste chiffrée à l\u2019intérieur).',
       'foot.share': 'Partager sur WhatsApp',
       's5.share': 'Vous connaissez une autre famille que ça pourrait aider ? Partagez-lui cette page (pas votre lien : il est à vous seul).',
       's5.shareBtn': 'Recommander Kids+',
@@ -490,6 +539,8 @@ export const APP_JS = String.raw`
   var lang = T[nav] ? nav : 'en';
   var DEFAULT_TLANG = { es: 'es-MX', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR' };
   var SHARE_URL = location.origin + '/configure';
+  var GUIDES = { es: '/es/guia-perfil-infantil-stremio', en: '/en/kids-profile-stremio-guide', pt: '/pt/perfil-infantil-stremio', fr: '/fr/profil-enfant-stremio' };
+  var families = null;
   var step = 1;
   var LAST = 5;
   var $ = function (s) { return document.querySelector(s); };
@@ -509,6 +560,9 @@ export const APP_JS = String.raw`
     $('#next').textContent = step === 4 ? t('nav.create') : (step === LAST ? t('nav.restart') : t('nav.next'));
     var wa = 'https://wa.me/?text=' + encodeURIComponent(t('share.text') + ' ' + SHARE_URL);
     $$('.shareWa').forEach(function (a) { a.href = wa; });
+    $$('.guideLink').forEach(function (a) { a.href = GUIDES[lang]; });
+    $('#reportLink').href = '/report?l=' + lang;
+    if (families && families.families) { $('#proof').textContent = t('proof').replace('{n}', families.families).replace('{c}', families.countries); $('#proof').hidden = false; }
     $('#toggleKey').textContent = $('#key').type === 'password' ? t('s2.show') : t('s2.hide');
     var tl = document.querySelector('input[name=tlang]:checked');
     if (!tl) { var def = document.querySelector('input[name=tlang][value="' + DEFAULT_TLANG[lang] + '"]'); if (def) def.checked = true; }
@@ -580,6 +634,27 @@ export const APP_JS = String.raw`
   });
   $('#back').addEventListener('click', function () { if (step > 1) { step--; $('#result').hidden = true; setStatus('', false); render(); } });
   $('#formUrl').textContent = location.origin;
+  fetch('/api/families').then(function (r) { return r.json(); }).then(function (x) { families = x; render(); }).catch(function () {});
+  $('#makeShort').addEventListener('click', function () {
+    $('#makeShort').disabled = true;
+    fetch('/api/short', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ manifestUrl: $('#manifest').value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (x) {
+        if (!x.ok) { $('#makeShort').disabled = false; setStatus(t('err.generic'), true); return; }
+        $('#shortUrl').value = x.short;
+        $('#qr').src = x.qr;
+        $('#shortBox').hidden = false;
+        $('#makeShort').hidden = true;
+      })
+      .catch(function () { $('#makeShort').disabled = false; setStatus(t('err.generic'), true); });
+  });
+  $('#copyShort').addEventListener('click', function () {
+    var v = $('#shortUrl').value;
+    (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () {
+      $('#copyShort').textContent = t('s5.copied');
+      setTimeout(function () { $('#copyShort').textContent = t('s5.copy'); }, 1500);
+    }, function () { $('#shortUrl').select(); });
+  });
   // Recommending shares only the bare setup page, never the family's install link.
   $('#share').addEventListener('click', function () {
     var text = t('share.text');

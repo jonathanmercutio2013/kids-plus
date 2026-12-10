@@ -29,6 +29,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 - **Unrated titles are excluded.** A movie is shown only if *every* US certification it has is allowed, so a PG film with an R-rated cut stays out.
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
+- **Parents' guide pages** in four languages, on the same site (`/es/…`, `/en/…`, `/pt/…`, `/fr/…`), with a sitemap for search engines.
 - **Titles and descriptions** in Latin American Spanish, Spain Spanish, English, Brazilian Portuguese or French. The setup page is in those four languages too, has a link preview for sharing, and a "Recommend Kids+" button that shares only the setup page, never your install link.
 - **"Seasonal movies" and "Seasonal series" rows, first on the home screen.** Each part of the year has a theme, and these two rows show its movies and series, with the same age filters; then come the usual "Movies" and "Series" rows. The theme changes on its own by the local date (from the language you picked: Mexico, Spain, the US, Brazil or France); each title's description names it. While a season lasts, its titles show only in the seasonal rows, not in the usual ones. Some themes have few kids' series on TMDB, and an empty row is simply not shown. Nuvio picks the rows up by itself. Stremio keeps the list of rows it got when the addon was installed, so a Stremio profile that installed Kids+ before version 1.3 sees the new rows and order after reinstalling the addon once. After that, nothing to reinstall: the theme changes inside the rows.
 
@@ -60,6 +61,12 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 
 Each family uses **its own free TMDB key**. The setup page checks it with TMDB and builds an install link with your settings and key **encrypted (AES-GCM) inside the link**. Your settings and key are not stored server-side and request logging is off, but whoever runs the server holds the decryption secret and could decrypt links; self-host if you prefer. Treat your install link like a password. To invalidate a lost link, regenerate your TMDB key.
 
+**Short links (optional).** On the last step you can create a short link (`/i/abcd2345/manifest.json`) and its QR code, much easier to type on a TV. Only then does the server store your link, still encrypted, under that random code (Cloudflare KV). The short link is as secret as the long one.
+
+**Title reports.** Every title page has a "⚑ Report this title" link to a form (`/report`). A report keeps the title, the reason, the optional comment, the age band, the language and the country, nothing that identifies the parent. Confirmed titles go into `src/blocklist.js` and disappear for every family without reinstalling.
+
+**Family count.** The setup page shows "used by more than N families in M countries": a counter of links created and the list of their countries, rounded down to tens and only shown from 20.
+
 **Anonymous usage counters.** To know how many families use it, the server counts events (setup page views, links created, manifest loads, rows loaded, searches and title pages opened) with Cloudflare Workers Analytics Engine. Each count records only the event, the age band, the language, the extra-country filter you chose, the country and the time. The counters never record your install link, your TMDB key, your IP address, what was searched or which title was opened. Separately, Cloudflare's shared edge cache keeps responses for 1 to 24 hours, keyed by age band, extra-country filter, language and the normalized request (for example a search term or a title id), never by key or link. Self-hosters can remove the `analytics_engine_datasets` binding from `wrangler.jsonc` and nothing is counted.
 
 **Setup page visits.** The public setup page (`/configure`, only that page) also loads Cloudflare Web Analytics to see which countries visitors come from. It sets no cookies and does not fingerprint visitors; it never loads on the add-on routes or on the `/<your link>/configure` page, so your link never reaches it. Self-hosters get it only if they set the optional `WEB_ANALYTICS_TOKEN` secret.
@@ -73,7 +80,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 57 tests, TMDB mocked
+npm test        # 61 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.

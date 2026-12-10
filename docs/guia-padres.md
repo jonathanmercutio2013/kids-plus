@@ -158,4 +158,4 @@ Crea un enlace nuevo en la página de configuración con más edad. Instálalo e
 
 ## ¿Algo se coló?
 
-[Abre un issue en GitHub](https://github.com/jonathanmercutio2013/kids-plus/issues) con el nombre del título, la app y la edad elegida.
+En la ficha de cada título de Kids+ hay un enlace **⚑ Reportar este título** (en Stremio aparece junto a los géneros y el reparto). También puedes usar el formulario en https://kids-plus.jonathanmercutio.workers.dev/report o [abrir un issue en GitHub](https://github.com/jonathanmercutio2013/kids-plus/issues) con el nombre del título, la app y la edad elegida. Lo que se confirme se quita para todas las familias, sin reinstalar nada.
