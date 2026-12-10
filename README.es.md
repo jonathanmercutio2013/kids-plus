@@ -80,7 +80,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 61 pruebas, TMDB simulado
+npm test        # 62 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

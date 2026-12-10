@@ -43,7 +43,7 @@ Sous-titres (facultatif) : OpenSubtitles v3.
 1. Mettez un **code PIN** sur votre profil et sur les autres profils adultes.
 2. Créez le profil des enfants **vide** (sans copier les addons d'un autre profil).
 3. Dans le profil des enfants → **Paramètres** → **Addons** : retirez ce qui s'y trouve et ajoutez Kids+, l'addon de sources et, si vous voulez, OpenSubtitles.
-4. Sur TV : dans le profil des enfants, désactivez **Enrichissement TMDB**.
+4. Sur toutes les versions de Nuvio (TV, ordinateur et téléphone) : dans le profil des enfants, désactivez **Enrichissement TMDB** (sinon « Plus comme ça » montre des titres non filtrés).
 5. Fermez complètement l'app puis rouvrez-la.
 
 **Test :** cherchez « Deadpool » et « Chucky » : rien ne doit apparaître. Essayez de passer à un profil adulte : le code PIN doit être demandé.

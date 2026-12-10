@@ -8,9 +8,9 @@ import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 import { OG_PNG } from './og.js';
 import { GUIDE_PAGES, SITEMAP } from './guides.js';
-import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL } from './extras.js';
+import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT } from './extras.js';
 
-const VERSION = '1.8.0';
+const VERSION = '1.8.1';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -294,7 +294,9 @@ async function createConfig(req, env, url, ctx) {
 function withReportLink(meta, cfg, type, url) {
   const l = ui(cfg.lang);
   const q = new URLSearchParams({ id: meta.id, type, age: String(cfg.age), l, name: meta.name || '' });
-  return { ...meta, links: [...(meta.links || []), { name: REPORT_LABEL[l], category: 'Kids+', url: `${url.origin}/report?${q}` }] };
+  // Apps that do not show links (and TVs) still see where to report, at the end of the description.
+  const description = [meta.description, `${REPORT_TEXT[l]} ${url.host}/report`].filter(Boolean).join('\n\n');
+  return { ...meta, description, links: [...(meta.links || []), { name: REPORT_LABEL[l], category: 'Kids+', url: `${url.origin}/report?${q}` }] };
 }
 
 // Setup page step 5: a short alias of the family's link, easy to type on a TV, plus its QR code.

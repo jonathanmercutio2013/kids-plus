@@ -91,7 +91,7 @@ OpenSubtitles v3: `https://opensubtitles-v3.strem.io/manifest.json`. Useful when
 6. **Add Kids+:** use the add addon option and paste your Kids+ link.
 7. **Add your streams addon and, if you want, OpenSubtitles** the same way.
 8. **Check that only those 2 or 3 addons remain.** Any other catalog brings its own unfiltered search.
-9. **Nuvio on TV only:** on the kids profile, Settings → **TMDB enrichment → off**. When it's on, cast pages (with each actor's filmography) and "More like this" show unfiltered posters. Kids+ still stops them from opening, but they're visible.
+9. **On every Nuvio version (TV, computer and phone):** on the kids profile, Settings → **TMDB enrichment → off**. When it's on, cast pages (with each actor's filmography) and "More like this" show unfiltered posters. Kids+ still stops them from opening, but they're visible.
 10. **Fully close the app and open it again.** The app keeps already-opened titles in memory.
 
 **Nuvio check:**

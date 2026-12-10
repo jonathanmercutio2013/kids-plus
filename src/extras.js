@@ -138,4 +138,5 @@ export function cleanReport(f) {
   };
 }
 
+export const REPORT_TEXT = { es: '⚑ ¿Algo no apto? Repórtalo en', en: '⚑ Something not right? Report it at', pt: '⚑ Algo inadequado? Denuncie em', fr: '⚑ Un souci ? Signalez-le sur' };
 export const REPORT_LABEL = { es: '⚑ Reportar este título', en: '⚑ Report this title', pt: '⚑ Denunciar este título', fr: '⚑ Signaler ce titre' };
