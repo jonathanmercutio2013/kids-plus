@@ -60,6 +60,8 @@ Each family uses **its own free TMDB key**. The setup page checks it with TMDB a
 
 **Anonymous usage counters.** To know how many families use it, the server counts events (setup page views, links created, manifest loads, rows loaded, searches and title pages opened) with Cloudflare Workers Analytics Engine. Each count records only the event, the age band, the language, the country and the time. The counters never record your install link, your TMDB key, your IP address, what was searched or which title was opened. Separately, Cloudflare's shared edge cache keeps responses for 1 to 24 hours, keyed by age band, language and the normalized request (for example a search term or a title id), never by key or link. Self-hosters can remove the `analytics_engine_datasets` binding from `wrangler.jsonc` and nothing is counted.
 
+**Setup page visits.** The public setup page (`/configure`, only that page) also loads Cloudflare Web Analytics to see which countries visitors come from. It sets no cookies and does not fingerprint visitors; it never loads on the add-on routes or on the `/<your link>/configure` page, so your link never reaches it. Self-hosters get it only if they set the optional `WEB_ANALYTICS_TOKEN` secret.
+
 ## Self-hosting (Cloudflare Workers, free plan)
 
 The usage counters are optional. If Workers Analytics Engine isn't enabled on your account, or you don't want them, delete the `analytics_engine_datasets` block from `wrangler.jsonc` before deploying. If you keep it, the counts go to your own Cloudflare account.

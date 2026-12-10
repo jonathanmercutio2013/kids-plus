@@ -60,6 +60,8 @@ Cada familia usa **su propia clave gratuita de TMDB**. La página de configuraci
 
 **Contadores anónimos de uso.** Para saber cuántas familias lo usan, el servidor cuenta eventos (visitas a la página de configuración, enlaces creados, cargas del manifiesto, filas cargadas, búsquedas y fichas abiertas) con Cloudflare Workers Analytics Engine. Cada conteo guarda solo el evento, la edad, el idioma, el país y la hora. Los contadores nunca guardan tu enlace de instalación, tu clave de TMDB, tu IP, lo que se buscó ni qué título se abrió. Aparte, la caché compartida de Cloudflare guarda respuestas entre 1 y 24 horas, organizadas por edad, idioma y la petición normalizada (por ejemplo un término de búsqueda o el id de un título), nunca por clave ni por enlace. Si alojas tu propia copia, quita el enlace `analytics_engine_datasets` de `wrangler.jsonc` y no se cuenta nada.
 
+**Visitas a la página de configuración.** La página pública de configuración (`/configure`, solo esa página) también carga Cloudflare Web Analytics para ver de qué países llegan las visitas. No usa cookies ni huella digital del navegador, y nunca se carga en las rutas del addon ni en la página `/<tu enlace>/configure`, así que tu enlace nunca le llega. En una copia propia solo se activa si defines el secreto opcional `WEB_ANALYTICS_TOKEN`.
+
 ## Alojarlo tú mismo (Cloudflare Workers, plan gratis)
 
 Los contadores de uso son opcionales. Si tu cuenta no tiene activado Workers Analytics Engine, o no los quieres, borra el bloque `analytics_engine_datasets` de `wrangler.jsonc` antes de desplegar. Si lo dejas, los conteos van a tu propia cuenta de Cloudflare.

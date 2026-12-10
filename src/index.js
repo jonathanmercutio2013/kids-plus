@@ -72,7 +72,11 @@ async function handle(req, env, ctx) {
   if (path === '/') return Response.redirect(`${url.origin}/configure`, 302);
   if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path)) {
     count(env, req, 'configure');
-    return page(PAGE_HTML, 'text/html; charset=utf-8');
+    // Cookieless Cloudflare Web Analytics, only on the bare page: /<link>/configure carries a family's link in its path.
+    const beacon = path === '/configure' ? webAnalyticsToken(env) : '';
+    if (!beacon) return page(PAGE_HTML, 'text/html; charset=utf-8');
+    const html = PAGE_HTML.replace('</body>', `<script defer src="${BEACON_SRC}" data-cf-beacon='{"token":"${beacon}"}'></script>\n</body>`);
+    return page(html, 'text/html; charset=utf-8', 0, { script: BEACON_ORIGIN, connect: 'https://cloudflareinsights.com' });
   }
   if (path === '/assets/app.js') return page(APP_JS, 'text/javascript; charset=utf-8', 3600);
   if (path === '/assets/app.css') return page(APP_CSS, 'text/css; charset=utf-8', 3600);
@@ -253,7 +257,17 @@ function json(obj, status = 200, maxAge = 0) {
   });
 }
 
-function page(body, type, maxAge = 0) {
+// Optional var WEB_ANALYTICS_TOKEN: the site token from Cloudflare Web Analytics (public, 32 hex chars).
+const BEACON_ORIGIN = 'https://static.cloudflareinsights.com';
+const BEACON_SRC = `${BEACON_ORIGIN}/beacon.min.js`;
+function webAnalyticsToken(env) {
+  const t = String(env.WEB_ANALYTICS_TOKEN || '').trim();
+  return /^[a-f0-9]{32}$/.test(t) ? t : '';
+}
+
+function page(body, type, maxAge = 0, extra = {}) {
+  const script = ["'self'", extra.script].filter(Boolean).join(' ');
+  const connect = ["'self'", extra.connect].filter(Boolean).join(' ');
   return new Response(body, {
     headers: {
       'Content-Type': type,
@@ -261,7 +275,7 @@ function page(body, type, maxAge = 0) {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'X-Frame-Options': 'DENY',
-      'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+      'Content-Security-Policy': `default-src 'none'; script-src ${script}; style-src 'self'; img-src 'self'; connect-src ${connect}; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
     },
   });
 }

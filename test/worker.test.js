@@ -244,6 +244,30 @@ test('pages: setup page is served with a strict CSP and no inline script', async
   assert.ok(!js.includes('innerHTML'), 'wizard never writes HTML from data');
 });
 
+test('pages: Web Analytics beacon only on the bare setup page, only with a valid token', async () => {
+  const TOKEN = 'f'.repeat(32);
+  const load = (path, e) => worker.fetch(new Request(ORIGIN + path), e, ctx);
+  // No token configured: page and CSP unchanged.
+  const plain = await load('/configure', env);
+  assert.ok(!(await plain.text()).includes('cloudflareinsights'));
+  assert.ok(!plain.headers.get('Content-Security-Policy').includes('cloudflareinsights'));
+  // Valid token: beacon script plus the two CSP origins it needs.
+  const withBeacon = await load('/configure', { ...env, WEB_ANALYTICS_TOKEN: TOKEN });
+  const html = await withBeacon.text();
+  assert.ok(html.includes(`data-cf-beacon='{"token":"${TOKEN}"}'`));
+  const csp = withBeacon.headers.get('Content-Security-Policy');
+  assert.match(csp, /script-src 'self' https:\/\/static\.cloudflareinsights\.com;/);
+  assert.match(csp, /connect-src 'self' https:\/\/cloudflareinsights\.com;/);
+  // A family's /<link>/configure page never loads it (the link would travel in the page URL).
+  const tok = await tokenFor(9);
+  const own = await load(`/${tok}/configure`, { ...env, WEB_ANALYTICS_TOKEN: TOKEN });
+  assert.equal(own.status, 200);
+  assert.ok(!(await own.text()).includes('cloudflareinsights'));
+  // Anything that is not a 32-hex token is ignored (no HTML injection through the var).
+  const bad = await load('/configure', { ...env, WEB_ANALYTICS_TOKEN: `x'></script><script>alert(1)</script>` });
+  assert.ok(!(await bad.text()).includes('cloudflareinsights'));
+});
+
 // ---- security review fixes ----
 test('H1: home rows check every title (TV-MA animation and PG+R movie never listed)', async () => {
   const tok = await tokenFor(6);
