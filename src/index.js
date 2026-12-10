@@ -7,7 +7,7 @@ import { catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, se
 import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 
-const VERSION = '1.3.0';
+const VERSION = '1.4.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -110,7 +110,8 @@ async function handle(req, env, ctx) {
 
   // Shared edge cache: responses depend only on age, language and the normalized request, never on the key.
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}/__cache/${VERSION}/${cfg.age}/${cfg.lang}/${q.key}`);
+  const band = cfg.intl && cfg.intl !== 'us' ? `${cfg.age}-${cfg.intl}` : String(cfg.age);
+  const cacheKey = new Request(`${url.origin}/__cache/${VERSION}/${band}/${cfg.lang}/${q.key}`);
   const hit = await cache.match(cacheKey);
   if (hit) {
     const r = new Response(hit.body, hit);
@@ -148,7 +149,7 @@ async function handle(req, env, ctx) {
 }
 
 // Anonymous usage counters (Workers Analytics Engine, optional binding STATS).
-// Only the event, age band, language and country are recorded: never the install link,
+// Only the event, age band, language, country and the extra-country filter choice are recorded: never the install link,
 // the TMDB key, the IP address, the title searched or the title opened.
 export const EVENTS = ['configure', 'link', 'manifest', 'catalog', 'search', 'meta'];
 export function count(env, req, event, cfg) {
@@ -157,7 +158,7 @@ export function count(env, req, event, cfg) {
     const country = /^[A-Z]{2}$/.test(req.cf?.country || '') ? req.cf.country : '';
     env.STATS.writeDataPoint({
       indexes: [event],
-      blobs: [event, cfg ? String(cfg.age) : '', cfg ? cfg.lang : '', country],
+      blobs: [event, cfg ? String(cfg.age) : '', cfg ? cfg.lang : '', country, cfg ? cfg.intl || 'us' : ''],
       doubles: [1],
     });
   } catch {

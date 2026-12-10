@@ -154,6 +154,7 @@ Create a new link on the setup page with a higher age. Install it on the kids' p
 
 - Kids+ has two rows, **"Seasonal movies"** and **"Seasonal series"**, shown first, that change theme on their own (Christmas in December, not-so-scary Halloween in October). Nuvio shows them by itself. In Stremio, if you installed Kids+ before version 1.3, reinstall it once to see them in that order; after that, never again.
 - Every title's description starts with its official rating, e.g. *"Rated PG (US), allowed for 6+."* If something looks out of place, that's the rating it came in with.
+- Some titles fit by the US rating but are rated for older kids elsewhere (for example *Hogfather*: TV-PG in the US, 12 in Spain and Germany). On the setup page you can turn on the **extra check with other countries**: *Reinforced* removes what two of Spain, Mexico, Germany and the UK rate at least 3 years above the band; *Strict* removes what any of them rates above it. To change it, create a new link and reinstall.
 
 ## Did something slip through?
 

@@ -2,7 +2,7 @@ import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { buildManifest } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
-import { ratingAllowed, genresAllowed, searchCandidate } from '../src/filters.js';
+import { ratingAllowed, genresAllowed, searchCandidate, minAgeOf, countryAges } from '../src/filters.js';
 import { SEASONS, seasonFor, monthDay, currentSeason } from '../src/seasons.js';
 import { ratingOf } from '../src/catalog.js';
 
@@ -24,11 +24,13 @@ const MOVIES = {
   2: { id: 2, title: 'Deadpool', genres: [{ id: 28, name: 'Acción' }], release_dates: R('R'), external_ids: { imdb_id: 'tt1431045' } },
   6: { id: 6, title: 'Snow Elf', overview: 'An elf saves Christmas.', genres: [{ id: 16 }, { id: 10751 }], release_dates: R('PG'), external_ids: { imdb_id: 'tt0000006' } },
   7: { id: 7, title: 'Bad Santa', genres: [{ id: 35 }], release_dates: R('R'), external_ids: { imdb_id: 'tt0000007' } },
+  10: { id: 10, title: 'Space saga', genres: [{ id: 12 }], release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'PG' }] }, { iso_3166_1: 'GB', release_dates: [{ certification: '12A' }] }, { iso_3166_1: 'ES', release_dates: [{ certification: '7' }] }] }, external_ids: { imdb_id: 'tt0000010' } },
   8: { id: 8, title: 'Two releases', genres: [{ id: 16 }], release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'G' }, { certification: 'PG' }] }] }, external_ids: { imdb_id: 'tt0000008' } },
   3: { id: 3, title: 'Two cuts', genres: [{ id: 16, name: 'Animación' }], release_dates: { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'PG' }, { certification: 'R' }] }] }, external_ids: { imdb_id: 'tt0000003' } },
 };
 const SHOWS = {
   4: { id: 4, name: 'Bluey', genres: [{ id: 16 }, { id: 10762 }], content_ratings: TV('TV-Y'), external_ids: { imdb_id: 'tt7678620' }, number_of_seasons: 1 },
+  9: { id: 9, name: 'Hogfather', genres: [{ id: 35 }, { id: 10751 }], content_ratings: { results: [{ iso_3166_1: 'US', rating: 'TV-PG' }, { iso_3166_1: 'ES', rating: '12' }, { iso_3166_1: 'DE', rating: '12' }, { iso_3166_1: 'GB', rating: 'PG' }] }, external_ids: { imdb_id: 'tt0000009' }, number_of_seasons: 1 },
   5: { id: 5, name: 'Adult show', genres: [{ id: 16 }], content_ratings: TV('TV-MA'), external_ids: { imdb_id: 'tt0000005' }, number_of_seasons: 1 },
 };
 let calls = [];
@@ -94,7 +96,7 @@ beforeEach(() => { calls = []; rejectKey = false; failIds = new Set(); puts = []
 // ---- config ----
 test('config: seal/open round trip keeps age, language and key', async () => {
   const tok = await tokenFor(9, 'en-US');
-  assert.deepEqual(await openConfig(SECRET, tok), { age: 9, lang: 'en-US', key: V3 });
+  assert.deepEqual(await openConfig(SECRET, tok), { age: 9, lang: 'en-US', key: V3, intl: 'us' });
 });
 
 test('config: token does not contain the key in clear text', async () => {
@@ -219,7 +221,7 @@ test('api: creates a link only from the same origin and with a key TMDB accepts'
   assert.equal(ok.ok, true);
   assert.match(ok.manifestUrl, /^https:\/\/kids\.example\/[\w-]+\/manifest\.json$/);
   const tok = ok.manifestUrl.split('/')[3];
-  assert.deepEqual(await openConfig(SECRET, tok), { age: 6, lang: 'es-MX', key: V3 });
+  assert.deepEqual(await openConfig(SECRET, tok), { age: 6, lang: 'es-MX', key: V3, intl: 'us' });
 
   assert.equal((await post({ key: V3, age: 6, lang: 'es-MX' }, 'https://evil.example')).status, 403);
   assert.equal((await post({ key: V3, age: 7, lang: 'es-MX' })).status, 400);
@@ -266,6 +268,54 @@ test('pages: Web Analytics beacon only on the bare setup page, only with a valid
   // Anything that is not a 32-hex token is ignored (no HTML injection through the var).
   const bad = await load('/configure', { ...env, WEB_ANALYTICS_TOKEN: `x'></script><script>alert(1)</script>` });
   assert.ok(!(await bad.text()).includes('cloudflareinsights'));
+});
+
+// ---- optional extra check with other countries (ES, MX, DE, GB) ----
+test('intl: the choice travels in the link; old links and missing choice mean "US only"; unknown values are refused', async () => {
+  const two = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
+  assert.equal((await openConfig(SECRET, two)).intl, 'two');
+  assert.equal((await openConfig(SECRET, await tokenFor(9))).intl, 'us');
+  assert.throws(() => normalizeConfig({ age: 9, lang: 'es-MX', key: V3, intl: 'all' }), /intl/);
+  const r = await post({ key: V3, age: 9, lang: 'es-MX', intl: 'any' });
+  const j = await r.json();
+  assert.equal(j.ok, true);
+  assert.equal((await openConfig(SECRET, j.manifestUrl.split('/')[3])).intl, 'any');
+});
+
+test('intl: country ages are read from each label (ES/MX/DE/GB), unknown labels are ignored', () => {
+  assert.equal(minAgeOf('MX', 'B'), 12);
+  assert.equal(minAgeOf('MX', 'B-15'), 15);
+  assert.equal(minAgeOf('GB', 'PG'), 6);
+  assert.equal(minAgeOf('GB', '12A'), 12);
+  assert.equal(minAgeOf('ES', 'TP'), 0);
+  assert.equal(minAgeOf('ES', '7i'), 7);
+  assert.equal(minAgeOf('DE', '16'), 16);
+  assert.equal(minAgeOf('ES', 'NR'), null);
+  assert.equal(minAgeOf('ES', '???'), null);
+  assert.deepEqual(countryAges('series', SHOWS[9]), { ES: 12, DE: 12, GB: 6 });
+});
+
+test('intl: "US only" keeps a TV-PG show rated 12 in Spain and Germany; "reinforced" and "strict" leave it out', async () => {
+  const metaFor = async (intl) => (await (await get(`/${await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl })}/meta/series/tt0000009.json`)).json()).meta;
+  assert.equal((await metaFor('us')).name, 'Hogfather');
+  assert.equal(await metaFor('two'), null, 'two countries rate it 12, 3 years above 9+');
+  assert.equal(await metaFor('any'), null);
+});
+
+test('intl: one country alone only matters in "strict"', async () => {
+  const metaFor = async (intl) => (await (await get(`/${await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl })}/meta/movie/tt0000010.json`)).json()).meta;
+  assert.equal((await metaFor('us')).name, 'Space saga');
+  assert.equal((await metaFor('two')).name, 'Space saga', 'only the UK rates it above 9 (ES 7 is within the band)');
+  assert.equal(await metaFor('any'), null, 'UK 12A is enough in strict');
+});
+
+test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
+  const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
+  await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.4.0/9-two/es-MX/')), JSON.stringify(puts));
+  puts = [];
+  await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.4.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -354,7 +404,7 @@ test('stats: anonymous counters record only event, band, language and country', 
     body: JSON.stringify({ key: V3, age: 9, lang: 'en-US' }),
   })), envStats, ctx)).json();
   assert.equal(link.ok, true);
-  const P = (event, age = '', lang = '') => ({ indexes: [event], blobs: [event, age, lang, 'CO'], doubles: [1] });
+  const P = (event, age = '', lang = '') => ({ indexes: [event], blobs: [event, age, lang, 'CO', age ? 'us' : ''], doubles: [1] });
   assert.deepEqual(points, [
     P('configure'), P('manifest', '6', 'es-MX'), P('catalog', '6', 'es-MX'),
     P('search', '6', 'es-MX'), P('meta', '6', 'es-MX'), P('link', '9', 'en-US'),
@@ -421,7 +471,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.3.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.4.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -525,7 +575,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.3.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.4.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);

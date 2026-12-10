@@ -46,6 +46,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 | Octubre | Halloween sin sustos |
 | Noviembre | Perros |
 
+- **Filtro extra opcional con otros países.** En la página de configuración, después de la edad, eliges: *Solo EE. UU.* (como antes, la opción con más títulos), *Reforzado* (un título no sale si dos de España, México, Alemania y Reino Unido lo clasifican al menos 3 años por encima de la banda; quita entre 1 y 5 % de las películas y entre 6 y 24 % de las series, por ejemplo *Don Jabalí* en 9+ o *Padre de Familia* en 12+) o *Estricto* (basta con que uno de esos países lo clasifique por encima de la banda; quita hasta la mitad de las series y clásicos como *Toy Story* en 0+). Cifras medidas sobre los primeros 100 títulos de cada fila en diciembre de 2026. Tu elección va dentro de tu enlace; para cambiarla, crea un enlace nuevo.
 - **La clasificación siempre a la vista.** La descripción de cada título empieza con su clasificación oficial y la banda, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."*, para que el adulto sepa por qué aparece. Los títulos de temporada además dicen el tema (*"Especial de Navidad."*).
 
 ## Qué no hace
@@ -58,7 +59,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 
 Cada familia usa **su propia clave gratuita de TMDB**. La página de configuración la comprueba con TMDB y arma un enlace de instalación con tus ajustes y tu clave **cifrados (AES-GCM) dentro del enlace**. Tus ajustes y tu clave no se guardan en el servidor y los registros de peticiones están apagados, pero quien opera el servidor tiene el secreto para descifrar los enlaces; si prefieres, aloja tu propia copia. Trata tu enlace como una contraseña. Para invalidar un enlace perdido, regenera tu clave en TMDB.
 
-**Contadores anónimos de uso.** Para saber cuántas familias lo usan, el servidor cuenta eventos (visitas a la página de configuración, enlaces creados, cargas del manifiesto, filas cargadas, búsquedas y fichas abiertas) con Cloudflare Workers Analytics Engine. Cada conteo guarda solo el evento, la edad, el idioma, el país y la hora. Los contadores nunca guardan tu enlace de instalación, tu clave de TMDB, tu IP, lo que se buscó ni qué título se abrió. Aparte, la caché compartida de Cloudflare guarda respuestas entre 1 y 24 horas, organizadas por edad, idioma y la petición normalizada (por ejemplo un término de búsqueda o el id de un título), nunca por clave ni por enlace. Si alojas tu propia copia, quita el enlace `analytics_engine_datasets` de `wrangler.jsonc` y no se cuenta nada.
+**Contadores anónimos de uso.** Para saber cuántas familias lo usan, el servidor cuenta eventos (visitas a la página de configuración, enlaces creados, cargas del manifiesto, filas cargadas, búsquedas y fichas abiertas) con Cloudflare Workers Analytics Engine. Cada conteo guarda solo el evento, la edad, el idioma, el filtro de países que elegiste, el país y la hora. Los contadores nunca guardan tu enlace de instalación, tu clave de TMDB, tu IP, lo que se buscó ni qué título se abrió. Aparte, la caché compartida de Cloudflare guarda respuestas entre 1 y 24 horas, organizadas por edad, filtro de países, idioma y la petición normalizada (por ejemplo un término de búsqueda o el id de un título), nunca por clave ni por enlace. Si alojas tu propia copia, quita el enlace `analytics_engine_datasets` de `wrangler.jsonc` y no se cuenta nada.
 
 **Visitas a la página de configuración.** La página pública de configuración (`/configure`, solo esa página) también carga Cloudflare Web Analytics para ver de qué países llegan las visitas. No usa cookies ni huella digital del navegador, y nunca se carga en las rutas del addon ni en la página `/<tu enlace>/configure`, así que tu enlace nunca le llega. En una copia propia solo se activa si defines el secreto opcional `WEB_ANALYTICS_TOKEN`.
 
@@ -71,7 +72,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 42 pruebas, TMDB simulado
+npm test        # 47 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

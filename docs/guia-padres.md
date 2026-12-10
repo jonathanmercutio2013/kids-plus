@@ -154,6 +154,7 @@ Crea un enlace nuevo en la página de configuración con más edad. Instálalo e
 
 - Kids+ tiene dos filas, **"Películas de temporada"** y **"Series de temporada"**, que salen primero y cambian solas de tema (en diciembre, Navidad; en octubre, Halloween sin sustos). En Nuvio aparecen solas. En Stremio, si instalaste Kids+ antes de la versión 1.3, reinstálalo una vez para verlas en ese orden; después no hay que volver a hacerlo.
 - La descripción de cada título empieza con su clasificación oficial, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."* Si algo te parece fuera de lugar, ahí ves con qué clasificación entró.
+- Algunos títulos son aptos según EE. UU. pero en otros países son para más edad (por ejemplo, *Don Jabalí*: TV-PG en EE. UU., 12 en España y Alemania). En la configuración puedes activar el **filtro extra con otros países**: *Reforzado* quita lo que dos de España, México, Alemania y Reino Unido clasifican al menos 3 años por encima; *Estricto* quita lo que cualquiera de ellos clasifica por encima. Para cambiarlo, crea un enlace nuevo y reinstala.
 
 ## ¿Algo se coló?
 

@@ -46,6 +46,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 | October | Not-so-scary Halloween |
 | November | Dogs |
 
+- **Optional extra check with other countries.** On the setup page, after the age, you choose: *US only* (as before, most titles), *Reinforced* (a title is left out when two of Spain, Mexico, Germany and the UK rate it at least 3 years above the band; it removes 1–5% of movies and 6–24% of series, e.g. *Hogfather* in 9+ or *Family Guy* in 12+) or *Strict* (one of those countries rating it above the band is enough; it removes up to half the series and classics like *Toy Story* in 0+). Figures measured on the first 100 titles of each row in December 2026. Your choice travels inside your link; to change it, create a new link.
 - **The rating is always visible.** Every title's description starts with its official rating and the band, e.g. *"Rated PG (US), allowed for 6+."*, so the adult knows why it shows up. Seasonal titles also name the theme (*"Christmas special."*).
 
 ## What it doesn't do
@@ -58,7 +59,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 
 Each family uses **its own free TMDB key**. The setup page checks it with TMDB and builds an install link with your settings and key **encrypted (AES-GCM) inside the link**. Your settings and key are not stored server-side and request logging is off, but whoever runs the server holds the decryption secret and could decrypt links; self-host if you prefer. Treat your install link like a password. To invalidate a lost link, regenerate your TMDB key.
 
-**Anonymous usage counters.** To know how many families use it, the server counts events (setup page views, links created, manifest loads, rows loaded, searches and title pages opened) with Cloudflare Workers Analytics Engine. Each count records only the event, the age band, the language, the country and the time. The counters never record your install link, your TMDB key, your IP address, what was searched or which title was opened. Separately, Cloudflare's shared edge cache keeps responses for 1 to 24 hours, keyed by age band, language and the normalized request (for example a search term or a title id), never by key or link. Self-hosters can remove the `analytics_engine_datasets` binding from `wrangler.jsonc` and nothing is counted.
+**Anonymous usage counters.** To know how many families use it, the server counts events (setup page views, links created, manifest loads, rows loaded, searches and title pages opened) with Cloudflare Workers Analytics Engine. Each count records only the event, the age band, the language, the extra-country filter you chose, the country and the time. The counters never record your install link, your TMDB key, your IP address, what was searched or which title was opened. Separately, Cloudflare's shared edge cache keeps responses for 1 to 24 hours, keyed by age band, extra-country filter, language and the normalized request (for example a search term or a title id), never by key or link. Self-hosters can remove the `analytics_engine_datasets` binding from `wrangler.jsonc` and nothing is counted.
 
 **Setup page visits.** The public setup page (`/configure`, only that page) also loads Cloudflare Web Analytics to see which countries visitors come from. It sets no cookies and does not fingerprint visitors; it never loads on the add-on routes or on the `/<your link>/configure` page, so your link never reaches it. Self-hosters get it only if they set the optional `WEB_ANALYTICS_TOKEN` secret.
 
@@ -71,7 +72,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 42 tests, TMDB mocked
+npm test        # 47 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.

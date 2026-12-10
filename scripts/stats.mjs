@@ -53,6 +53,10 @@ const table = (title, rows, cols) => {
 table('Links created by age / language / country', await sql(
   `SELECT blob2 AS age, blob3 AS lang, blob4 AS country, ${n} FROM kids_plus_usage WHERE blob1 = 'link' AND ${since} GROUP BY age, lang, country ORDER BY n DESC LIMIT 30`),
   ['age', 'lang', 'country']);
+// Extra-country filter chosen in each new link (since 1.4.0; older links count as "us").
+table('Links created by extra-country filter (us = US only, two = reinforced, any = strict)', await sql(
+  `SELECT IF(blob5 = '', 'us', blob5) AS filter, ${n} FROM kids_plus_usage WHERE blob1 = 'link' AND ${since} GROUP BY filter ORDER BY n DESC`),
+  ['filter']);
 table('Setup page views by country', await sql(
   `SELECT blob4 AS country, ${n} FROM kids_plus_usage WHERE blob1 = 'configure' AND ${since} GROUP BY country ORDER BY n DESC LIMIT 20`),
   ['country']);

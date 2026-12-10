@@ -49,6 +49,13 @@ export const PAGE_HTML = `<!DOCTYPE html>
       <label class="card"><input type="radio" name="age" value="12"><b>12+</b><span data-t="age.12"></span></label>
     </div>
     <p class="note" data-t="s3.note"></p>
+    <h3 data-t="s3.intl"></h3>
+    <p class="note" data-t="s3.intlnote"></p>
+    <div class="cards" role="radiogroup">
+      <label class="card"><input type="radio" name="intl" value="us" checked><b data-t="intl.us"></b><span data-t="intl.us.d"></span></label>
+      <label class="card"><input type="radio" name="intl" value="two"><b data-t="intl.two"></b><span data-t="intl.two.d"></span></label>
+      <label class="card"><input type="radio" name="intl" value="any"><b data-t="intl.any"></b><span data-t="intl.any.d"></span></label>
+    </div>
   </section>
 
   <section data-step="4" hidden>
@@ -150,6 +157,14 @@ export const APP_JS = String.raw`
       'age.9': 'Igual que 6+ y series TV-PG. Suma aventura, fantasía y comedia.',
       'age.12': 'Películas hasta PG-13, series hasta TV-14. Excluye terror, crimen y misterio etiquetados en TMDB.',
       's3.note': 'Puedes subir la edad más adelante creando un enlace nuevo con esta misma página.',
+      's3.intl': 'Filtro extra con otros países (opcional)',
+      's3.intlnote': 'Kids+ usa la clasificación oficial de EE. UU. Algunos títulos tienen esa clasificación pero en otros países son para más edad. Por ejemplo, la serie "Don Jabalí" es TV-PG en EE. UU. (entra en 9+), pero España y Alemania la clasifican para 12 años. Puedes pedir que Kids+ revise también España, México, Alemania y Reino Unido.',
+      'intl.us': 'Solo EE. UU.',
+      'intl.us.d': 'Como hasta ahora. Es la opción con más títulos.',
+      'intl.two': 'Reforzado',
+      'intl.two.d': 'Un título no sale si dos de esos países lo clasifican al menos 3 años por encima de la edad elegida. Quita pocas películas (1 a 5 %) y más series (6 a 24 %), como Don Jabalí en 9+ o Padre de Familia en 12+.',
+      'intl.any': 'Estricto',
+      'intl.any.d': 'Basta con que uno de esos países lo clasifique por encima de la edad elegida. Quita mucho: hasta la mitad de las series, y clásicos como Toy Story en 0+ o Pokémon y Miraculous en 6+.',
       's4.title': 'Idioma de títulos y sinopsis',
       's5.title': 'Listo para instalar',
       's5.working': 'Comprobando tu clave con TMDB...',
@@ -177,7 +192,7 @@ export const APP_JS = String.raw`
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
       'foot.donate': 'Invítame un café',
       's5.donate': '☕ ¿Te sirvió Kids+? Es gratis y sin anuncios. Si quieres apoyarlo, invítame un café en Ko-fi.',
-      'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, país y hora).'
+      'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, filtro de países, país y hora).'
     },
     en: {
       's1.title': 'Welcome to Kids+',
@@ -201,6 +216,14 @@ export const APP_JS = String.raw`
       'age.9': 'Same as 6+ plus TV-PG series. Adds adventure, fantasy and comedy.',
       'age.12': 'Movies up to PG-13, series up to TV-14. Leaves out titles TMDB tags as horror, crime or mystery.',
       's3.note': 'You can raise the age later by creating a new link on this same page.',
+      's3.intl': 'Extra check with other countries (optional)',
+      's3.intlnote': 'Kids+ uses the official US rating. Some titles get that rating but are rated for older kids in other countries. For example, the series "Hogfather" is TV-PG in the US (so it fits 9+), but Spain and Germany rate it 12. You can ask Kids+ to also check Spain, Mexico, Germany and the UK.',
+      'intl.us': 'US only',
+      'intl.us.d': 'As before. The option with the most titles.',
+      'intl.two': 'Reinforced',
+      'intl.two.d': 'A title is left out when two of those countries rate it at least 3 years above the chosen age. Removes few movies (1 to 5%) and more series (6 to 24%), such as Hogfather in 9+ or Family Guy in 12+.',
+      'intl.any': 'Strict',
+      'intl.any.d': 'One of those countries rating it above the chosen age is enough. Removes a lot: up to half the series, and classics like Toy Story in 0+ or Pokémon and Miraculous in 6+.',
       's4.title': 'Language for titles and descriptions',
       's5.title': 'Ready to install',
       's5.working': 'Checking your key with TMDB...',
@@ -228,7 +251,7 @@ export const APP_JS = String.raw`
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
       'foot.donate': 'Buy me a coffee',
       's5.donate': '☕ Found Kids+ useful? It is free and ad-free. If you want to support it, buy me a coffee on Ko-fi.',
-      'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country and time).'
+      'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country filter, country and time).'
     }
   };
 
@@ -269,7 +292,7 @@ export const APP_JS = String.raw`
   function create() {
     step = 5; $('#result').hidden = true; render();
     setStatus(t('s5.working'), false);
-    var body = JSON.stringify({ key: $('#key').value.trim(), age: Number(value('age')), lang: value('tlang') });
+    var body = JSON.stringify({ key: $('#key').value.trim(), age: Number(value('age')), lang: value('tlang'), intl: value('intl') || 'us' });
     fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (res) {

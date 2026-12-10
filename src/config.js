@@ -1,7 +1,7 @@
 // User configuration lives inside the install URL, encrypted with AES-GCM (server secret CONFIG_SECRET),
 // so the family's TMDB key is never readable in the URL, in shared links or in logs.
 // La configuración va cifrada dentro del enlace de instalación.
-import { AGES, LANGS } from './filters.js';
+import { AGES, LANGS, INTL_MODES } from './filters.js';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();
@@ -42,13 +42,16 @@ export function normalizeConfig(c) {
   if (!AGES.includes(age)) throw new Error('age');
   if (!LANGS.includes(lang)) throw new Error('lang');
   if (!validTmdbKeyFormat(key)) throw new Error('key');
-  return { age, lang, key };
+  const intl = c?.intl === undefined || c?.intl === null || c?.intl === '' ? 'us' : String(c.intl);
+  if (!INTL_MODES.includes(intl)) throw new Error('intl');
+  return { age, lang, key, intl };
 }
 
 export async function sealConfig(secret, c) {
   const n = normalizeConfig(c);
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const data = enc.encode(JSON.stringify({ a: n.age, l: n.lang, k: n.key }));
+  // The extra-country filter is stored only when chosen, so links without it keep their old shape.
+  const data = enc.encode(JSON.stringify(n.intl === 'us' ? { a: n.age, l: n.lang, k: n.key } : { a: n.age, l: n.lang, k: n.key, i: n.intl }));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(secret), data));
   const out = new Uint8Array(1 + iv.length + ct.length);
   out[0] = 1; // format version
@@ -65,7 +68,7 @@ export async function openConfig(secret, token) {
     if (raw[0] !== 1 || raw.length < 13 + 16) return null;
     const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(1, 13) }, await aesKey(secret), raw.slice(13));
     const o = JSON.parse(dec.decode(pt));
-    return normalizeConfig({ age: o.a, lang: o.l, key: o.k });
+    return normalizeConfig({ age: o.a, lang: o.l, key: o.k, intl: o.i });
   } catch {
     return null;
   }

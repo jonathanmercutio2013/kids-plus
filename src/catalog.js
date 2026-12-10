@@ -1,5 +1,5 @@
 // TMDB access and Stremio catalog/meta responses. Only TMDB is contacted, with the family's own key.
-import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, genresAllowed, searchCandidate } from './filters.js';
+import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, intlAllowed, genresAllowed, searchCandidate } from './filters.js';
 
 const TMDB = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p';
@@ -70,7 +70,8 @@ function details(cfg, type, id, withCredits = true) {
   });
 }
 
-const visible = (cfg, type, d) => !d.adult && ratingAllowed(cfg.age, type, d) && genresAllowed(cfg.age, type, (d.genres || []).map((g) => g.id));
+const visible = (cfg, type, d) => !d.adult && ratingAllowed(cfg.age, type, d) && intlAllowed(cfg.age, type, d, cfg.intl)
+  && genresAllowed(cfg.age, type, (d.genres || []).map((g) => g.id));
 
 // The official US rating a title was let in with: the strictest of its US movie certifications, or its US TV rating.
 export function ratingOf(type, d) {
