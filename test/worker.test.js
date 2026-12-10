@@ -115,7 +115,7 @@ test('config: tampered token or wrong secret is rejected', async () => {
 
 test('config: invalid age, language or key format is refused', () => {
   assert.throws(() => normalizeConfig({ age: 18, lang: 'es-MX', key: V3 }));
-  assert.throws(() => normalizeConfig({ age: 6, lang: 'fr-FR', key: V3 }));
+  assert.throws(() => normalizeConfig({ age: 6, lang: 'de-DE', key: V3 }));
   assert.throws(() => normalizeConfig({ age: 6, lang: 'es-MX', key: 'short' }));
   assert.doesNotThrow(() => normalizeConfig({ age: 6, lang: 'es-MX', key: 'eyJhbGciOiJIUzI1NiJ9.eyJhIjoxfQ.sig' }));
 });
@@ -312,10 +312,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.5.0/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.6.0/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.5.0/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.6.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -471,7 +471,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.5.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.6.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -575,7 +575,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.5.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.6.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -636,7 +636,7 @@ test('pages: step 2 links to TMDB sign-up and explains the form; the wizard chec
   assert.ok(html.includes('class="formhelp"'));
   const js = await (await get('/assets/app.js')).text();
   assert.ok(js.includes("'/api/check-key'"));
-  for (const k of ['s2.intro', 's2.li4', 's2.form', 's2.ok', 's2.checking']) assert.equal(js.split(`'${k}':`).length - 1, 2, `${k} in ES and EN`);
+  for (const k of ['s2.intro', 's2.li4', 's2.form', 's2.ok', 's2.checking']) assert.equal(js.split(`'${k}':`).length - 1, 4, `${k} in ES, EN, PT and FR`);
 });
 
 test('rating: the title page also shows the rating in other countries, in the family\'s order', async () => {
@@ -651,4 +651,58 @@ test('rating: the title page also shows the rating in other countries, in the fa
   const tok = await tokenFor(9, 'es-MX');
   const row = await (await get(`/${tok}/catalog/movie/kidsplus-movies-9.json`)).json();
   assert.ok(row.metas.every((m) => !/otros países/.test(m.description || '')), 'rows stay short: only the title page has it');
+});
+
+// ---- 1.6.0: Portuguese and French, link preview, "recommend" ----
+test('lang: Portuguese and French links get rows, genres, notes and descriptions in their language', async () => {
+  for (const [lang, movies, rated, genre] of [['pt-BR', 'Filmes 9+', /^Classificação PG \(EUA\), permitida em 9\+\./, 'Animação'], ['fr-FR', 'Films 9+', /^Classé PG \(États-Unis\), autorisé dès 9\+\./, 'Comédie']]) {
+    assert.deepEqual(normalizeConfig({ age: 9, lang, key: V3 }).lang, lang);
+    const tok = await tokenFor(9, lang);
+    const man = await (await get(`/${tok}/manifest.json`)).json();
+    const row = man.catalogs.find((c) => c.id === 'kidsplus-movies-9');
+    assert.equal(row.name, movies);
+    assert.ok(row.extra[0].options.includes(genre), lang);
+    assert.ok(!/Películas|Movies for/.test(man.description), lang);
+    const m = (await (await get(`/${tok}/meta/movie/tt0000010.json`)).json()).meta;
+    assert.match(m.description, rated);
+    assert.ok(calls.some((c) => c.url.searchParams.get('language') === lang), 'TMDB is asked in the family language');
+  }
+  const fr = (await (await get(`/${await tokenFor(9, 'fr-FR')}/meta/series/tt0000009.json`)).json()).meta;
+  assert.match(fr.description, /Ailleurs : Allemagne 12 · Royaume-Uni PG · Espagne 12\./);
+  const pt = (await (await get(`/${await tokenFor(9, 'pt-BR')}/meta/series/tt0000009.json`)).json()).meta;
+  assert.match(pt.description, /Em outros países: Espanha 12 · Reino Unido PG · Alemanha 12\./);
+  assert.equal(pt.videos[0].title, 'Ep 1');
+});
+
+test('lang: every season has a Portuguese and French name, and Brazil and France have their own time zones', () => {
+  for (const s of SEASONS) assert.ok(s.name.pt && s.name.fr, s.id);
+  assert.equal(currentSeason('pt-BR', new Date('2026-12-15T12:00:00Z')).id, 'christmas');
+  assert.equal(currentSeason('fr-FR', new Date('2026-11-30T23:30:00Z')).id, 'christmas', 'already Dec 1 in Paris');
+  assert.equal(currentSeason('pt-BR', new Date('2026-12-01T01:00:00Z')).id, 'dogs', 'still Nov 30 in São Paulo');
+});
+
+test('pages: setup page has a link preview with absolute URLs and the PNG is served', async () => {
+  const html = await (await get('/configure')).text();
+  assert.ok(html.includes('<meta property="og:image" content="https://kids.example/og.png">'));
+  assert.ok(html.includes('<meta property="og:url" content="https://kids.example/configure">'));
+  assert.ok(!html.includes('__ORIGIN__'));
+  const r = await get('/og.png');
+  assert.equal(r.headers.get('Content-Type'), 'image/png');
+  const b = new Uint8Array(await r.arrayBuffer());
+  assert.deepEqual([...b.slice(0, 4)], [0x89, 0x50, 0x4e, 0x47]);
+  assert.equal(new DataView(b.buffer).getUint32(16), 1200);
+  assert.equal(new DataView(b.buffer).getUint32(20), 630);
+});
+
+test('pages: four languages on the page; "recommend" shares the bare setup page, never the install link', async () => {
+  const html = await (await get('/configure')).text();
+  for (const l of ['es', 'en', 'pt', 'fr']) assert.ok(html.includes(`data-setlang="${l}"`), l);
+  for (const v of ['pt-BR', 'fr-FR']) assert.ok(html.includes(`name="tlang" value="${v}"`), v);
+  assert.ok(html.includes('id="share"') && html.includes('class="shareWa"'));
+  const js = await (await get('/assets/app.js')).text();
+  assert.ok(js.includes("var SHARE_URL = location.origin + '/configure';"));
+  assert.ok(!/share[^\n]*manifest/i.test(js.split('Recommending shares')[1].split('});')[0]), 'share handler never reads the link');
+  const man = await (await get('/manifest.json')).json();
+  assert.equal(man.name, 'Kids+');
+  assert.match(man.description, /Portuguese or French/);
 });

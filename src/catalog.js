@@ -16,8 +16,17 @@ const GENRES = {
     movie: { 'Animation': 16, 'Adventure': 12, 'Comedy': 35, 'Family': 10751, 'Fantasy': 14, 'Music': 10402, 'Documentary': 99 },
     series: { 'Animation': 16, 'Action & Adventure': 10759, 'Comedy': 35, 'Family': 10751, 'Kids': 10762, 'Documentary': 99 },
   },
+  pt: {
+    movie: { 'Animação': 16, 'Aventura': 12, 'Comédia': 35, 'Família': 10751, 'Fantasia': 14, 'Música': 10402, 'Documentário': 99 },
+    series: { 'Animação': 16, 'Ação e aventura': 10759, 'Comédia': 35, 'Família': 10751, 'Infantil': 10762, 'Documentário': 99 },
+  },
+  fr: {
+    movie: { 'Animation': 16, 'Aventure': 12, 'Comédie': 35, 'Familial': 10751, 'Fantastique': 14, 'Musique': 10402, 'Documentaire': 99 },
+    series: { 'Animation': 16, 'Action et aventure': 10759, 'Comédie': 35, 'Familial': 10751, 'Enfants': 10762, 'Documentaire': 99 },
+  },
 };
-const ui = (lang) => (lang.startsWith('es') ? 'es' : 'en');
+// Interface language for row names and notes: es, en, pt or fr.
+export const ui = (lang) => lang.slice(0, 2);
 
 export function genreOptions(lang, type) {
   return Object.keys(GENRES[ui(lang)][type]);
@@ -30,9 +39,12 @@ export function catalogIds(age) {
 // The seasonal rows keep one name all year: Stremio stores catalog names at install time and never refreshes them,
 // so a "Christmas" title would still be showing in July. Each title's description names the current theme.
 export function catalogNames(lang, age) {
-  return ui(lang) === 'es'
-    ? { movie: `Películas ${age}+`, series: `Series ${age}+`, season: 'Películas de temporada', seasonSeries: 'Series de temporada' }
-    : { movie: `Movies ${age}+`, series: `Series ${age}+`, season: 'Seasonal movies', seasonSeries: 'Seasonal series' };
+  return {
+    es: { movie: `Películas ${age}+`, series: `Series ${age}+`, season: 'Películas de temporada', seasonSeries: 'Series de temporada' },
+    en: { movie: `Movies ${age}+`, series: `Series ${age}+`, season: 'Seasonal movies', seasonSeries: 'Seasonal series' },
+    pt: { movie: `Filmes ${age}+`, series: `Séries ${age}+`, season: 'Filmes da temporada', seasonSeries: 'Séries da temporada' },
+    fr: { movie: `Films ${age}+`, series: `Séries ${age}+`, season: 'Films de saison', seasonSeries: 'Séries de saison' },
+  }[ui(lang)];
 }
 
 export class TmdbError extends Error {
@@ -88,21 +100,29 @@ export function ratingOf(type, d) {
 export function ratingNote(cfg, type, d) {
   const r = ratingOf(type, d);
   if (!r) return '';
-  return ui(cfg.lang) === 'es' ? `Clasificación ${r} (EE. UU.), permitida en ${cfg.age}+.` : `Rated ${r} (US), allowed for ${cfg.age}+.`;
+  return {
+    es: `Clasificación ${r} (EE. UU.), permitida en ${cfg.age}+.`,
+    en: `Rated ${r} (US), allowed for ${cfg.age}+.`,
+    pt: `Classificação ${r} (EUA), permitida em ${cfg.age}+.`,
+    fr: `Classé ${r} (États-Unis), autorisé dès ${cfg.age}+.`,
+  }[ui(cfg.lang)];
 }
 
 // Title page only: the same title's rating in other countries, so the adult can compare ("Spain 7 · Mexico A").
 const COUNTRY_NAMES = {
   es: { ES: 'España', MX: 'México', DE: 'Alemania', GB: 'Reino Unido' },
   en: { ES: 'Spain', MX: 'Mexico', DE: 'Germany', GB: 'UK' },
+  pt: { ES: 'Espanha', MX: 'México', DE: 'Alemanha', GB: 'Reino Unido' },
+  fr: { ES: 'Espagne', MX: 'Mexique', DE: 'Allemagne', GB: 'Royaume-Uni' },
 };
+const ELSEWHERE = { es: 'En otros países: ', en: 'Elsewhere: ', pt: 'Em outros países: ', fr: 'Ailleurs : ' };
 export function countryNote(cfg, type, d) {
   const l = ui(cfg.lang);
   const labels = countryLabels(type, d);
-  const order = l === 'es' && cfg.lang === 'es-ES' ? ['ES', 'MX', 'GB', 'DE'] : l === 'es' ? ['MX', 'ES', 'GB', 'DE'] : ['GB', 'ES', 'MX', 'DE'];
+  const order = { 'es-ES': ['ES', 'MX', 'GB', 'DE'], 'es-MX': ['MX', 'ES', 'GB', 'DE'], 'pt-BR': ['ES', 'MX', 'GB', 'DE'], 'fr-FR': ['DE', 'GB', 'ES', 'MX'] }[cfg.lang] || ['GB', 'ES', 'MX', 'DE'];
   const parts = order.filter((c) => labels[c]).map((c) => `${COUNTRY_NAMES[l][c]} ${labels[c]}`);
   if (!parts.length) return '';
-  return (l === 'es' ? 'En otros países: ' : 'Elsewhere: ') + parts.join(' · ') + '.';
+  return ELSEWHERE[l] + parts.join(' · ') + '.';
 }
 
 const describe = (prefix, overview) => [prefix, overview].filter(Boolean).join(' ') || undefined;
@@ -188,7 +208,7 @@ export async function meta(cfg, type, imdbId) {
     const seasons = await Promise.all(
       Array.from({ length: n }, (_, k) => tmdbFetch(cfg.key, `tv/${item.id}/season/${k + 1}`, { language: cfg.lang }).catch(() => { partial = true; return null; })),
     );
-    const epWord = ui(cfg.lang) === 'es' ? 'Episodio' : 'Episode';
+    const epWord = { es: 'Episodio', en: 'Episode', pt: 'Episódio', fr: 'Épisode' }[ui(cfg.lang)];
     m.videos = [];
     for (const s of seasons) for (const ep of s?.episodes || []) {
       m.videos.push({

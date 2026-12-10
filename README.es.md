@@ -1,6 +1,6 @@
-# Kids+ (ES/EN)
+# Kids+
 
-**Catálogos de películas y series aptos para niños en Stremio y Nuvio, por edad, en español o inglés.**
+**Catálogos de películas y series aptos para niños en Stremio y Nuvio, por edad, en español, inglés, portugués o francés.**
 [Read in English](README.md) · [Guía para padres](docs/guia-padres.md)
 
 👉 **Instalar:** https://kids-plus.jonathanmercutio.workers.dev/configure
@@ -28,8 +28,8 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 - **Lo que no tiene clasificación queda fuera.** Una película aparece solo si *todas* sus clasificaciones de EE. UU. están permitidas, así que una PG con versión R queda fuera.
 - **Búsqueda filtrada.** Si buscan "Deadpool" o "Chucky" en los catálogos infantiles no sale nada.
 - **Los enlaces directos también se filtran.** Si la app pide un título fuera de la banda (desde el reparto, "Más como esto" o un enlace compartido), Kids+ no lo entrega y no se abre.
-- **Títulos y sinopsis** en español latino, español de España o inglés.
-- **Filas "Películas de temporada" y "Series de temporada", primero en el inicio.** Cada época del año tiene un tema, y estas dos filas muestran sus películas y series, con los mismos filtros de edad; después vienen las filas habituales de "Películas" y "Series". El tema cambia solo según la fecha local (por el idioma elegido: México, España o EE. UU.), y la descripción de cada título lo dice. Mientras dura una temporada, sus títulos salen solo en las filas de temporada, no en las habituales. Algunos temas tienen pocas series infantiles en TMDB, y una fila vacía simplemente no aparece. Nuvio muestra las filas solo. Stremio guarda la lista de filas que tenía el addon cuando se instaló, así que un perfil de Stremio que instaló Kids+ antes de la versión 1.3 ve las filas nuevas y el orden nuevo después de reinstalar el addon una vez. De ahí en adelante no hay que reinstalar nada: el tema cambia dentro de las filas.
+- **Títulos y sinopsis** en español latino, español de España, inglés, portugués de Brasil o francés. La página de configuración también está en esos cuatro idiomas, tiene vista previa al compartir el enlace y un botón «Recomendar Kids+» que comparte solo la página de configuración, nunca tu enlace de instalación.
+- **Filas "Películas de temporada" y "Series de temporada", primero en el inicio.** Cada época del año tiene un tema, y estas dos filas muestran sus películas y series, con los mismos filtros de edad; después vienen las filas habituales de "Películas" y "Series". El tema cambia solo según la fecha local (por el idioma elegido: México, España, EE. UU., Brasil o Francia), y la descripción de cada título lo dice. Mientras dura una temporada, sus títulos salen solo en las filas de temporada, no en las habituales. Algunos temas tienen pocas series infantiles en TMDB, y una fila vacía simplemente no aparece. Nuvio muestra las filas solo. Stremio guarda la lista de filas que tenía el addon cuando se instaló, así que un perfil de Stremio que instaló Kids+ antes de la versión 1.3 ve las filas nuevas y el orden nuevo después de reinstalar el addon una vez. De ahí en adelante no hay que reinstalar nada: el tema cambia dentro de las filas.
 
 | Fechas | Tema |
 |---|---|
@@ -72,7 +72,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 51 pruebas, TMDB simulado
+npm test        # 55 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

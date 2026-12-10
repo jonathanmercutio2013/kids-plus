@@ -3,18 +3,19 @@
 // Fork of "Kids Content" by Manuel Ford (MIT). See LICENSE.
 import { AGES } from './filters.js';
 import { sealConfig, openConfig, normalizeConfig, validTmdbKeyFormat } from './config.js';
-import { catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
+import { ui, catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
 import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
+import { OG_PNG } from './og.js';
 
-const VERSION = '1.5.0';
+const VERSION = '1.6.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
   const base = {
     id: 'community.kidsplus',
     version: VERSION,
-    name: 'Kids+ (ES/EN)',
+    name: 'Kids+',
     logo: undefined,
     resources: ['catalog', 'meta'],
     types: ['movie', 'series'],
@@ -24,13 +25,12 @@ export function buildManifest(cfg) {
   if (!cfg) {
     return {
       ...base,
-      description: `Kid-safe movie and series catalogs by age (0+, 6+, 9+, 12+) using official ratings. Open the setup page to add your free TMDB key. / Catálogos infantiles por edad con clasificación oficial. Abre la configuración para poner tu clave gratuita de TMDB. ${TMDB_NOTICE}`,
+      description: `Kid-safe movie and series catalogs by age (0+, 6+, 9+, 12+) using official ratings, in English, Spanish, Portuguese or French. Open the setup page to add your free TMDB key. / Catálogos infantiles por edad con clasificación oficial. / Catálogos infantis por idade. / Catalogues pour enfants par âge. ${TMDB_NOTICE}`,
       catalogs: [],
     };
   }
   const ids = catalogIds(cfg.age);
   const names = catalogNames(cfg.lang, cfg.age);
-  const es = cfg.lang.startsWith('es');
   const seasonRow = (type, id, name) => ({ type, id, name, extra: [{ name: 'skip' }], extraSupported: ['skip'] });
   const cat = (type) => ({
     type, id: ids[type], name: names[type],
@@ -40,9 +40,12 @@ export function buildManifest(cfg) {
   return {
     ...base,
     name: `Kids+ ${cfg.age}+`,
-    description: (es
-      ? `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Filas de películas y series de temporada que cambian solas cada mes (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `
-      : `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Seasonal movies and series rows that change on their own every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `) + TMDB_NOTICE,
+    description: {
+      es: `Películas y series para ${cfg.age}+ años, filtradas por clasificación oficial de EE. UU. y géneros de TMDB. Búsqueda filtrada. Filas de películas y series de temporada que cambian solas cada mes (en diciembre, Navidad). Cada título muestra su clasificación. No reemplaza la supervisión de un adulto. `,
+      en: `Movies and series for ages ${cfg.age}+, filtered by official US ratings and TMDB genres. Filtered search. Seasonal movies and series rows that change on their own every month (Christmas in December). Every title shows its rating. Not a substitute for adult supervision. `,
+      pt: `Filmes e séries para ${cfg.age}+ anos, filtrados pela classificação oficial dos EUA e pelos gêneros do TMDB. Busca filtrada. Fileiras de filmes e séries da temporada que mudam sozinhas todo mês (em dezembro, Natal). Cada título mostra sua classificação. Não substitui a supervisão de um adulto. `,
+      fr: `Films et séries dès ${cfg.age} ans, filtrés selon la classification officielle américaine et les genres TMDB. Recherche filtrée. Rangées de films et séries de saison qui changent seules chaque mois (Noël en décembre). Chaque titre affiche sa classification. Ne remplace pas la surveillance d'un adulte. `,
+    }[ui(cfg.lang)] + TMDB_NOTICE,
     // Seasonal rows first (the owner's choice). Stremio keeps each install's manifest as it was, so existing
     // installs keep their old order; new installs and apps that re-read manifests get this one.
     catalogs: [seasonRow('movie', ids.season, names.season), seasonRow('series', ids.seasonSeries, names.seasonSeries), cat('movie'), cat('series')],
@@ -77,10 +80,12 @@ async function handle(req, env, ctx) {
     count(env, req, 'configure');
     // Cookieless Cloudflare Web Analytics, only on the bare page: /<link>/configure carries a family's link in its path.
     const beacon = path === '/configure' ? webAnalyticsToken(env) : '';
-    if (!beacon) return page(PAGE_HTML, 'text/html; charset=utf-8');
-    const html = PAGE_HTML.replace('</body>', `<script defer src="${BEACON_SRC}" data-cf-beacon='{"token":"${beacon}"}'></script>\n</body>`);
+    const base = PAGE_HTML.replaceAll('__ORIGIN__', url.origin); // absolute URLs for link previews
+    if (!beacon) return page(base, 'text/html; charset=utf-8');
+    const html = base.replace('</body>', `<script defer src="${BEACON_SRC}" data-cf-beacon='{"token":"${beacon}"}'></script>\n</body>`);
     return page(html, 'text/html; charset=utf-8', 0, { script: BEACON_ORIGIN, connect: 'https://cloudflareinsights.com' });
   }
+  if (path === '/og.png') return new Response(OG_PNG, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
   if (path === '/assets/app.js') return page(APP_JS, 'text/javascript; charset=utf-8', 3600);
   if (path === '/assets/app.css') return page(APP_CSS, 'text/css; charset=utf-8', 3600);
   if (path === '/logo.svg') return page(LOGO_SVG, 'image/svg+xml', 86400);

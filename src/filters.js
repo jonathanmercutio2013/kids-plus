@@ -2,7 +2,7 @@
 // Bandas de edad, clasificaciones y reglas de género (clasificación oficial de EE. UU. vía TMDB).
 
 export const AGES = [0, 6, 9, 12];
-export const LANGS = ['es-MX', 'es-ES', 'en-US'];
+export const LANGS = ['es-MX', 'es-ES', 'en-US', 'pt-BR', 'fr-FR'];
 // Optional extra check with other countries' ratings, chosen by the parent: 'us' (US rating only, the default),
 // 'two' (left out when 2 of ES/MX/DE/GB rate it 3+ years above the band) or 'any' (left out when any of them rates it above).
 export const INTL_MODES = ['us', 'two', 'any'];

@@ -1,4 +1,4 @@
-// Setup wizard (ES/EN). Static strings served by the Worker. No inline scripts (strict CSP).
+// Setup wizard (ES/EN/PT/FR). Static strings served by the Worker. No inline scripts (strict CSP).
 // The client JS below deliberately avoids template literals so it can live inside a JS string.
 
 export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#5b4bdb"/><circle cx="24" cy="26" r="5" fill="#fff"/><circle cx="40" cy="26" r="5" fill="#fff"/><path d="M20 40c3 5 7 7 12 7s9-2 12-7" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M46 8h6v6h6v6h-6v6h-6v-6h-6v-6h6z" fill="#ffd34d"/></svg>`;
@@ -8,17 +8,30 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kids+ setup</title>
+<title>Kids+ · Películas y series para niños por edad · Kids movies & series by age</title>
+<meta name="description" content="Kids+: free Stremio addon with kid-safe movie and series catalogs by age (0+, 6+, 9+, 12+), using official ratings. Español, English, Português, Français.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kids+">
+<meta property="og:title" content="Kids+ · Películas y series para niños, por edad">
+<meta property="og:description" content="Addon gratuito para Stremio: catálogos infantiles por edad (0+, 6+, 9+, 12+) con clasificación oficial. Free kids catalogs by age · Grátis · Gratuit.">
+<meta property="og:url" content="__ORIGIN__/configure">
+<meta property="og:image" content="__ORIGIN__/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kids+: películas y series para niños por edad, 0+ 6+ 9+ 12+">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg">
 <link rel="stylesheet" href="/assets/app.css">
 </head>
 <body>
 <header>
   <img src="/logo.svg" alt="" width="40" height="40">
-  <h1>Kids+ <small>(ES/EN)</small></h1>
+  <h1>Kids+</h1>
   <div class="lang" role="group" aria-label="Language">
     <button type="button" data-setlang="es">Español</button>
     <button type="button" data-setlang="en">English</button>
+    <button type="button" data-setlang="pt">Português</button>
+    <button type="button" data-setlang="fr">Français</button>
   </div>
 </header>
 <main>
@@ -79,6 +92,8 @@ export const PAGE_HTML = `<!DOCTYPE html>
       <label class="card"><input type="radio" name="tlang" value="es-MX"><b>Español (Latinoamérica)</b></label>
       <label class="card"><input type="radio" name="tlang" value="es-ES"><b>Español (España)</b></label>
       <label class="card"><input type="radio" name="tlang" value="en-US"><b>English</b></label>
+      <label class="card"><input type="radio" name="tlang" value="pt-BR"><b>Português (Brasil)</b></label>
+      <label class="card"><input type="radio" name="tlang" value="fr-FR"><b>Français</b></label>
     </div>
   </section>
 
@@ -100,6 +115,11 @@ export const PAGE_HTML = `<!DOCTYPE html>
         <li data-t="next.stremio"></li>
       </ol>
       <p class="note" data-t="s5.keep"></p>
+      <div class="share">
+        <p data-t="s5.share"></p>
+        <p><button type="button" id="share" data-t="s5.shareBtn"></button> <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="s5.wa"></a></p>
+        <p class="note" data-t="s5.shareNote"></p>
+      </div>
       <p class="donate"><a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="s5.donate"></a></p>
     </div>
   </section>
@@ -112,7 +132,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
-  <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
+  <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="foot.share"></a> · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
 </footer>
 <script src="/assets/app.js"></script>
 </body>
@@ -146,6 +166,8 @@ button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);
 .formhelp dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.6rem 0}.formhelp dt{font-weight:600}.formhelp dd{margin:0;word-break:break-word}
 footer{max-width:760px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
 footer a{color:inherit}a{color:var(--accent)}
+.lang{display:flex;flex-wrap:wrap;gap:6px}
+.share{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}.share p{margin:.4rem 0}
 .donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
 `;
 
@@ -155,7 +177,7 @@ export const APP_JS = String.raw`
   var T = {
     es: {
       's1.title': 'Bienvenido a Kids+',
-      's1.p1': 'Kids+ agrega a Stremio o Nuvio catálogos de películas y series aptos para la edad que elijas, en español o inglés.',
+      's1.p1': 'Kids+ agrega a Stremio o Nuvio catálogos de películas y series aptos para la edad que elijas, en español, inglés, portugués o francés.',
       's1.li1': 'Usa la clasificación oficial de EE. UU. (G, PG, TV-Y, TV-Y7...). Lo que no tiene clasificación queda fuera.',
       's1.li2': 'Excluye lo que TMDB etiqueta como terror o crimen. La búsqueda también está filtrada y, dentro de Kids+, la ficha de un título no apto no se abre.',
       's1.li3': 'Solo da catálogos: para reproducir necesitas un addon de fuentes (te explicamos al final).',
@@ -220,12 +242,18 @@ export const APP_JS = String.raw`
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
       'foot.donate': 'Invítame un café',
+      'foot.share': 'Recomendar por WhatsApp',
+      's5.share': '¿Conoces a otra familia a la que le sirva? Compárteles esta página (no tu enlace: ese es solo tuyo).',
+      's5.shareBtn': 'Recomendar Kids+',
+      's5.wa': 'Enviar por WhatsApp',
+      's5.shareNote': 'Se comparte solo la página de configuración. Cada familia crea su propio enlace con su propia clave.',
+      'share.text': 'Kids+: catálogos de películas y series para niños en Stremio, filtrados por edad. Gratis:',
       's5.donate': '☕ ¿Te sirvió Kids+? Es gratis y sin anuncios. Si quieres apoyarlo, invítame un café en Ko-fi.',
       'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, filtro de países, país y hora).'
     },
     en: {
       's1.title': 'Welcome to Kids+',
-      's1.p1': 'Kids+ adds age-appropriate movie and series catalogs to Stremio or Nuvio, in English or Spanish.',
+      's1.p1': 'Kids+ adds age-appropriate movie and series catalogs to Stremio or Nuvio, in English, Spanish, Portuguese or French.',
       's1.li1': 'Uses official US ratings (G, PG, TV-Y, TV-Y7...). Unrated titles are left out.',
       's1.li2': 'Leaves out what TMDB tags as horror or crime. Search is filtered too and, within Kids+, a title outside the age band will not open.',
       's1.li3': 'Catalogs only: to play titles you need a streams addon (explained at the end).',
@@ -290,12 +318,173 @@ export const APP_JS = String.raw`
       'err.generic': 'Could not create the link. Please try again in a moment.',
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
       'foot.donate': 'Buy me a coffee',
+      'foot.share': 'Share on WhatsApp',
+      's5.share': 'Know another family who could use it? Share this page with them (not your link: that one is yours only).',
+      's5.shareBtn': 'Recommend Kids+',
+      's5.wa': 'Send on WhatsApp',
+      's5.shareNote': 'Only the setup page is shared. Each family creates its own link with its own key.',
+      'share.text': 'Kids+: kids movie and series catalogs for Stremio, filtered by age. Free:',
       's5.donate': '☕ Found Kids+ useful? It is free and ad-free. If you want to support it, buy me a coffee on Ko-fi.',
       'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country filter, country and time).'
+    },
+    pt: {
+      's1.title': 'Bem-vindo ao Kids+',
+      's1.p1': 'O Kids+ adiciona ao Stremio ou ao Nuvio catálogos de filmes e séries adequados para a idade que você escolher, em português, espanhol, inglês ou francês.',
+      's1.li1': 'Usa a classificação oficial dos EUA (G, PG, TV-Y, TV-Y7...). O que não tem classificação fica de fora.',
+      's1.li2': 'Exclui o que o TMDB marca como terror ou crime. A busca também é filtrada e, dentro do Kids+, a página de um título fora da faixa não abre.',
+      's1.li3': 'Só fornece catálogos: para assistir você precisa de um addon de fontes (explicamos no final).',
+      's1.note': 'Nenhum filtro é perfeito. O Kids+ ajuda, mas não substitui a supervisão de um adulto.',
+      's2.title': 'Sua chave gratuita do TMDB',
+      's2.intro': 'O TMDB é o banco de dados de filmes de onde vêm as capas e as classificações. A chave é grátis e você só precisa pegá-la uma vez, em uns 5 minutos.',
+      's2.li1': 'Crie uma conta grátis no TMDB e confirme seu e-mail.',
+      's2.link1': 'Criar conta',
+      's2.li2': 'Com a sessão iniciada, abra a página da API e clique para solicitar uma chave. Escolha "Developer" e aceite os termos.',
+      's2.li3': 'Preencha o formulário: não precisa ser programador. Abaixo está o que colocar.',
+      's2.li4': 'No final, copie a "API Key" (32 letras e números) e cole aqui.',
+      's2.link': 'Abrir a página da API',
+      's2.form': 'O que eu coloco no formulário do TMDB?',
+      's2.f.type': 'Type of use',
+      's2.f.name': 'Application name',
+      's2.f.url': 'Application URL',
+      's2.f.summary': 'Application summary',
+      's2.f.rest': 'O resto (nome, e-mail, endereço) são seus dados. O TMDB aprova chaves pessoais na hora.',
+      's2.checking': 'Verificando sua chave com o TMDB...',
+      's2.ok': 'Chave válida.',
+      's2.label': 'Chave ou token do TMDB',
+      's2.show': 'Mostrar',
+      's2.hide': 'Ocultar',
+      's2.privacy': 'O servidor não guarda sua chave: ela vai criptografada dentro do seu link de instalação, que você deve tratar como uma senha. Quem opera o servidor poderia descriptografá-la; se preferir, hospede sua própria cópia (é grátis e está explicado no GitHub). Para invalidar um link perdido, gere uma nova chave no TMDB.',
+      's3.title': 'Para qual idade?',
+      'age.0': 'Pré-escola. Filmes G, séries TV-Y. Só animação e infantil.',
+      'age.6': 'Filmes G/PG, séries TV-Y, TV-Y7, TV-G. Animação, família, infantil.',
+      'age.9': 'Igual a 6+ mais séries TV-PG. Inclui aventura, fantasia e comédia.',
+      'age.12': 'Filmes até PG-13, séries até TV-14. Exclui terror, crime e mistério marcados no TMDB.',
+      's3.note': 'Você pode aumentar a idade depois criando um novo link nesta mesma página.',
+      's3.intl': 'Filtro extra com outros países (opcional)',
+      's3.intlnote': 'O Kids+ usa a classificação oficial dos EUA. Alguns títulos têm essa classificação, mas em outros países são para mais velhos. Por exemplo, a série "Hogfather" é TV-PG nos EUA (entra em 9+), mas Espanha e Alemanha a classificam para 12 anos. Você pode pedir que o Kids+ confira também Espanha, México, Alemanha e Reino Unido.',
+      'intl.us': 'Só EUA',
+      'intl.us.d': 'Como sempre. É a opção com mais títulos.',
+      'intl.two': 'Reforçado',
+      'intl.two.d': 'Um título não aparece se dois desses países o classificam pelo menos 3 anos acima da idade escolhida. Tira poucos filmes (1 a 5%) e mais séries (6 a 24%), como Hogfather em 9+ ou Uma Família da Pesada em 12+.',
+      'intl.any': 'Rígido',
+      'intl.any.d': 'Basta um desses países classificá-lo acima da idade escolhida. Tira muito: até metade das séries, e clássicos como Toy Story em 0+ ou Pokémon e Miraculous em 6+.',
+      's4.title': 'Idioma dos títulos e sinopses',
+      's5.title': 'Pronto para instalar',
+      's5.working': 'Verificando sua chave com o TMDB...',
+      's5.ready': 'Este é o seu link de instalação:',
+      's5.copy': 'Copiar',
+      's5.copied': 'Copiado!',
+      's5.stremio': 'Instalar no Stremio',
+      's5.nuvio': 'Nuvio: no perfil das crianças, Configurações → Addons → adicionar addon, e cole o link.',
+      's5.keep': 'Guarde o link em um lugar seguro: você vai precisar dele para instalar em outros aparelhos.',
+      'next.title': 'Próximos passos para um perfil infantil completo',
+      'next.profile': 'Crie um perfil só para as crianças (no Nuvio ou no Stremio) e deixe nele apenas o Kids+, um addon de fontes e um de legendas. Tire qualquer outro catálogo: a busca dele não tem filtro.',
+      'next.aio': 'Fontes: você precisa de um serviço de debrid pago (Real-Debrid, TorBox, AllDebrid…; a partir de uns €3 por mês, o guia compara). Coloque a chave dele na sua própria configuração do AIOStreams. Ative só "stream" e "subtitles", sem catálogos, e coloque seu idioma primeiro.',
+      'next.subs': 'Legendas (opcional): OpenSubtitles v3, para quando algo não estiver dublado.',
+      'next.pin': 'Coloque PIN ou senha nos perfis de adultos para que as crianças não possam trocar.',
+      'next.tmdb': 'Nuvio na TV: no perfil infantil desligue "Enriquecimento TMDB" (senão o elenco e "Mais como este" mostram títulos sem filtro) e reinicie o app por completo.',
+      'next.stremio': 'No Stremio, o Cinemeta não pode ser desinstalado, mas no perfil infantil você pode desligar as fileiras e a busca dele em Configurações de conteúdo. O guia explica como.',
+      'nav.back': 'Voltar',
+      'nav.next': 'Próximo',
+      'nav.create': 'Criar link',
+      'nav.restart': 'Começar de novo',
+      'err.key': 'Digite uma chave válida: 32 caracteres (API Key) ou um token que começa com "eyJ".',
+      'err.key-rejected': 'O TMDB recusou a chave. Confira se você a copiou inteira.',
+      'err.rate': 'Muitas tentativas. Espere um minuto e tente de novo.',
+      'err.generic': 'Não foi possível criar o link. Tente de novo em um momento.',
+      'foot.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
+      'foot.donate': 'Me pague um café',
+      'foot.share': 'Recomendar pelo WhatsApp',
+      's5.share': 'Conhece outra família que pode gostar? Compartilhe esta página com ela (não o seu link: ele é só seu).',
+      's5.shareBtn': 'Recomendar o Kids+',
+      's5.wa': 'Enviar pelo WhatsApp',
+      's5.shareNote': 'Só a página de configuração é compartilhada. Cada família cria o próprio link com a própria chave.',
+      'share.text': 'Kids+: catálogos de filmes e séries para crianças no Stremio, filtrados por idade. Grátis:',
+      's5.donate': '☕ O Kids+ foi útil? É grátis e sem anúncios. Se quiser apoiar, me pague um café no Ko-fi.',
+      'foot.disclaimer': 'O Kids+ filtra pela classificação oficial e pelos gêneros do TMDB; esses dados podem ter erros. Não guarda sua chave nem registros de pedidos; só conta o uso de forma anônima (evento, idade, idioma, filtro de países, país e hora).'
+    },
+    fr: {
+      's1.title': 'Bienvenue sur Kids+',
+      's1.p1': 'Kids+ ajoute à Stremio ou Nuvio des catalogues de films et séries adaptés à l’âge que vous choisissez, en français, anglais, espagnol ou portugais.',
+      's1.li1': 'Utilise la classification officielle américaine (G, PG, TV-Y, TV-Y7...). Les titres non classés sont exclus.',
+      's1.li2': 'Exclut ce que TMDB classe en horreur ou crime. La recherche est filtrée aussi et, dans Kids+, la fiche d’un titre hors tranche d’âge ne s’ouvre pas.',
+      's1.li3': 'Catalogues uniquement : pour regarder, il faut un addon de sources (expliqué à la fin).',
+      's1.note': 'Aucun filtre n’est parfait. Kids+ aide, mais ne remplace pas la surveillance d’un adulte.',
+      's2.title': 'Votre clé TMDB gratuite',
+      's2.intro': 'TMDB est la base de données de films d’où viennent les affiches et les classifications. La clé est gratuite et s’obtient une seule fois, en 5 minutes environ.',
+      's2.li1': 'Créez un compte TMDB gratuit et confirmez votre e-mail.',
+      's2.link1': 'Créer un compte',
+      's2.li2': 'Une fois connecté, ouvrez la page API et cliquez pour demander une clé. Choisissez « Developer » et acceptez les conditions.',
+      's2.li3': 'Remplissez le formulaire : pas besoin d’être développeur. Quoi mettre est indiqué ci-dessous.',
+      's2.li4': 'À la fin, copiez la « API Key » (32 lettres et chiffres) et collez-la ici.',
+      's2.link': 'Ouvrir la page API',
+      's2.form': 'Que mettre dans le formulaire TMDB ?',
+      's2.f.type': 'Type of use',
+      's2.f.name': 'Application name',
+      's2.f.url': 'Application URL',
+      's2.f.summary': 'Application summary',
+      's2.f.rest': 'Le reste (nom, e-mail, adresse) correspond à vos informations. TMDB approuve les clés personnelles immédiatement.',
+      's2.checking': 'Vérification de votre clé auprès de TMDB...',
+      's2.ok': 'Clé valide.',
+      's2.label': 'Clé ou jeton TMDB',
+      's2.show': 'Afficher',
+      's2.hide': 'Masquer',
+      's2.privacy': 'Le serveur ne conserve pas votre clé : elle est chiffrée dans votre lien d’installation, à traiter comme un mot de passe. Celui qui gère le serveur pourrait la déchiffrer ; si vous préférez, hébergez votre propre copie (gratuit, expliqué sur GitHub). Pour invalider un lien perdu, régénérez votre clé sur TMDB.',
+      's3.title': 'Pour quel âge ?',
+      'age.0': 'Maternelle. Films G, séries TV-Y. Animation et jeunesse uniquement.',
+      'age.6': 'Films G/PG, séries TV-Y, TV-Y7, TV-G. Animation, famille, jeunesse.',
+      'age.9': 'Comme 6+ avec les séries TV-PG. Ajoute aventure, fantastique et comédie.',
+      'age.12': 'Films jusqu’à PG-13, séries jusqu’à TV-14. Exclut l’horreur, le crime et le mystère selon TMDB.',
+      's3.note': 'Vous pourrez augmenter l’âge plus tard en créant un nouveau lien sur cette même page.',
+      's3.intl': 'Contrôle supplémentaire avec d’autres pays (facultatif)',
+      's3.intlnote': 'Kids+ utilise la classification officielle américaine. Certains titres l’obtiennent mais sont classés pour plus âgés ailleurs. Par exemple, la série « Les Contes du Disque-monde : Le Père Porcher » est TV-PG aux États-Unis (donc 9+), mais l’Espagne et l’Allemagne la classent 12 ans. Vous pouvez demander à Kids+ de vérifier aussi l’Espagne, le Mexique, l’Allemagne et le Royaume-Uni.',
+      'intl.us': 'États-Unis seulement',
+      'intl.us.d': 'Comme avant. L’option avec le plus de titres.',
+      'intl.two': 'Renforcé',
+      'intl.two.d': 'Un titre est exclu si deux de ces pays le classent au moins 3 ans au-dessus de l’âge choisi. Retire peu de films (1 à 5 %) et plus de séries (6 à 24 %), comme Le Père Porcher en 9+ ou Les Griffin en 12+.',
+      'intl.any': 'Strict',
+      'intl.any.d': 'Il suffit qu’un de ces pays le classe au-dessus de l’âge choisi. Retire beaucoup : jusqu’à la moitié des séries, et des classiques comme Toy Story en 0+ ou Pokémon et Miraculous en 6+.',
+      's4.title': 'Langue des titres et résumés',
+      's5.title': 'Prêt à installer',
+      's5.working': 'Vérification de votre clé auprès de TMDB...',
+      's5.ready': 'Voici votre lien d’installation :',
+      's5.copy': 'Copier',
+      's5.copied': 'Copié !',
+      's5.stremio': 'Installer dans Stremio',
+      's5.nuvio': 'Nuvio : dans le profil des enfants, Paramètres → Addons → ajouter un addon, et collez le lien.',
+      's5.keep': 'Gardez le lien en lieu sûr : il vous servira pour installer sur d’autres appareils.',
+      'next.title': 'Étapes suivantes pour un profil enfant complet',
+      'next.profile': 'Créez un profil réservé aux enfants (dans Nuvio ou Stremio) avec seulement Kids+, un addon de sources et un de sous-titres. Retirez tout autre catalogue : sa recherche n’est pas filtrée.',
+      'next.aio': 'Sources : il faut un service debrid payant (Real-Debrid, TorBox, AllDebrid… ; à partir d’environ 3 € par mois, le guide les compare). Mettez sa clé dans votre propre configuration AIOStreams. Activez seulement « stream » et « subtitles », sans catalogues, et mettez votre langue en premier.',
+      'next.subs': 'Sous-titres (facultatif) : OpenSubtitles v3, quand un titre n’est pas doublé.',
+      'next.pin': 'Mettez un code PIN ou un mot de passe sur les profils adultes pour que les enfants ne puissent pas changer.',
+      'next.tmdb': 'Nuvio sur TV : dans le profil enfant, désactivez « Enrichissement TMDB » (sinon la distribution et « Plus comme ça » montrent des titres non filtrés) et redémarrez complètement l’app.',
+      'next.stremio': 'Dans Stremio, Cinemeta ne peut pas être désinstallé, mais dans le profil enfant vous pouvez désactiver ses rangées et sa recherche dans les paramètres de contenu. Le guide explique comment.',
+      'nav.back': 'Retour',
+      'nav.next': 'Suivant',
+      'nav.create': 'Créer le lien',
+      'nav.restart': 'Recommencer',
+      'err.key': 'Saisissez une clé valide : 32 caractères (API Key) ou un jeton commençant par « eyJ ».',
+      'err.key-rejected': 'TMDB a refusé la clé. Vérifiez que vous l’avez copiée en entier.',
+      'err.rate': 'Trop de tentatives. Attendez une minute et réessayez.',
+      'err.generic': 'Impossible de créer le lien. Réessayez dans un instant.',
+      'foot.tmdb': 'Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.',
+      'foot.donate': 'Offrez-moi un café',
+      'foot.share': 'Partager sur WhatsApp',
+      's5.share': 'Vous connaissez une autre famille que ça pourrait aider ? Partagez-lui cette page (pas votre lien : il est à vous seul).',
+      's5.shareBtn': 'Recommander Kids+',
+      's5.wa': 'Envoyer sur WhatsApp',
+      's5.shareNote': 'Seule la page de configuration est partagée. Chaque famille crée son propre lien avec sa propre clé.',
+      'share.text': 'Kids+ : catalogues de films et séries pour enfants dans Stremio, filtrés par âge. Gratuit :',
+      's5.donate': '☕ Kids+ vous a été utile ? C’est gratuit et sans publicité. Pour le soutenir, offrez-moi un café sur Ko-fi.',
+      'foot.disclaimer': 'Kids+ filtre selon la classification officielle et les genres TMDB ; ces données peuvent contenir des erreurs. Il ne conserve ni votre clé ni de journaux de requêtes ; il compte seulement l’usage de façon anonyme (événement, âge, langue, filtre de pays, pays et heure).'
     }
   };
 
-  var lang = (navigator.language || 'en').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+  var nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
+  var lang = T[nav] ? nav : 'en';
+  var DEFAULT_TLANG = { es: 'es-MX', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR' };
+  var SHARE_URL = location.origin + '/configure';
   var step = 1;
   var LAST = 5;
   var $ = function (s) { return document.querySelector(s); };
@@ -313,9 +502,11 @@ export const APP_JS = String.raw`
     $('#back').hidden = step === 1;
     $('#next').hidden = step === LAST && !$('#result').hidden;
     $('#next').textContent = step === 4 ? t('nav.create') : (step === LAST ? t('nav.restart') : t('nav.next'));
+    var wa = 'https://wa.me/?text=' + encodeURIComponent(t('share.text') + ' ' + SHARE_URL);
+    $$('.shareWa').forEach(function (a) { a.href = wa; });
     $('#toggleKey').textContent = $('#key').type === 'password' ? t('s2.show') : t('s2.hide');
     var tl = document.querySelector('input[name=tlang]:checked');
-    if (!tl) { var def = document.querySelector('input[name=tlang][value="' + (lang === 'es' ? 'es-MX' : 'en-US') + '"]'); if (def) def.checked = true; }
+    if (!tl) { var def = document.querySelector('input[name=tlang][value="' + DEFAULT_TLANG[lang] + '"]'); if (def) def.checked = true; }
   }
 
   function setStatus(msg, isErr) {
@@ -384,6 +575,15 @@ export const APP_JS = String.raw`
   });
   $('#back').addEventListener('click', function () { if (step > 1) { step--; $('#result').hidden = true; setStatus('', false); render(); } });
   $('#formUrl').textContent = location.origin;
+  // Recommending shares only the bare setup page, never the family's install link.
+  $('#share').addEventListener('click', function () {
+    var text = t('share.text');
+    if (navigator.share) { navigator.share({ title: 'Kids+', text: text, url: SHARE_URL }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(text + ' ' + SHARE_URL) : Promise.reject()).then(function () {
+      $('#share').textContent = t('s5.copied');
+      setTimeout(function () { $('#share').textContent = t('s5.shareBtn'); }, 1500);
+    }, function () {});
+  });
   $('#key').addEventListener('input', function () { keyStatus(''); });
   $('#toggleKey').addEventListener('click', function () { var k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; render(); });
   $('#copy').addEventListener('click', function () {

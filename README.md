@@ -1,6 +1,6 @@
-# Kids+ (ES/EN)
+# Kids+
 
-**Kid-safe movie and series catalogs for Stremio and Nuvio, by age, in English or Spanish.**
+**Kid-safe movie and series catalogs for Stremio and Nuvio, by age, in English, Spanish, Portuguese or French.**
 [Leer en español](README.es.md) · [Parents' guide](docs/parents-guide.md)
 
 👉 **Install:** https://kids-plus.jonathanmercutio.workers.dev/configure
@@ -28,8 +28,8 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 - **Unrated titles are excluded.** A movie is shown only if *every* US certification it has is allowed, so a PG film with an R-rated cut stays out.
 - **Filtered search.** Typing "Deadpool" or "Chucky" in the kids catalogs returns nothing.
 - **Direct links are filtered too.** If the app asks for a title outside the band (from a cast page, "More like this", a shared link), Kids+ returns nothing, so it won't open.
-- **Titles and descriptions** in Latin American Spanish, Spain Spanish or English.
-- **"Seasonal movies" and "Seasonal series" rows, first on the home screen.** Each part of the year has a theme, and these two rows show its movies and series, with the same age filters; then come the usual "Movies" and "Series" rows. The theme changes on its own by the local date (from the language you picked: Mexico, Spain or the US); each title's description names it. While a season lasts, its titles show only in the seasonal rows, not in the usual ones. Some themes have few kids' series on TMDB, and an empty row is simply not shown. Nuvio picks the rows up by itself. Stremio keeps the list of rows it got when the addon was installed, so a Stremio profile that installed Kids+ before version 1.3 sees the new rows and order after reinstalling the addon once. After that, nothing to reinstall: the theme changes inside the rows.
+- **Titles and descriptions** in Latin American Spanish, Spain Spanish, English, Brazilian Portuguese or French. The setup page is in those four languages too, has a link preview for sharing, and a "Recommend Kids+" button that shares only the setup page, never your install link.
+- **"Seasonal movies" and "Seasonal series" rows, first on the home screen.** Each part of the year has a theme, and these two rows show its movies and series, with the same age filters; then come the usual "Movies" and "Series" rows. The theme changes on its own by the local date (from the language you picked: Mexico, Spain, the US, Brazil or France); each title's description names it. While a season lasts, its titles show only in the seasonal rows, not in the usual ones. Some themes have few kids' series on TMDB, and an empty row is simply not shown. Nuvio picks the rows up by itself. Stremio keeps the list of rows it got when the addon was installed, so a Stremio profile that installed Kids+ before version 1.3 sees the new rows and order after reinstalling the addon once. After that, nothing to reinstall: the theme changes inside the rows.
 
 | Dates | Theme |
 |---|---|
@@ -72,7 +72,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 51 tests, TMDB mocked
+npm test        # 55 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.
