@@ -1,5 +1,5 @@
 // TMDB access and Stremio catalog/meta responses. Only TMDB is contacted, with the family's own key.
-import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, intlAllowed, genresAllowed, searchCandidate } from './filters.js';
+import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, intlAllowed, genresAllowed, searchCandidate, countryLabels } from './filters.js';
 
 const TMDB = 'https://api.themoviedb.org/3';
 const IMG = 'https://image.tmdb.org/t/p';
@@ -91,6 +91,20 @@ export function ratingNote(cfg, type, d) {
   return ui(cfg.lang) === 'es' ? `Clasificación ${r} (EE. UU.), permitida en ${cfg.age}+.` : `Rated ${r} (US), allowed for ${cfg.age}+.`;
 }
 
+// Title page only: the same title's rating in other countries, so the adult can compare ("Spain 7 · Mexico A").
+const COUNTRY_NAMES = {
+  es: { ES: 'España', MX: 'México', DE: 'Alemania', GB: 'Reino Unido' },
+  en: { ES: 'Spain', MX: 'Mexico', DE: 'Germany', GB: 'UK' },
+};
+export function countryNote(cfg, type, d) {
+  const l = ui(cfg.lang);
+  const labels = countryLabels(type, d);
+  const order = l === 'es' && cfg.lang === 'es-ES' ? ['ES', 'MX', 'GB', 'DE'] : l === 'es' ? ['MX', 'ES', 'GB', 'DE'] : ['GB', 'ES', 'MX', 'DE'];
+  const parts = order.filter((c) => labels[c]).map((c) => `${COUNTRY_NAMES[l][c]} ${labels[c]}`);
+  if (!parts.length) return '';
+  return (l === 'es' ? 'En otros países: ' : 'Elsewhere: ') + parts.join(' · ') + '.';
+}
+
 const describe = (prefix, overview) => [prefix, overview].filter(Boolean).join(' ') || undefined;
 
 // Every listed title is checked individually (full rating + genres), never trusting TMDB's discover filter alone.
@@ -167,7 +181,7 @@ export async function meta(cfg, type, imdbId) {
   if (!item) return { meta: null, partial: false };
   const d = await details(cfg, type, item.id);
   if (!visible(cfg, type, d)) return { meta: null, partial: false };
-  const m = buildMeta(d, type, imdbId, ratingNote(cfg, type, d));
+  const m = buildMeta(d, type, imdbId, [ratingNote(cfg, type, d), countryNote(cfg, type, d)].filter(Boolean).join(' '));
   let partial = false;
   if (t === 'tv' && d.number_of_seasons) {
     const n = Math.min(d.number_of_seasons, MAX_SEASONS);

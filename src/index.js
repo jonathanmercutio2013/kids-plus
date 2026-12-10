@@ -2,12 +2,12 @@
 // Each family brings its own TMDB key; it travels encrypted inside the install URL.
 // Fork of "Kids Content" by Manuel Ford (MIT). See LICENSE.
 import { AGES } from './filters.js';
-import { sealConfig, openConfig, normalizeConfig } from './config.js';
+import { sealConfig, openConfig, normalizeConfig, validTmdbKeyFormat } from './config.js';
 import { catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
 import { currentSeason } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 
-const VERSION = '1.4.0';
+const VERSION = '1.5.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -68,6 +68,7 @@ async function handle(req, env, ctx) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors() });
 
   if (req.method === 'POST' && path === '/api/config') return createConfig(req, env, url);
+  if (req.method === 'POST' && path === '/api/check-key') return checkKey(req, env, url);
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ err: 'method' }, 405);
 
   // Static pages
@@ -220,16 +221,31 @@ async function readBody(req, limit = 4096) {
   return new TextDecoder().decode(all);
 }
 
-async function createConfig(req, env, url) {
-  // Only the setup page on this same site may create links.
+// Only the setup page on this same site may call the setup API. Returns the parsed body, or an error Response.
+async function setupBody(req, env, url) {
   const origin = req.headers.get('Origin');
   if (origin !== url.origin) return json({ ok: false, err: 'origin' }, 403);
   if (!(await allowed(env.RATE_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);
   if (!(req.headers.get('Content-Type') || '').startsWith('application/json')) return json({ ok: false, err: 'type' }, 415);
   const text = await readBody(req);
   if (text === null) return json({ ok: false, err: 'size' }, 413);
-  let body;
-  try { body = JSON.parse(text); } catch { return json({ ok: false, err: 'json' }, 400); }
+  try { return JSON.parse(text); } catch { return json({ ok: false, err: 'json' }, 400); }
+}
+
+// Step 2 of the setup page checks the key with TMDB before moving on. The key is not stored or counted.
+async function checkKey(req, env, url) {
+  const body = await setupBody(req, env, url);
+  if (body instanceof Response) return body;
+  const key = typeof body?.key === 'string' ? body.key.trim() : '';
+  if (!validTmdbKeyFormat(key)) return json({ ok: false, err: 'key' }, 400);
+  let valid;
+  try { valid = await checkTmdbKey(key); } catch { return json({ ok: false, err: 'tmdb-unreachable' }, 502); }
+  return valid ? json({ ok: true }, 200) : json({ ok: false, err: 'key-rejected' }, 400);
+}
+
+async function createConfig(req, env, url) {
+  const body = await setupBody(req, env, url);
+  if (body instanceof Response) return body;
   let cfg;
   try { cfg = normalizeConfig(body); } catch (e) { return json({ ok: false, err: e.message }, 400); }
   let valid;

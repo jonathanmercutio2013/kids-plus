@@ -33,10 +33,25 @@ export const PAGE_HTML = `<!DOCTYPE html>
 
   <section data-step="2" hidden>
     <h2 data-t="s2.title"></h2>
-    <ol class="howto"><li data-t="s2.li1"></li><li data-t="s2.li2"></li><li data-t="s2.li3"></li></ol>
-    <p><a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer" data-t="s2.link"></a></p>
+    <p data-t="s2.intro"></p>
+    <ol class="howto">
+      <li><span data-t="s2.li1"></span> <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" data-t="s2.link1"></a></li>
+      <li><span data-t="s2.li2"></span> <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer" data-t="s2.link"></a></li>
+      <li data-t="s2.li3"></li>
+      <li data-t="s2.li4"></li>
+    </ol>
+    <details class="formhelp"><summary data-t="s2.form"></summary>
+      <dl>
+        <dt data-t="s2.f.type"></dt><dd>Personal</dd>
+        <dt data-t="s2.f.name"></dt><dd>Kids+</dd>
+        <dt data-t="s2.f.url"></dt><dd id="formUrl"></dd>
+        <dt data-t="s2.f.summary"></dt><dd>Personal use: a kid-safe movie and series catalog for my family in Stremio.</dd>
+      </dl>
+      <p class="note" data-t="s2.f.rest"></p>
+    </details>
     <label for="key" data-t="s2.label"></label>
     <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="1024"><button type="button" id="toggleKey" data-t="s2.show"></button></div>
+    <p id="keyStatus" role="status" aria-live="polite"></p>
     <p class="note" data-t="s2.privacy"></p>
   </section>
 
@@ -125,7 +140,10 @@ h2{margin-top:0}.note{color:var(--muted);font-size:.92rem}
 button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:1rem;text-decoration:none;display:inline-block}
 .primary,.btn{background:var(--accent);border-color:var(--accent);color:#fff}
 .nav{display:flex;justify-content:space-between;margin-top:14px}
-#status.err{color:#c62828}
+#status.err,#keyStatus.err{color:#c62828}
+#keyStatus.ok{color:#2e7d32}
+.formhelp{margin:.5rem 0 1rem}.formhelp summary{cursor:pointer;font-weight:600}
+.formhelp dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.6rem 0}.formhelp dt{font-weight:600}.formhelp dd{margin:0;word-break:break-word}
 footer{max-width:760px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
 footer a{color:inherit}a{color:var(--accent)}
 .donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
@@ -143,10 +161,21 @@ export const APP_JS = String.raw`
       's1.li3': 'Solo da catálogos: para reproducir necesitas un addon de fuentes (te explicamos al final).',
       's1.note': 'Ningún filtro es perfecto. Kids+ ayuda, pero no reemplaza la supervisión de un adulto.',
       's2.title': 'Tu clave gratuita de TMDB',
-      's2.li1': 'Crea una cuenta gratis en themoviedb.org.',
-      's2.li2': 'Ve a Configuración → API y solicita una clave de uso personal.',
-      's2.li3': 'Copia la "Clave de la API" o el "Token de acceso de lectura" y pégalo aquí.',
-      's2.link': 'Abrir la página de API de TMDB',
+      's2.intro': 'TMDB es la base de datos de películas de donde salen las carátulas y las clasificaciones. La clave es gratis y se saca una sola vez, en unos 5 minutos.',
+      's2.li1': 'Crea una cuenta gratis en TMDB y confirma tu correo.',
+      's2.link1': 'Crear cuenta',
+      's2.li2': 'Con la sesión iniciada, abre la página de API y pulsa para solicitar una clave. Elige «Developer» y acepta los términos.',
+      's2.li3': 'Llena el formulario: no hace falta ser programador. Abajo tienes qué poner.',
+      's2.li4': 'Al terminar, copia la «API Key» (32 letras y números) y pégala aquí.',
+      's2.link': 'Abrir la página de API',
+      's2.form': '¿Qué pongo en el formulario de TMDB?',
+      's2.f.type': 'Type of use',
+      's2.f.name': 'Application name',
+      's2.f.url': 'Application URL',
+      's2.f.summary': 'Application summary',
+      's2.f.rest': 'El resto (nombre, correo, dirección) son tus datos. TMDB aprueba las claves personales al instante.',
+      's2.checking': 'Comprobando tu clave con TMDB...',
+      's2.ok': 'Clave válida.',
       's2.label': 'Clave o token de TMDB',
       's2.show': 'Mostrar',
       's2.hide': 'Ocultar',
@@ -202,10 +231,21 @@ export const APP_JS = String.raw`
       's1.li3': 'Catalogs only: to play titles you need a streams addon (explained at the end).',
       's1.note': 'No filter is perfect. Kids+ helps, but it is not a substitute for adult supervision.',
       's2.title': 'Your free TMDB key',
-      's2.li1': 'Create a free account at themoviedb.org.',
-      's2.li2': 'Go to Settings → API and request a personal-use key.',
-      's2.li3': 'Copy the "API Key" or the "API Read Access Token" and paste it here.',
-      's2.link': 'Open the TMDB API page',
+      's2.intro': 'TMDB is the movie database the posters and ratings come from. The key is free and you get it once, in about 5 minutes.',
+      's2.li1': 'Create a free TMDB account and confirm your email.',
+      's2.link1': 'Create account',
+      's2.li2': 'Signed in, open the API page and click to request a key. Choose "Developer" and accept the terms.',
+      's2.li3': 'Fill in the form: you do not need to be a programmer. What to enter is below.',
+      's2.li4': 'When done, copy the "API Key" (32 letters and numbers) and paste it here.',
+      's2.link': 'Open the API page',
+      's2.form': 'What do I enter in the TMDB form?',
+      's2.f.type': 'Type of use',
+      's2.f.name': 'Application name',
+      's2.f.url': 'Application URL',
+      's2.f.summary': 'Application summary',
+      's2.f.rest': 'The rest (name, email, address) is your own details. TMDB approves personal keys instantly.',
+      's2.checking': 'Checking your key with TMDB...',
+      's2.ok': 'Valid key.',
       's2.label': 'TMDB key or token',
       's2.show': 'Show',
       's2.hide': 'Hide',
@@ -289,6 +329,32 @@ export const APP_JS = String.raw`
     return el ? el.value : null;
   }
 
+  function keyStatus(k, cls) {
+    var s = $('#keyStatus');
+    s.textContent = k ? t(k) : '';
+    s.className = cls || '';
+  }
+
+  // Step 2: the key is checked with TMDB before moving on, so a typo shows up here and not at the end.
+  var checking = false;
+  function checkKey() {
+    var key = $('#key').value.trim();
+    if (!keyRe.test(key)) { keyStatus('err.key', 'err'); $('#key').focus(); return; }
+    if (checking) return;
+    checking = true;
+    keyStatus('s2.checking');
+    fetch('/api/check-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key }) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        checking = false;
+        if (res.j.ok) { keyStatus('s2.ok', 'ok'); step++; render(); return; }
+        if (res.j.err === 'key-rejected' || res.j.err === 'key') { keyStatus('err.key-rejected', 'err'); return; }
+        if (res.status === 429) { keyStatus('err.rate', 'err'); return; }
+        keyStatus(''); step++; render(); // TMDB unreachable: the key is checked again when the link is made
+      })
+      .catch(function () { checking = false; keyStatus(''); step++; render(); });
+  }
+
   function create() {
     step = 5; $('#result').hidden = true; render();
     setStatus(t('s5.working'), false);
@@ -311,12 +377,14 @@ export const APP_JS = String.raw`
   }
 
   $('#next').addEventListener('click', function () {
-    if (step === 2 && !keyRe.test($('#key').value.trim())) { alert(t('err.key')); return; }
+    if (step === 2) { checkKey(); return; }
     if (step === 4) { create(); return; }
     if (step === LAST) { step = 1; $('#result').hidden = true; setStatus('', false); render(); return; }
     step++; render();
   });
   $('#back').addEventListener('click', function () { if (step > 1) { step--; $('#result').hidden = true; setStatus('', false); render(); } });
+  $('#formUrl').textContent = location.origin;
+  $('#key').addEventListener('input', function () { keyStatus(''); });
   $('#toggleKey').addEventListener('click', function () { var k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; render(); });
   $('#copy').addEventListener('click', function () {
     var v = $('#manifest').value;

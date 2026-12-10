@@ -2,7 +2,7 @@ import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { buildManifest } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
-import { ratingAllowed, genresAllowed, searchCandidate, minAgeOf, countryAges } from '../src/filters.js';
+import { ratingAllowed, genresAllowed, searchCandidate, minAgeOf, countryAges, countryLabels } from '../src/filters.js';
 import { SEASONS, seasonFor, monthDay, currentSeason } from '../src/seasons.js';
 import { ratingOf } from '../src/catalog.js';
 
@@ -312,10 +312,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.4.0/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.5.0/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.4.0/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.5.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -471,7 +471,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.4.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.5.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -575,7 +575,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.4.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.5.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -601,4 +601,54 @@ test('rating: the strictest US certification is the one shown', () => {
   assert.equal(ratingOf('movie', MOVIES[1]), 'PG');
   assert.equal(ratingOf('series', SHOWS[4]), 'TV-Y');
   assert.equal(ratingOf('movie', { release_dates: { results: [] } }), '');
+});
+
+// ---- 1.5.0: key check on step 2, other countries' ratings on the title page ----
+const checkKeyReq = (body, origin = ORIGIN) => worker.fetch(new Request(ORIGIN + '/api/check-key', {
+  method: 'POST', headers: { 'Content-Type': 'application/json', Origin: origin }, body: JSON.stringify(body),
+}), env, ctx);
+
+test('api: step 2 checks the key with TMDB, only from the setup page, without creating a link', async () => {
+  const points = [];
+  const envStats = { ...env, STATS: { writeDataPoint: (p) => points.push(p) } };
+  const r = await worker.fetch(new Request(ORIGIN + '/api/check-key', {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: JSON.stringify({ key: V3 }),
+  }), envStats, ctx);
+  assert.deepEqual(await r.json(), { ok: true });
+  assert.equal(points.length, 0, 'checking a key is not counted');
+  assert.equal((await checkKeyReq({ key: V3 }, 'https://evil.example')).status, 403);
+  assert.equal((await (await checkKeyReq({ key: 'short' })).json()).err, 'key');
+  assert.equal((await (await checkKeyReq({ key: 42 })).json()).err, 'key');
+  rejectKey = true;
+  assert.equal((await (await checkKeyReq({ key: V3 })).json()).err, 'key-rejected');
+});
+
+test('api: the key check honours the rate limiter', async () => {
+  const limited = { ...env, RATE_LIMITER: { limit: async () => ({ success: false }) } };
+  const r = await worker.fetch(new Request(ORIGIN + '/api/check-key', { method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' }, body: '{}' }), limited, ctx);
+  assert.equal(r.status, 429);
+});
+
+test('pages: step 2 links to TMDB sign-up and explains the form; the wizard checks the key before moving on', async () => {
+  const html = await (await get('/configure')).text();
+  assert.ok(html.includes('https://www.themoviedb.org/signup'));
+  assert.ok(html.includes('id="keyStatus"'));
+  assert.ok(html.includes('class="formhelp"'));
+  const js = await (await get('/assets/app.js')).text();
+  assert.ok(js.includes("'/api/check-key'"));
+  for (const k of ['s2.intro', 's2.li4', 's2.form', 's2.ok', 's2.checking']) assert.equal(js.split(`'${k}':`).length - 1, 2, `${k} in ES and EN`);
+});
+
+test('rating: the title page also shows the rating in other countries, in the family\'s order', async () => {
+  assert.deepEqual(countryLabels('series', SHOWS[9]), { ES: '12', DE: '12', GB: 'PG' });
+  assert.deepEqual(countryLabels('movie', MOVIES[10]), { GB: '12A', ES: '7' });
+  const es = (await (await get(`/${await tokenFor(9, 'es-ES')}/meta/series/tt0000009.json`)).json()).meta;
+  assert.match(es.description, /^Clasificación TV-PG \(EE\. UU\.\), permitida en 9\+\. En otros países: España 12 · Reino Unido PG · Alemania 12\./);
+  const mx = (await (await get(`/${await tokenFor(9, 'es-MX')}/meta/movie/tt0000010.json`)).json()).meta;
+  assert.match(mx.description, /En otros países: España 7 · Reino Unido 12A\./);
+  const en = (await (await get(`/${await tokenFor(9, 'en-US')}/meta/movie/tt0000010.json`)).json()).meta;
+  assert.match(en.description, /Elsewhere: UK 12A · Spain 7\./);
+  const tok = await tokenFor(9, 'es-MX');
+  const row = await (await get(`/${tok}/catalog/movie/kidsplus-movies-9.json`)).json();
+  assert.ok(row.metas.every((m) => !/otros países/.test(m.description || '')), 'rows stay short: only the title page has it');
 });

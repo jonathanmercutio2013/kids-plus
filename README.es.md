@@ -47,7 +47,7 @@ En Reddit los padres preguntan a cada rato cómo armar un perfil infantil, y la 
 | Noviembre | Perros |
 
 - **Filtro extra opcional con otros países.** En la página de configuración, después de la edad, eliges: *Solo EE. UU.* (como antes, la opción con más títulos), *Reforzado* (un título no sale si dos de España, México, Alemania y Reino Unido lo clasifican al menos 3 años por encima de la banda; quita entre 1 y 5 % de las películas y entre 6 y 24 % de las series, por ejemplo *Don Jabalí* en 9+ o *Padre de Familia* en 12+) o *Estricto* (basta con que uno de esos países lo clasifique por encima de la banda; quita hasta la mitad de las series y clásicos como *Toy Story* en 0+). Cifras medidas sobre los primeros 100 títulos de cada fila en diciembre de 2026. Tu elección va dentro de tu enlace; para cambiarla, crea un enlace nuevo.
-- **La clasificación siempre a la vista.** La descripción de cada título empieza con su clasificación oficial y la banda, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."*, para que el adulto sepa por qué aparece. Los títulos de temporada además dicen el tema (*"Especial de Navidad."*).
+- **La clasificación siempre a la vista.** La descripción de cada título empieza con su clasificación oficial y la banda, por ejemplo *"Clasificación PG (EE. UU.), permitida en 6+."*, para que el adulto sepa por qué aparece. Los títulos de temporada además dicen el tema (*"Especial de Navidad."*). En la ficha del título también aparece la clasificación en España, México, Reino Unido y Alemania cuando TMDB la tiene (*"En otros países: España 7 · Reino Unido 12A."*), para comparar de un vistazo.
 
 ## Qué no hace
 
@@ -72,7 +72,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 47 pruebas, TMDB simulado
+npm test        # 51 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

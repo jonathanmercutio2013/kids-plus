@@ -93,6 +93,24 @@ export function countryAges(type, details) {
   return out;
 }
 
+/** Each checked country's rating label as shown there ({ ES: '7', GB: 'PG' }): for movies, the label with the highest age. */
+export function countryLabels(type, details) {
+  const out = {};
+  const best = (c, label) => {
+    const a = minAgeOf(c, label);
+    if (a === null) return;
+    if (!(c in out) || a > minAgeOf(c, out[c])) out[c] = String(label).trim();
+  };
+  if (tmdbType(type) === 'movie') {
+    for (const r of details.release_dates?.results || []) {
+      if (INTL_COUNTRIES.includes(r.iso_3166_1)) for (const x of r.release_dates || []) best(r.iso_3166_1, x.certification);
+    }
+  } else {
+    for (const r of details.content_ratings?.results || []) if (INTL_COUNTRIES.includes(r.iso_3166_1)) best(r.iso_3166_1, r.rating);
+  }
+  return out;
+}
+
 export function intlAllowed(age, type, details, mode = 'us') {
   if (mode === 'us') return true;
   const ages = Object.values(countryAges(type, details));

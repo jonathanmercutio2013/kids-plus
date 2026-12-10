@@ -47,7 +47,7 @@ Parents keep asking on Reddit how to set up a kids profile, and the answer is us
 | November | Dogs |
 
 - **Optional extra check with other countries.** On the setup page, after the age, you choose: *US only* (as before, most titles), *Reinforced* (a title is left out when two of Spain, Mexico, Germany and the UK rate it at least 3 years above the band; it removes 1–5% of movies and 6–24% of series, e.g. *Hogfather* in 9+ or *Family Guy* in 12+) or *Strict* (one of those countries rating it above the band is enough; it removes up to half the series and classics like *Toy Story* in 0+). Figures measured on the first 100 titles of each row in December 2026. Your choice travels inside your link; to change it, create a new link.
-- **The rating is always visible.** Every title's description starts with its official rating and the band, e.g. *"Rated PG (US), allowed for 6+."*, so the adult knows why it shows up. Seasonal titles also name the theme (*"Christmas special."*).
+- **The rating is always visible.** Every title's description starts with its official rating and the band, e.g. *"Rated PG (US), allowed for 6+."*, so the adult knows why it shows up. Seasonal titles also name the theme (*"Christmas special."*). On the title page it also shows the rating in Spain, Mexico, the UK and Germany when TMDB has it (*"Elsewhere: UK 12A · Spain 7."*), to compare at a glance.
 
 ## What it doesn't do
 
@@ -72,7 +72,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 47 tests, TMDB mocked
+npm test        # 51 tests, TMDB mocked
 ```
 
 For local dev, copy `.dev.vars.example` to `.dev.vars`, put a random 32-byte base64 value in it, and run `npx wrangler dev`. If you rotate `CONFIG_SECRET`, every existing install link stops working.
