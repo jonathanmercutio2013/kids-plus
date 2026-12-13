@@ -60,6 +60,15 @@ table('Links created by extra-country filter (us = US only, two = reinforced, an
 table('Setup page views by country', await sql(
   `SELECT blob4 AS country, ${n} FROM kids_plus_usage WHERE blob1 = 'configure' AND ${since} GROUP BY country ORDER BY n DESC LIMIT 20`),
   ['country']);
+// Where visits come from (since 1.9.0): a ?ref= tag, the referring site, "direct" (typed, app or no referrer),
+// "site" (from another Kids+ page) or "reconfigure" (the app's Configure button on an installed link).
+const sources = await sql(
+  `SELECT blob6 AS source, SUM(IF(blob1 = 'configure', _sample_interval, 0)) AS visits, ` +
+  `SUM(IF(blob1 = 'link', _sample_interval, 0)) AS links FROM kids_plus_usage ` +
+  `WHERE blob1 IN ('configure', 'link') AND blob6 != '' AND ${since} GROUP BY source ORDER BY visits DESC LIMIT 30`);
+console.log('\nWhere visits come from (setup page views / links created)');
+if (!sources.length) console.log('  (none yet)');
+for (const r of sources) console.log(`  ${String(r.source).padEnd(28)} ${String(r.visits).padStart(6)} ${String(r.links).padStart(6)}`);
 table('Activity per day (all events)', await sql(
   `SELECT toDate(timestamp) AS day, ${n} FROM kids_plus_usage WHERE ${since} GROUP BY day ORDER BY day`),
   ['day']);

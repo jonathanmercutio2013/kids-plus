@@ -109,7 +109,7 @@ def page(g, body):
     alt = ''.join('<link rel="alternate" hreflang="%s" href="%s%s">\n' % (o['lang'], SITE, o['path']) for o in GUIDES)
     alt += '<link rel="alternate" hreflang="x-default" href="%s%s">\n' % (SITE, GUIDES[1]['path'])
     langs = ' · '.join('<a href="%s" hreflang="%s">%s</a>' % (o['path'], o['lang'], NAMES[o['lang']]) for o in GUIDES if o is not g)
-    cta = '<p class="cta"><a class="btn" href="/configure">%s</a></p>' % html.escape(g['cta'])
+    cta = '<p class="cta"><a class="btn" href="/configure?ref=guide-%s">%s</a></p>' % (g['lang'][:2], html.escape(g['cta']))
     return '''<!DOCTYPE html>
 <html lang="%(lang)s"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>%(title)s</title>
@@ -120,7 +120,7 @@ def page(g, body):
 <meta property="og:url" content="%(site)s%(path)s"><meta property="og:image" content="%(site)s/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/assets/app.css"></head>
-<body><header><a href="/configure"><img src="/logo.svg" alt="Kids+" width="40" height="40"></a><h1>Kids+</h1><nav class="lang" aria-label="%(other)s">%(langs)s</nav></header>
+<body><header><a href="/configure?ref=guide-%(lang)s"><img src="/logo.svg" alt="Kids+" width="40" height="40"></a><h1>Kids+</h1><nav class="lang" aria-label="%(other)s">%(langs)s</nav></header>
 <main><article class="guide">%(cta)s
 %(body)s
 %(cta)s</article></main>
@@ -136,6 +136,7 @@ for g in GUIDES:
     # links between the guides in the repo become links between the pages
     for o in GUIDES:
         md = md.replace('(docs/%s' % o['file'], '(%s' % o['path']).replace('(%s' % o['file'], '(%s' % o['path'])
+    md = md.replace(SITE + '/configure', SITE + '/configure?ref=guide-' + g['lang'])  # counted as visits from the guide
     pages[g['path']] = page(g, markdown(md))
 
 sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'

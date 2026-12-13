@@ -1,6 +1,6 @@
 import { test, beforeEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { buildManifest } from '../src/index.js';
+import worker, { buildManifest, visitSource } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
 import { ratingAllowed, genresAllowed, searchCandidate, minAgeOf, countryAges, countryLabels } from '../src/filters.js';
 import { SEASONS, seasonFor, monthDay, currentSeason } from '../src/seasons.js';
@@ -312,10 +312,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.8.1/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.9.0/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.8.1/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.9.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -404,10 +404,10 @@ test('stats: anonymous counters record only event, band, language and country', 
     body: JSON.stringify({ key: V3, age: 9, lang: 'en-US' }),
   })), envStats, ctx)).json();
   assert.equal(link.ok, true);
-  const P = (event, age = '', lang = '') => ({ indexes: [event], blobs: [event, age, lang, 'CO', age ? 'us' : ''], doubles: [1] });
+  const P = (event, age = '', lang = '', src = '') => ({ indexes: [event], blobs: [event, age, lang, 'CO', age ? 'us' : '', src], doubles: [1] });
   assert.deepEqual(points, [
-    P('configure'), P('manifest', '6', 'es-MX'), P('catalog', '6', 'es-MX'),
-    P('search', '6', 'es-MX'), P('meta', '6', 'es-MX'), P('link', '9', 'en-US'),
+    P('configure', '', '', 'direct'), P('manifest', '6', 'es-MX'), P('catalog', '6', 'es-MX'),
+    P('search', '6', 'es-MX'), P('meta', '6', 'es-MX'), P('link', '9', 'en-US', 'direct'),
   ]);
   const dump = JSON.stringify(points);
   for (const secret of [V3, tok, link.manifestUrl.split('/')[3], 'deadpool', '3521164', IP]) assert.ok(!dump.includes(secret), `counter leaked ${secret}`);
@@ -471,7 +471,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.8.1/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.9.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -575,7 +575,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.8.1/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.9.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -700,7 +700,7 @@ test('pages: four languages on the page; "recommend" shares the bare setup page,
   for (const v of ['pt-BR', 'fr-FR']) assert.ok(html.includes(`name="tlang" value="${v}"`), v);
   assert.ok(html.includes('id="share"') && html.includes('class="shareWa"'));
   const js = await (await get('/assets/app.js')).text();
-  assert.ok(js.includes("var SHARE_URL = location.origin + '/configure';"));
+  assert.ok(js.includes("var SHARE_URL = location.origin + '/configure?ref=share';"));
   assert.ok(!/share[^\n]*manifest/i.test(js.split('Recommending shares')[1].split('});')[0]), 'share handler never reads the link');
   const man = await (await get('/manifest.json')).json();
   assert.equal(man.name, 'Kids+');
@@ -807,7 +807,7 @@ test('guides: four indexed guide pages with hreflang, a sitemap and robots that 
     const r = await get(p);
     assert.equal(r.status, 200, p);
     const h = await r.text();
-    assert.ok(h.includes('rel="canonical"') && h.includes('hreflang="pt"') && h.includes('href="/configure"'), p);
+    assert.ok(h.includes('rel="canonical"') && h.includes('hreflang="pt"') && h.includes('href="/configure?ref=guide-'), p);
     assert.ok(!/\*\*|\]\(/.test(h.split('<article')[1]), `${p}: markdown fully rendered`);
   }
   assert.match(await (await get('/sitemap.xml')).text(), /\/fr\/profil-enfant-stremio/);
@@ -821,4 +821,55 @@ test('report: the title page description ends with where to report, for apps tha
   assert.match(m.description, /\n\n⚑ ¿Algo no apto\? Repórtalo en kids\.example\/report$/);
   const row = await (await get(`/${await tokenFor(9, 'es-MX')}/catalog/movie/kidsplus-movies-9.json`)).json();
   assert.ok(row.metas.every((x) => !/Repórtalo/.test(x.description || '')), 'rows stay short');
+});
+
+// ---- 1.9.0: where visits come from ----
+test('stats: visit source is a short ?ref= tag or the referring site name, never a full address', () => {
+  const H = 'kids-plus.example.dev';
+  assert.equal(visitSource('WhatsApp', '', H), 'whatsapp');
+  assert.equal(visitSource('guide-es', 'https://www.google.com/', H), 'guide-es');
+  assert.equal(visitSource('', 'https://www.google.com.co/', H), 'google');
+  assert.equal(visitSource('', 'https://duckduckgo.com/', H), 'duckduckgo');
+  assert.equal(visitSource('', 'https://www.reddit.com/r/StremioAddons/comments/abc?x=1', H), 'reddit.com');
+  assert.equal(visitSource('', 'https://l.facebook.com/l.php?u=secret', H), 'facebook.com');
+  assert.equal(visitSource('', 'https://kids-plus.example.dev/es/guia', H), 'site');
+  assert.equal(visitSource('', '', H), 'direct');
+  assert.equal(visitSource('', 'not a url', H), 'direct');
+  assert.equal(visitSource('<script>', '', H), 'direct');
+  assert.equal(visitSource('x'.repeat(30), '', H), 'direct');
+  assert.equal(visitSource(null, null, H), 'direct');
+});
+
+test('stats: setup visits and new links record their source', async () => {
+  const points = [];
+  const envStats = { ...env, STATS: { writeDataPoint: (p) => points.push(p) } };
+  const cfg = normalizeConfig({ age: 6, lang: 'es-MX', key: V3 });
+  const tok = await sealConfig(SECRET, cfg);
+  await worker.fetch(new Request(`${ORIGIN}/configure?ref=whatsapp`), envStats, ctx);
+  await worker.fetch(new Request(`${ORIGIN}/configure`, { headers: { Referer: 'https://www.bing.com/search?q=kids' } }), envStats, ctx);
+  await worker.fetch(new Request(`${ORIGIN}/${tok}/configure`), envStats, ctx);
+  const mk = (extra) => worker.fetch(new Request(`${ORIGIN}/api/config`, {
+    method: 'POST', headers: { Origin: ORIGIN, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ key: V3, age: 9, lang: 'en-US', ...extra }),
+  }), envStats, ctx);
+  assert.equal((await (await mk({ ref: 'guide-en', from: '' })).json()).ok, true);
+  assert.equal((await (await mk({ ref: '', from: 'https://github.com/x/y' })).json()).ok, true);
+  assert.equal((await (await mk({ ref: 'reconfigure' })).json()).ok, true);
+  assert.equal((await (await mk({ ref: { a: 1 }, from: 42 })).json()).ok, true);
+  assert.deepEqual(points.map((p) => [p.blobs[0], p.blobs[5]]), [
+    ['configure', 'whatsapp'], ['configure', 'bing'], ['configure', 'reconfigure'],
+    ['link', 'guide-en'], ['link', 'github.com'], ['link', 'reconfigure'], ['link', 'direct'],
+  ]);
+  assert.ok(!JSON.stringify(points).includes(tok));
+});
+
+test('setup page: share links and guide buttons carry their source tag', async () => {
+  const js = await (await worker.fetch(new Request(`${ORIGIN}/assets/app.js`), env, ctx)).text();
+  assert.ok(js.includes("'/configure?ref=share'") && js.includes("'/configure?ref=whatsapp'"));
+  assert.ok(js.includes('ref: REF') && js.includes('from: document.referrer'));
+  for (const [path, l] of [['/es/guia-perfil-infantil-stremio', 'es'], ['/en/kids-profile-stremio-guide', 'en'], ['/pt/perfil-infantil-stremio', 'pt'], ['/fr/profil-enfant-stremio', 'fr']]) {
+    const html = await (await worker.fetch(new Request(ORIGIN + path), env, ctx)).text();
+    assert.ok(html.includes(`href="/configure?ref=guide-${l}"`), path);
+    assert.ok(!html.includes('href="/configure"'), path);
+  }
 });

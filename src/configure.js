@@ -538,7 +538,10 @@ export const APP_JS = String.raw`
   var nav = (navigator.language || 'en').toLowerCase().slice(0, 2);
   var lang = T[nav] ? nav : 'en';
   var DEFAULT_TLANG = { es: 'es-MX', en: 'en-US', pt: 'pt-BR', fr: 'fr-FR' };
-  var SHARE_URL = location.origin + '/configure';
+  var SHARE_URL = location.origin + '/configure?ref=share';
+  var WA_URL = location.origin + '/configure?ref=whatsapp';
+  // Where this visit came from, sent with the new link (only a short tag or the referring site's name is kept).
+  var REF = location.pathname === '/configure' ? (new URLSearchParams(location.search).get('ref') || '') : 'reconfigure';
   var GUIDES = { es: '/es/guia-perfil-infantil-stremio', en: '/en/kids-profile-stremio-guide', pt: '/pt/perfil-infantil-stremio', fr: '/fr/profil-enfant-stremio' };
   var families = null;
   var step = 1;
@@ -558,7 +561,7 @@ export const APP_JS = String.raw`
     $('#back').hidden = step === 1;
     $('#next').hidden = step === LAST && !$('#result').hidden;
     $('#next').textContent = step === 4 ? t('nav.create') : (step === LAST ? t('nav.restart') : t('nav.next'));
-    var wa = 'https://wa.me/?text=' + encodeURIComponent(t('share.text') + ' ' + SHARE_URL);
+    var wa = 'https://wa.me/?text=' + encodeURIComponent(t('share.text') + ' ' + WA_URL);
     $$('.shareWa').forEach(function (a) { a.href = wa; });
     $$('.guideLink').forEach(function (a) { a.href = GUIDES[lang]; });
     $('#reportLink').href = '/report?l=' + lang;
@@ -608,7 +611,7 @@ export const APP_JS = String.raw`
   function create() {
     step = 5; $('#result').hidden = true; render();
     setStatus(t('s5.working'), false);
-    var body = JSON.stringify({ key: $('#key').value.trim(), age: Number(value('age')), lang: value('tlang'), intl: value('intl') || 'us' });
+    var body = JSON.stringify({ key: $('#key').value.trim(), age: Number(value('age')), lang: value('tlang'), intl: value('intl') || 'us', ref: REF, from: document.referrer || '' });
     fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (res) {

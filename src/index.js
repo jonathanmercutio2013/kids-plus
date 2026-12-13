@@ -10,7 +10,7 @@ import { OG_PNG } from './og.js';
 import { GUIDE_PAGES, SITEMAP } from './guides.js';
 import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT } from './extras.js';
 
-const VERSION = '1.8.1';
+const VERSION = '1.9.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -81,7 +81,9 @@ async function handle(req, env, ctx) {
   // Static pages
   if (path === '/') return Response.redirect(`${url.origin}/configure`, 302);
   if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path)) {
-    count(env, req, 'configure');
+    count(env, req, 'configure', null, path === '/configure'
+      ? visitSource(url.searchParams.get('ref'), req.headers.get('Referer'), url.host)
+      : 'reconfigure');
     // Cookieless Cloudflare Web Analytics, only on the bare page: /<link>/configure carries a family's link in its path.
     const beacon = path === '/configure' ? webAnalyticsToken(env) : '';
     const base = PAGE_HTML.replaceAll('__ORIGIN__', url.origin); // absolute URLs for link previews
@@ -185,14 +187,30 @@ async function handle(req, env, ctx) {
 // Anonymous usage counters (Workers Analytics Engine, optional binding STATS).
 // Only the event, age band, language, country and the extra-country filter choice are recorded: never the install link,
 // the TMDB key, the IP address, the title searched or the title opened.
+// Setup page views and new links also record where the visit came from: a ?ref= tag or the referring site's name only.
 export const EVENTS = ['configure', 'link', 'manifest', 'catalog', 'search', 'meta'];
-export function count(env, req, event, cfg) {
+
+const SEARCH_ENGINES = ['google', 'bing', 'duckduckgo', 'yahoo', 'yandex', 'ecosia', 'brave', 'qwant', 'baidu'];
+export function visitSource(ref, referer, ownHost) {
+  const tag = String(ref || '').toLowerCase();
+  if (/^[a-z0-9-]{1,24}$/.test(tag)) return tag;
+  let host;
+  try { host = new URL(String(referer || '')).hostname.toLowerCase(); } catch { return 'direct'; }
+  if (!host) return 'direct';
+  if (host === ownHost) return 'site';
+  host = host.replace(/^(www|m|l|lm|mobile)\./, '');
+  const engine = SEARCH_ENGINES.find((e) => host === e || host.startsWith(`${e}.`) || host.includes(`.${e}.`));
+  if (engine) return engine;
+  return /^[a-z0-9.-]{1,60}$/.test(host) ? host : 'other';
+}
+
+export function count(env, req, event, cfg, src = '') {
   if (!env.STATS || req.method === 'HEAD' || !EVENTS.includes(event)) return;
   try {
     const country = /^[A-Z]{2}$/.test(req.cf?.country || '') ? req.cf.country : '';
     env.STATS.writeDataPoint({
       indexes: [event],
-      blobs: [event, cfg ? String(cfg.age) : '', cfg ? cfg.lang : '', country, cfg ? cfg.intl || 'us' : ''],
+      blobs: [event, cfg ? String(cfg.age) : '', cfg ? cfg.lang : '', country, cfg ? cfg.intl || 'us' : '', src],
       doubles: [1],
     });
   } catch {
@@ -285,7 +303,9 @@ async function createConfig(req, env, url, ctx) {
   try { valid = await checkTmdbKey(cfg.key); } catch { return json({ ok: false, err: 'tmdb-unreachable' }, 502); }
   if (!valid) return json({ ok: false, err: 'key-rejected' }, 400);
   const token = await sealConfig(env.CONFIG_SECRET, cfg);
-  count(env, req, 'link', cfg);
+  const src = body?.ref === 'reconfigure' ? 'reconfigure'
+    : visitSource(typeof body?.ref === 'string' ? body.ref : '', typeof body?.from === 'string' ? body.from : '', url.host);
+  count(env, req, 'link', cfg, src);
   ctx.waitUntil(bumpFamilies(env.KIDS_KV, req.cf?.country));
   return json({ ok: true, manifestUrl: `${url.origin}/${token}/manifest.json` }, 200);
 }
