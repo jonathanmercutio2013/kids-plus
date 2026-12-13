@@ -37,3 +37,22 @@ export function seasonFor(md) {
 export function currentSeason(lang, now = new Date()) {
   return seasonFor(monthDay(TIMEZONES[lang] || 'UTC', now));
 }
+
+// Bedtime: from 19:00 to 06:00 in the family's time zone, the "Seasonal movies" row keeps only calm titles
+// (no action, adventure, sci-fi, mystery, thriller, crime, war, horror or westerns; at most 100 minutes long).
+// It changes the row's contents only, never the manifest, so nothing has to be reinstalled.
+export const BEDTIME = { from: 19, to: 6 };
+export const CALM_EXCLUDED_MOVIE_GENRES = [28, 12, 878, 9648, 53, 80, 10752, 27, 37];
+export const CALM_MAX_RUNTIME = 100;
+export const BEDTIME_LABEL = { es: '🌙 Para antes de dormir', en: '🌙 Bedtime pick', pt: '🌙 Para antes de dormir', fr: '🌙 Pour avant de dormir' };
+
+/** { on, secondsLeft }: whether it is bedtime for the family now, and how long until that changes. */
+export function bedtime(lang, now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: TIMEZONES[lang] || 'UTC', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
+  const get = (t) => Number(parts.find((p) => p.type === t).value);
+  const mins = (get('hour') % 24) * 60 + get('minute');
+  const on = mins >= BEDTIME.from * 60 || mins < BEDTIME.to * 60;
+  const next = (on ? BEDTIME.to : BEDTIME.from) * 60;
+  const left = (next - mins + 1440) % 1440 || 1440;
+  return { on, secondsLeft: Math.max(60, left * 60) };
+}

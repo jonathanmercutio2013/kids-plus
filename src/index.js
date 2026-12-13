@@ -4,7 +4,7 @@
 import { AGES } from './filters.js';
 import { sealConfig, openConfig, normalizeConfig, validTmdbKeyFormat } from './config.js';
 import { ui, catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
-import { currentSeason } from './seasons.js';
+import { currentSeason, bedtime } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 import { OG_PNG } from './og.js';
 import { GUIDE_PAGES, SITEMAP } from './guides.js';
@@ -142,6 +142,9 @@ async function handle(req, env, ctx) {
   const season = q.kind === 'season' || (q.kind === 'catalog' && !q.search) ? currentSeason(cfg.lang) : null;
   if (q.kind === 'season' && !season) return json({ metas: [] }, 200, 3600);
   if (season) q.key += `/${season.id}`;
+  // Bedtime (seasonal movies row only): calm titles, cached apart and only until bedtime starts or ends.
+  const night = q.kind === 'season' && q.type === 'movie' ? bedtime(cfg.lang) : null;
+  if (night?.on) q.key += '/night';
   count(env, req, q.kind === 'meta' ? 'meta' : q.search ? 'search' : 'catalog', cfg);
 
   // Shared edge cache: responses depend only on age, language and the normalized request, never on the key.
@@ -152,6 +155,8 @@ async function handle(req, env, ctx) {
   if (hit) {
     const r = new Response(hit.body, hit);
     r.headers.set('X-Kids-Cache', 'HIT');
+    // Apps must not keep the seasonal movies row past the bedtime switch.
+    if (night) r.headers.set('Cache-Control', `public, max-age=${Math.min(4 * 3600, night.secondsLeft)}`);
     return r;
   }
 
@@ -163,10 +168,10 @@ async function handle(req, env, ctx) {
       partial = r.partial;
       maxAge = 24 * 3600;
     } else if (q.kind === 'season') {
-      const r = await seasonal(cfg, season, q.page, q.type);
+      const r = await seasonal(cfg, season, q.page, q.type, !!night?.on);
       body = { metas: r.metas };
       partial = r.partial;
-      maxAge = 4 * 3600;
+      maxAge = night ? Math.min(4 * 3600, night.secondsLeft) : 4 * 3600;
     } else {
       const r = q.search ? await search(cfg, q.type, q.search) : await discover(cfg, q.type, { page: q.page, genre: q.genre, season });
       body = { metas: r.metas };

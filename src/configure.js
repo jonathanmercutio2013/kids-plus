@@ -44,6 +44,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <p class="proof" id="proof" hidden></p>
     <p class="note" data-t="s1.note"></p>
     <p><a class="guideLink" href="#" data-t="s1.guide"></a></p>
+    <p><a class="openCheck" href="#check" data-t="chk.open"></a></p>
   </section>
 
   <section data-step="2" hidden>
@@ -117,16 +118,8 @@ export const PAGE_HTML = `<!DOCTYPE html>
           <p class="note" data-t="s5.tvNote"></p>
         </div>
       </div>
-      <h3 data-t="next.title"></h3>
-      <ol class="howto">
-        <li data-t="next.profile"></li>
-        <li data-t="next.aio"></li>
-        <li data-t="next.subs"></li>
-        <li data-t="next.pin"></li>
-        <li data-t="next.tmdb"></li>
-        <li data-t="next.stremio"></li>
-      </ol>
       <p class="note" data-t="s5.keep"></p>
+      <p class="proof" data-t="chk.next"></p>
       <div class="share">
         <p data-t="s5.share"></p>
         <p><button type="button" id="share" data-t="s5.shareBtn"></button> <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="s5.wa"></a></p>
@@ -134,6 +127,29 @@ export const PAGE_HTML = `<!DOCTYPE html>
       </div>
       <p class="donate"><a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="s5.donate"></a></p>
     </div>
+  </section>
+
+  <section data-step="6" hidden>
+    <h2 data-t="chk.title"></h2>
+    <p data-t="chk.intro"></p>
+    <h3 data-t="chk.app"></h3>
+    <div class="cards" role="radiogroup">
+      <label class="card"><input type="radio" name="chkapp" value="stremio"><b>Stremio</b></label>
+      <label class="card"><input type="radio" name="chkapp" value="nuvio"><b>Nuvio</b></label>
+      <label class="card"><input type="radio" name="chkapp" value="both" checked><b data-t="chk.both"></b></label>
+    </div>
+    <ul class="checklist">
+      <li data-app="both"><label><input type="checkbox" data-chk="profile"><span data-t="next.profile"></span></label></li>
+      <li data-app="both"><label><input type="checkbox" data-chk="aio"><span data-t="next.aio"></span></label></li>
+      <li data-app="both"><label><input type="checkbox" data-chk="pin"><span data-t="next.pin"></span></label></li>
+      <li data-app="stremio"><label><input type="checkbox" data-chk="cinemeta"><span data-t="next.stremio"></span></label></li>
+      <li data-app="nuvio"><label><input type="checkbox" data-chk="tmdb"><span data-t="next.tmdb"></span></label></li>
+      <li data-app="both"><label><input type="checkbox" data-chk="test"><span data-t="next.test"></span></label></li>
+      <li data-app="both"><label><input type="checkbox" data-chk="devices"><span data-t="next.devices"></span></label></li>
+    </ul>
+    <p id="chkProgress" class="proof" role="status" aria-live="polite"></p>
+    <p class="note" data-t="next.subs"></p>
+    <p><a class="guideLink" href="#" data-t="chk.how"></a></p>
   </section>
 
   <nav class="nav">
@@ -144,7 +160,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
-  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a></p>
+  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a class="openCheck" href="#check" data-t="foot.check"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a></p>
   <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="foot.share"></a> · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
 </footer>
 <script src="/assets/app.js"></script>
@@ -154,7 +170,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 export const APP_CSS = `
 :root{--bg:#f6f5ff;--fg:#1d1b2f;--muted:#5d5a73;--accent:#5b4bdb;--card:#fff;--line:#dcd8f5}
 @media (prefers-color-scheme:dark){:root{--bg:#14131d;--fg:#ecebf5;--muted:#a7a4bd;--card:#1f1d2b;--line:#34314a}}
-*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--fg)}
 header{display:flex;align-items:center;gap:12px;padding:16px 20px;max-width:760px;margin:0 auto}
 header h1{font-size:1.4rem;margin:0;flex:1}header small{color:var(--muted);font-weight:400}
 .lang button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:6px 10px;border-radius:8px;cursor:pointer}
@@ -190,6 +206,9 @@ footer a{color:inherit}a{color:var(--accent)}
 .guide code{background:var(--bg);padding:1px 4px;border-radius:4px;word-break:break-all}.cta{text-align:center;margin:1rem 0}
 header nav.lang a{margin:0 2px}
 .share{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}.share p{margin:.4rem 0}
+.checklist{list-style:none;padding:0;margin:1rem 0}.checklist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.checklist input{margin-top:.3rem;flex:none;width:18px;height:18px}
+.checklist li:has(input:checked){border-color:#2e7d32}.checklist li:has(input:checked) span{color:var(--muted)}
 .donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
 `;
 
@@ -255,6 +274,19 @@ export const APP_JS = String.raw`
       'next.pin': 'Pon PIN o contraseña a los perfiles de adultos para que no puedan cambiarse.',
       'next.tmdb': 'Nuvio (TV, computador y celular): en el perfil infantil apaga "Enriquecimiento TMDB" (si no, el reparto y "Más como esto" muestran títulos sin filtrar) y reinicia la app por completo.',
       'next.stremio': 'En Stremio, Cinemeta no se puede desinstalar, pero en el perfil infantil puedes apagar sus filas y su búsqueda en Configuración de contenido. La guía explica cómo.',
+      'chk.title': 'Revisa que el perfil infantil esté bien cerrado',
+      'chk.intro': 'Kids+ filtra sus propias filas y su búsqueda, pero no lo que muestran otros addons ni la app. Marca cada paso cuando lo tengas listo. Lo que marques se guarda solo en este navegador.',
+      'chk.app': '¿Dónde lo ven los niños?',
+      'chk.both': 'En los dos',
+      'chk.progress': '{d} de {n} pasos listos',
+      'chk.done': '✅ Perfil bien cerrado. Ningún filtro es perfecto: si algo se cuela, repórtalo desde la ficha del título.',
+      'chk.how': '¿No sabes cómo hacer algún paso? La guía para padres lo explica con detalle.',
+      'chk.open': '¿Ya instalaste Kids+? Revisa que el perfil infantil esté bien cerrado',
+      'chk.next': 'Último paso: revisa que el perfil infantil esté bien cerrado. Toma unos minutos.',
+      'nav.check': 'Revisar el perfil infantil',
+      'foot.check': 'Revisar mi perfil infantil',
+      'next.test': 'Prueba final: en el perfil infantil busca "Deadpool" y "Terrifier"; no debe aparecer nada. Abre una película y revisa que el reparto y "Más como esto" no lleven a títulos para adultos.',
+      'next.devices': 'Repite la prueba en cada aparato que usen los niños (TV, tablet, celular, computador): algunas opciones, como el enriquecimiento de TMDB en Nuvio, se guardan en cada aparato.',
       'nav.back': 'Atrás',
       'nav.next': 'Siguiente',
       'nav.create': 'Crear enlace',
@@ -339,6 +371,19 @@ export const APP_JS = String.raw`
       'next.pin': 'Put a PIN or password on adult profiles so kids cannot switch to them.',
       'next.tmdb': 'Nuvio (TV, computer and phone): on the kids profile turn off "TMDB enrichment" (otherwise cast pages and "More like this" show unfiltered titles) and fully restart the app.',
       'next.stremio': 'In Stremio, Cinemeta cannot be uninstalled, but on the kids profile you can turn off its rows and search in Content settings. The guide explains how.',
+      'chk.title': 'Check that the kids profile is locked down',
+      'chk.intro': 'Kids+ filters its own rows and search, but not what other addons or the app show. Tick each step once it is done. Your ticks are saved only in this browser.',
+      'chk.app': 'Where do the kids watch?',
+      'chk.both': 'Both',
+      'chk.progress': '{d} of {n} steps done',
+      'chk.done': '✅ Kids profile locked down. No filter is perfect: if something slips through, report it from the title page.',
+      'chk.how': 'Not sure how to do a step? The parents\' guide explains each one in detail.',
+      'chk.open': 'Already installed Kids+? Check that the kids profile is locked down',
+      'chk.next': 'Last step: check that the kids profile is locked down. It takes a few minutes.',
+      'nav.check': 'Check the kids profile',
+      'foot.check': 'Check my kids profile',
+      'next.test': 'Final test: on the kids profile search for "Deadpool" and "Terrifier"; nothing should come up. Open a movie and check that its cast and "More like this" do not lead to adult titles.',
+      'next.devices': 'Repeat the test on every device the kids use (TV, tablet, phone, computer): some options, like TMDB enrichment in Nuvio, are saved per device.',
       'nav.back': 'Back',
       'nav.next': 'Next',
       'nav.create': 'Create link',
@@ -423,6 +468,19 @@ export const APP_JS = String.raw`
       'next.pin': 'Coloque PIN ou senha nos perfis de adultos para que as crianças não possam trocar.',
       'next.tmdb': 'Nuvio (TV, computador e celular): no perfil infantil desligue "Enriquecimento TMDB" (senão o elenco e "Mais como este" mostram títulos sem filtro) e reinicie o app por completo.',
       'next.stremio': 'No Stremio, o Cinemeta não pode ser desinstalado, mas no perfil infantil você pode desligar as fileiras e a busca dele em Configurações de conteúdo. O guia explica como.',
+      'chk.title': 'Confira se o perfil infantil está bem fechado',
+      'chk.intro': 'O Kids+ filtra as próprias fileiras e a busca, mas não o que outros addons ou o app mostram. Marque cada passo quando estiver pronto. O que você marcar fica salvo só neste navegador.',
+      'chk.app': 'Onde as crianças assistem?',
+      'chk.both': 'Nos dois',
+      'chk.progress': '{d} de {n} passos prontos',
+      'chk.done': '✅ Perfil bem fechado. Nenhum filtro é perfeito: se algo escapar, denuncie pela página do título.',
+      'chk.how': 'Não sabe como fazer algum passo? O guia para pais explica cada um em detalhe.',
+      'chk.open': 'Já instalou o Kids+? Confira se o perfil infantil está bem fechado',
+      'chk.next': 'Último passo: confira se o perfil infantil está bem fechado. Leva alguns minutos.',
+      'nav.check': 'Conferir o perfil infantil',
+      'foot.check': 'Conferir meu perfil infantil',
+      'next.test': 'Teste final: no perfil infantil busque "Deadpool" e "Terrifier"; nada deve aparecer. Abra um filme e confira se o elenco e "Mais como este" não levam a títulos adultos.',
+      'next.devices': 'Repita o teste em cada aparelho que as crianças usam (TV, tablet, celular, computador): algumas opções, como o enriquecimento do TMDB no Nuvio, ficam salvas em cada aparelho.',
       'nav.back': 'Voltar',
       'nav.next': 'Próximo',
       'nav.create': 'Criar link',
@@ -507,6 +565,19 @@ export const APP_JS = String.raw`
       'next.pin': 'Mettez un code PIN ou un mot de passe sur les profils adultes pour que les enfants ne puissent pas changer.',
       'next.tmdb': 'Nuvio (TV, ordinateur et téléphone) : dans le profil enfant, désactivez « Enrichissement TMDB » (sinon la distribution et « Plus comme ça » montrent des titres non filtrés) et redémarrez complètement l’app.',
       'next.stremio': 'Dans Stremio, Cinemeta ne peut pas être désinstallé, mais dans le profil enfant vous pouvez désactiver ses rangées et sa recherche dans les paramètres de contenu. Le guide explique comment.',
+      'chk.title': 'Vérifiez que le profil enfant est bien verrouillé',
+      'chk.intro': 'Kids+ filtre ses propres rangées et sa recherche, mais pas ce qu\'affichent les autres addons ou l\'application. Cochez chaque étape une fois faite. Vos cases sont enregistrées uniquement dans ce navigateur.',
+      'chk.app': 'Où les enfants regardent-ils ?',
+      'chk.both': 'Les deux',
+      'chk.progress': '{d} étapes faites sur {n}',
+      'chk.done': '✅ Profil enfant bien verrouillé. Aucun filtre n\'est parfait : si quelque chose passe, signalez-le depuis la fiche du titre.',
+      'chk.how': 'Vous ne savez pas faire une étape ? Le guide pour les parents les explique en détail.',
+      'chk.open': 'Kids+ déjà installé ? Vérifiez que le profil enfant est bien verrouillé',
+      'chk.next': 'Dernière étape : vérifiez que le profil enfant est bien verrouillé. Cela prend quelques minutes.',
+      'nav.check': 'Vérifier le profil enfant',
+      'foot.check': 'Vérifier mon profil enfant',
+      'next.test': 'Test final : dans le profil enfant, cherchez « Deadpool » et « Terrifier » ; rien ne doit apparaître. Ouvrez un film et vérifiez que la distribution et « Plus comme ça » ne mènent pas à des titres pour adultes.',
+      'next.devices': 'Refaites le test sur chaque appareil des enfants (TV, tablette, téléphone, ordinateur) : certaines options, comme l\'enrichissement TMDB dans Nuvio, sont enregistrées par appareil.',
       'nav.back': 'Retour',
       'nav.next': 'Suivant',
       'nav.create': 'Créer le lien',
@@ -545,7 +616,10 @@ export const APP_JS = String.raw`
   var GUIDES = { es: '/es/guia-perfil-infantil-stremio', en: '/en/kids-profile-stremio-guide', pt: '/pt/perfil-infantil-stremio', fr: '/fr/profil-enfant-stremio' };
   var families = null;
   var step = 1;
-  var LAST = 5;
+  var LAST = 5; // step 6 is the profile checklist, after the link (or opened directly from #check)
+  var CHECK = 6;
+  var chk = { app: 'both', done: {} };
+  try { var saved = JSON.parse(localStorage.getItem('kidsplus-check') || 'null'); if (saved && saved.done) chk = saved; } catch (e) {}
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var keyRe = /^([a-f0-9]{32}|eyJ[\w-]+\.[\w-]+\.[\w-]+)$/i;
@@ -559,8 +633,10 @@ export const APP_JS = String.raw`
     $$('section[data-step]').forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== step; });
     $$('[data-dot]').forEach(function (d) { d.classList.toggle('on', Number(d.getAttribute('data-dot')) <= step); });
     $('#back').hidden = step === 1;
-    $('#next').hidden = step === LAST && !$('#result').hidden;
-    $('#next').textContent = step === 4 ? t('nav.create') : (step === LAST ? t('nav.restart') : t('nav.next'));
+    var ready = !$('#result').hidden;
+    $('#next').hidden = step === CHECK;
+    $('#next').textContent = step === 4 ? t('nav.create') : (step === LAST ? (ready ? t('nav.check') : t('nav.restart')) : t('nav.next'));
+    renderCheck();
     var wa = 'https://wa.me/?text=' + encodeURIComponent(t('share.text') + ' ' + WA_URL);
     $$('.shareWa').forEach(function (a) { a.href = wa; });
     $$('.guideLink').forEach(function (a) { a.href = GUIDES[lang]; });
@@ -570,6 +646,23 @@ export const APP_JS = String.raw`
     var tl = document.querySelector('input[name=tlang]:checked');
     if (!tl) { var def = document.querySelector('input[name=tlang][value="' + DEFAULT_TLANG[lang] + '"]'); if (def) def.checked = true; }
   }
+
+  // The checklist state stays in this browser only (localStorage); nothing is sent to the server.
+  function renderCheck() {
+    var r = document.querySelector('input[name=chkapp][value="' + chk.app + '"]');
+    if (r) r.checked = true;
+    var n = 0, d = 0;
+    $$('.checklist li').forEach(function (li) {
+      var a = li.getAttribute('data-app');
+      var show = a === 'both' || chk.app === 'both' || a === chk.app;
+      li.hidden = !show;
+      var box = li.querySelector('input');
+      box.checked = !!chk.done[box.getAttribute('data-chk')];
+      if (show) { n++; if (box.checked) d++; }
+    });
+    $('#chkProgress').textContent = d === n ? t('chk.done') : t('chk.progress').replace('{d}', d).replace('{n}', n);
+  }
+  function saveCheck() { try { localStorage.setItem('kidsplus-check', JSON.stringify(chk)); } catch (e) {} }
 
   function setStatus(msg, isErr) {
     var s = $('#status');
@@ -632,10 +725,18 @@ export const APP_JS = String.raw`
   $('#next').addEventListener('click', function () {
     if (step === 2) { checkKey(); return; }
     if (step === 4) { create(); return; }
+    if (step === LAST && !$('#result').hidden) { step = CHECK; render(); window.scrollTo(0, 0); return; }
     if (step === LAST) { step = 1; $('#result').hidden = true; setStatus('', false); render(); return; }
     step++; render();
   });
-  $('#back').addEventListener('click', function () { if (step > 1) { step--; $('#result').hidden = true; setStatus('', false); render(); } });
+  $('#back').addEventListener('click', function () {
+    if (step === CHECK) { step = $('#result').hidden ? 1 : LAST; render(); return; }
+    if (step > 1) { step--; $('#result').hidden = true; setStatus('', false); render(); }
+  });
+  $$('.openCheck').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); step = CHECK; render(); window.scrollTo(0, 0); }); });
+  $$('input[name=chkapp]').forEach(function (r) { r.addEventListener('change', function () { chk.app = r.value; saveCheck(); renderCheck(); }); });
+  $$('.checklist input').forEach(function (b) { b.addEventListener('change', function () { chk.done[b.getAttribute('data-chk')] = b.checked; saveCheck(); renderCheck(); }); });
+  if (location.hash === '#check') step = CHECK;
   $('#formUrl').textContent = location.origin;
   fetch('/api/families').then(function (r) { return r.json(); }).then(function (x) { families = x; render(); }).catch(function () {});
   $('#makeShort').addEventListener('click', function () {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import worker, { buildManifest, visitSource } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
 import { ratingAllowed, genresAllowed, searchCandidate, minAgeOf, countryAges, countryLabels } from '../src/filters.js';
-import { SEASONS, seasonFor, monthDay, currentSeason } from '../src/seasons.js';
+import { SEASONS, seasonFor, monthDay, currentSeason, bedtime } from '../src/seasons.js';
 import { ratingOf } from '../src/catalog.js';
 
 // ---- test doubles ----
@@ -872,4 +872,77 @@ test('setup page: share links and guide buttons carry their source tag', async (
     assert.ok(html.includes(`href="/configure?ref=guide-${l}"`), path);
     assert.ok(!html.includes('href="/configure"'), path);
   }
+});
+
+// ---- 1.9.0: bedtime in the seasonal movies row ----
+test('bedtime: 19:00 to 06:00 in the family time zone, with the time left until it changes', () => {
+  assert.deepEqual(bedtime('es-MX', new Date('2026-12-09T03:00:00Z')), { on: true, secondsLeft: 9 * 3600 }); // 21:00 Mexico City
+  assert.deepEqual(bedtime('es-MX', new Date('2026-12-09T11:30:00Z')), { on: true, secondsLeft: 30 * 60 }); // 05:30
+  assert.deepEqual(bedtime('es-MX', new Date('2026-12-09T12:00:00Z')), { on: false, secondsLeft: 13 * 3600 }); // 06:00
+  assert.deepEqual(bedtime('es-ES', new Date('2026-12-09T17:59:00Z')), { on: false, secondsLeft: 60 }); // 18:59 Madrid
+  assert.equal(bedtime('es-ES', new Date('2026-12-09T18:00:00Z')).on, true); // 19:00 Madrid
+  assert.equal(bedtime('en-US', new Date('2026-12-09T18:00:00Z')).on, false); // 13:00 New York
+});
+
+const CALM_TEST_ITEMS = [
+  { id: 6, title: 'Snow Elf', overview: 'An elf saves Christmas.', genre_ids: [16, 10751] },
+  { id: 1, title: 'Moana', genre_ids: [16, 12] },
+];
+
+test('bedtime: at night the seasonal movies row keeps calm titles only and says so', async () => {
+  seasonItems = CALM_TEST_ITEMS;
+  const tok = await tokenFor(6, 'es-MX');
+  await withDate('2026-12-09T03:00:00Z', async () => {
+    const res = await get(`/${tok}/${SEASON_ROW(6)}.json`);
+    const { metas } = await res.json();
+    assert.deepEqual(metas.map((m) => m.name), ['Snow Elf'], 'adventure is left out at bedtime');
+    assert.match(metas[0].description, /^🌙 Para antes de dormir · Especial de Navidad\. /);
+    const q = kw()[0].url.searchParams;
+    assert.ok(q.get('without_genres').split(',').includes('12') && q.get('without_genres').split(',').includes('28'));
+    assert.equal(q.get('with_runtime.lte'), '100');
+    assert.deepEqual(puts, ['/__cache/1.9.0/6/es-MX/season/p/1/christmas/night']);
+    assert.equal(res.headers.get('Cache-Control'), 'public, max-age=14400');
+  });
+});
+
+test('bedtime: apps do not keep the row past the switch; daytime and series rows are unchanged', async () => {
+  seasonItems = CALM_TEST_ITEMS;
+  const tok = await tokenFor(6, 'es-MX');
+  await withDate('2026-12-09T11:30:00Z', async () => { // 05:30 in Mexico City
+    assert.equal((await get(`/${tok}/${SEASON_ROW(6)}.json`)).headers.get('Cache-Control'), 'public, max-age=1800');
+  });
+  await withDate('2026-12-09T15:00:00Z', async () => { // 09:00
+    calls = []; puts = [];
+    const { metas } = await (await get(`/${tok}/${SEASON_ROW(6)}.json`)).json();
+    assert.deepEqual(metas.map((m) => m.name), ['Snow Elf', 'Moana']);
+    assert.ok(!metas[0].description.includes('🌙'));
+    assert.equal(kw()[0].url.searchParams.get('with_runtime.lte'), null);
+    assert.deepEqual(puts, ['/__cache/1.9.0/6/es-MX/season/p/1/christmas']);
+  });
+  await withDate('2026-12-09T03:00:00Z', async () => {
+    puts = [];
+    await get(`/${tok}/catalog/series/kidsplus-season-series-6.json`);
+    assert.deepEqual(puts, ['/__cache/1.9.0/6/es-MX/season-tv/p/1/christmas'], 'series row has no bedtime mode');
+  });
+});
+
+test('bedtime: if the theme has no calm titles, the row shows the usual list instead of nothing', async () => {
+  seasonItems = [{ id: 1, title: 'Moana', genre_ids: [16, 12] }];
+  const tok = await tokenFor(6, 'es-MX');
+  await withDate('2026-12-09T03:00:00Z', async () => {
+    const { metas } = await (await get(`/${tok}/${SEASON_ROW(6)}.json`)).json();
+    assert.deepEqual(metas.map((m) => m.name), ['Moana']);
+    assert.ok(!metas[0].description.includes('🌙'));
+  });
+});
+
+test('setup page: profile checklist (step 6) in four languages, saved only in the browser', async () => {
+  const html = await (await get('/configure')).text();
+  assert.ok(html.includes('<section data-step="6" hidden>') && html.includes('class="checklist"'));
+  for (const k of ['profile', 'aio', 'pin', 'cinemeta', 'tmdb', 'test', 'devices']) assert.ok(html.includes(`data-chk="${k}"`), k);
+  assert.ok(html.includes('class="openCheck" href="#check"'));
+  const js = await (await get('/assets/app.js')).text();
+  for (const k of ['chk.title', 'chk.progress', 'chk.done', 'nav.check', 'next.test', 'next.devices']) assert.equal(js.split(`'${k}':`).length - 1, 4, k);
+  assert.ok(js.includes("localStorage.setItem('kidsplus-check'"));
+  assert.ok(!/fetch\([^)]*check/.test(js.replace("fetch('/api/check-key'", '')), 'the checklist is never sent anywhere');
 });

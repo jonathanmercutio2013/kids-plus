@@ -1,5 +1,6 @@
 // TMDB access and Stremio catalog/meta responses. Only TMDB is contacted, with the family's own key.
 import { BLOCKED } from './blocklist.js';
+import { BEDTIME_LABEL, CALM_EXCLUDED_MOVIE_GENRES, CALM_MAX_RUNTIME } from './seasons.js';
 import { CERTS, DEFAULT_GENRES, BLOCKED_GENRES, tmdbType, ratingAllowed, intlAllowed, genresAllowed, searchCandidate, countryLabels } from './filters.js';
 
 const TMDB = 'https://api.themoviedb.org/3';
@@ -131,9 +132,9 @@ const describe = (prefix, overview) => [prefix, overview].filter(Boolean).join('
 
 // Every listed title is checked individually (full rating + genres), never trusting TMDB's discover filter alone.
 // `partial` is true when some lookups failed, so the caller does not cache an incomplete list.
-async function checkedPreviews(cfg, type, items, season) {
+async function checkedPreviews(cfg, type, items, season, calm = false) {
   let partial = false;
-  const seasonNote = season ? `${season.name[ui(cfg.lang)]}.` : '';
+  const seasonNote = season ? `${calm ? `${BEDTIME_LABEL[ui(cfg.lang)]} · ` : ''}${season.name[ui(cfg.lang)]}.` : '';
   const metas = await Promise.all(items.map(async (i) => {
     try {
       const d = await details(cfg, type, i.id, false);
@@ -150,7 +151,7 @@ export function genreId(lang, type, genre) {
   return genre && Object.hasOwn(map, genre) ? map[genre] : undefined;
 }
 
-function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords } = {}) {
+function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords, calm = false } = {}) {
   const t = tmdbType(type);
   return tmdbFetch(cfg.key, `discover/${t}`, {
     certification_country: 'US', // pre-filter only; each title is re-checked below
@@ -159,7 +160,8 @@ function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords } 
     sort_by: 'popularity.desc',
     'vote_count.gte': t === 'movie' ? 50 : 20,
     with_genres: genreId(cfg.lang, type, genre) || DEFAULT_GENRES[cfg.age][t] || undefined,
-    without_genres: BLOCKED_GENRES[cfg.age][t].join(','),
+    without_genres: [...BLOCKED_GENRES[cfg.age][t], ...(calm ? CALM_EXCLUDED_MOVIE_GENRES : [])].join(','),
+    'with_runtime.lte': calm ? CALM_MAX_RUNTIME : undefined,
     with_keywords: keywords ? keywords.join('|') : undefined,
     without_keywords: withoutKeywords ? withoutKeywords.join(',') : undefined,
     page,
@@ -176,15 +178,19 @@ export async function discover(cfg, type, { page = 1, genre, season } = {}) {
   return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
 }
 
-/** The "Seasonal movies" / "Seasonal series" rows: titles on the current theme, same band rules, most popular first. */
-export async function seasonal(cfg, season, page = 1, type = 'movie') {
+/** The "Seasonal movies" / "Seasonal series" rows: titles on the current theme, same band rules, most popular first.
+ *  At bedtime (movies only) the row keeps calm titles; if the theme has none, it shows the usual list. */
+export async function seasonal(cfg, season, page = 1, type = 'movie', calm = false) {
   // A failed lookup leaves this row empty (and uncached) instead of showing an error in the app.
-  const data = await discoverPage(cfg, type, { page, keywords: season.keywords }).catch((e) => {
+  const data = await discoverPage(cfg, type, { page, keywords: season.keywords, calm }).catch((e) => {
     if (e instanceof TmdbError && [401, 403, 429].includes(e.status)) throw e;
     return null;
   });
   if (!data) return { metas: [], partial: true };
-  return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)), season);
+  const calmOk = (i) => !calm || !(i.genre_ids || []).some((g) => CALM_EXCLUDED_MOVIE_GENRES.includes(g));
+  const items = (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)).filter(calmOk);
+  if (calm && page === 1 && !items.length) return seasonal(cfg, season, page, type, false);
+  return checkedPreviews(cfg, type, items, season, calm);
 }
 
 export async function search(cfg, type, query) {
