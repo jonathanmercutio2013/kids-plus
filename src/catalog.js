@@ -128,6 +128,30 @@ export function countryNote(cfg, type, d) {
   return ELSEWHERE[l] + parts.join(' · ') + '.';
 }
 
+// Title page only: why the title got its rating, when TMDB has the rating board's content descriptors
+// ("Violence, Language"). Only countries that share the family's language are used, the family's own country first.
+const REASON_COUNTRIES = { es: ['ES', 'MX', 'AR', 'CO', 'CL', 'PE'], en: ['US', 'GB', 'AU', 'CA', 'NZ', 'IE'], pt: ['BR', 'PT'], fr: ['FR', 'BE', 'CH', 'CA'] };
+const REASONS_LABEL = { es: 'Motivos', en: 'Content', pt: 'Motivos', fr: 'Motifs' };
+function regionName(code, l) {
+  try { return new Intl.DisplayNames([l], { type: 'region' }).of(code) || code; } catch { return code; }
+}
+export function ratingReasons(cfg, type, d) {
+  const l = ui(cfg.lang);
+  const own = cfg.lang.slice(3);
+  const order = [own, ...REASON_COUNTRIES[l].filter((c) => c !== own)].filter((c) => REASON_COUNTRIES[l].includes(c));
+  const found = {};
+  const add = (c, list) => {
+    for (const x of Array.isArray(list) ? list : []) {
+      const v = String(x || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 40);
+      if (v && !(found[c] ||= []).includes(v)) found[c].push(v);
+    }
+  };
+  if (tmdbType(type) === 'movie') for (const r of d.release_dates?.results || []) for (const x of r.release_dates || []) add(r.iso_3166_1, x.descriptors);
+  else for (const r of d.content_ratings?.results || []) add(r.iso_3166_1, r.descriptors);
+  const c = order.find((k) => found[k]?.length);
+  return c ? `${REASONS_LABEL[l]} (${regionName(c, l)}): ${found[c].slice(0, 6).join(', ')}.` : '';
+}
+
 const describe = (prefix, overview) => [prefix, overview].filter(Boolean).join(' ') || undefined;
 
 // Every listed title is checked individually (full rating + genres), never trusting TMDB's discover filter alone.
@@ -209,7 +233,8 @@ export async function meta(cfg, type, imdbId) {
   if (!item) return { meta: null, partial: false };
   const d = await details(cfg, type, item.id);
   if (!visible(cfg, type, d)) return { meta: null, partial: false };
-  const m = buildMeta(d, type, imdbId, [ratingNote(cfg, type, d), countryNote(cfg, type, d)].filter(Boolean).join(' '));
+  const reasons = ratingReasons(cfg, type, d);
+  const m = buildMeta(d, type, imdbId, [ratingNote(cfg, type, d), reasons, countryNote(cfg, type, d)].filter(Boolean).join(' '));
   let partial = false;
   if (t === 'tv' && d.number_of_seasons) {
     const n = Math.min(d.number_of_seasons, MAX_SEASONS);
@@ -230,7 +255,7 @@ export async function meta(cfg, type, imdbId) {
       });
     }
   }
-  return { meta: m, partial };
+  return { meta: m, partial, reasons: !!reasons };
 }
 
 const img = (p, size = 'w500') => (p ? `${IMG}/${size}${p}` : undefined);

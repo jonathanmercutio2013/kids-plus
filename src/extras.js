@@ -1,6 +1,7 @@
 // Short install links (for TVs), their QR code, the public family count and title reports.
 // Storage: optional KV binding KIDS_KV. Without it these features answer 404/503 and the rest of Kids+ works as before.
 import qrcode from 'qrcode-generator';
+import { BLOCKED } from './blocklist.js';
 
 // ---- short links: /i/<code>/manifest.json is an alias of the family's long link ----
 // Created only when the family asks for one on the setup page. The code is as secret as the long link.
@@ -56,11 +57,13 @@ export async function bumpFamilies(kv, country) {
 }
 
 export async function publicStats(kv) {
-  if (!kv) return { families: 0, countries: 0 };
+  // Titles removed for every family after parents reported them (src/blocklist.js).
+  const removed = BLOCKED.size;
+  if (!kv) return { families: 0, countries: 0, removed };
   const s = JSON.parse((await kv.get('stats')) || '{"links":0,"countries":[]}');
   // Rounded down to tens, and only shown from 20 on.
   const families = Math.floor(s.links / 10) * 10;
-  return families >= 20 ? { families, countries: s.countries.length } : { families: 0, countries: 0 };
+  return families >= 20 ? { families, countries: s.countries.length, removed } : { families: 0, countries: 0, removed };
 }
 
 // ---- small server-rendered pages (install page, report form), in the family's language ----
@@ -140,3 +143,19 @@ export function cleanReport(f) {
 
 export const REPORT_TEXT = { es: '⚑ ¿Algo no apto? Repórtalo en', en: '⚑ Something not right? Report it at', pt: '⚑ Algo inadequado? Denuncie em', fr: '⚑ Un souci ? Signalez-le sur' };
 export const REPORT_LABEL = { es: '⚑ Reportar este título', en: '⚑ Report this title', pt: '⚑ Denunciar este título', fr: '⚑ Signaler ce titre' };
+
+// ---- leaving the update e-mail list: a page with one button (a POST, so link scanners cannot unsubscribe anyone) ----
+const UNSUB_T = {
+  es: { title: 'Dejar de recibir correos', p: '¿Quieres dejar de recibir los avisos de actualizaciones de Kids+?', btn: 'Darme de baja', done: 'Listo, borramos tu correo. No te escribiremos más.', back: 'Volver a Kids+' },
+  en: { title: 'Stop e-mails', p: 'Do you want to stop getting Kids+ update notices?', btn: 'Unsubscribe', done: 'Done, your e-mail address was deleted. We will not write again.', back: 'Back to Kids+' },
+  pt: { title: 'Parar de receber e-mails', p: 'Quer parar de receber os avisos de atualizações do Kids+?', btn: 'Cancelar inscrição', done: 'Pronto, apagamos seu e-mail. Não vamos escrever mais.', back: 'Voltar ao Kids+' },
+  fr: { title: 'Ne plus recevoir d’e-mails', p: 'Voulez-vous ne plus recevoir les annonces de mises à jour de Kids+ ?', btn: 'Me désinscrire', done: 'C’est fait, votre adresse a été supprimée. Nous ne vous écrirons plus.', back: 'Retour à Kids+' },
+};
+
+export function unsubscribePage(lang, id, done = false) {
+  const t = UNSUB_T[lang] || UNSUB_T.en;
+  if (done) return shell(lang, t.title, `<h2>${esc(t.done)}</h2><p><a href="/configure">${esc(t.back)}</a></p>`);
+  return shell(lang, t.title, `<h2>${esc(t.title)}</h2><p>${esc(t.p)}</p>
+<form method="post" action="/api/unsubscribe"><input type="hidden" name="u" value="${esc(id)}"><input type="hidden" name="l" value="${lang}">
+<p><button type="submit" class="primary">${esc(t.btn)}</button></p></form>`);
+}

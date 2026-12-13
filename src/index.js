@@ -8,9 +8,10 @@ import { currentSeason, bedtime } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 import { OG_PNG } from './og.js';
 import { GUIDE_PAGES, SITEMAP } from './guides.js';
-import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT } from './extras.js';
+import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT, unsubscribePage } from './extras.js';
+import { familyId, hiddenList, hiddenIds, saveHidden, cleanName, withoutHidden, MAX_HIDDEN, validEmail, subscribe, unsubscribe, validEmailId } from './family.js';
 
-const VERSION = '1.9.0';
+const VERSION = '1.10.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -76,11 +77,15 @@ async function handle(req, env, ctx) {
   if (req.method === 'POST' && path === '/api/check-key') return checkKey(req, env, url);
   if (req.method === 'POST' && path === '/api/short') return createShort(req, env, url);
   if (req.method === 'POST' && path === '/api/report') return saveReport(req, env, url);
+  if (req.method === 'POST' && path === '/api/hidden') return manageHidden(req, env, url);
+  if (req.method === 'POST' && path === '/api/notify') return saveNotify(req, env, url);
+  if (req.method === 'POST' && path === '/api/unsubscribe') return leaveNotify(req, env, url);
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ err: 'method' }, 405);
 
   // Static pages
   if (path === '/') return Response.redirect(`${url.origin}/configure`, 302);
-  if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path)) {
+  // The app's Configure button opens /<link>/configure (or /i/<code>/configure for a short link).
+  if (path === '/configure' || /^\/[\w-]{20,2048}\/configure$/.test(path) || /^\/i\/[a-z0-9]{8}\/configure$/.test(path)) {
     count(env, req, 'configure', null, path === '/configure'
       ? visitSource(url.searchParams.get('ref'), req.headers.get('Referer'), url.host)
       : 'reconfigure');
@@ -100,6 +105,11 @@ async function handle(req, env, ctx) {
   if (path === '/robots.txt') return page(`User-agent: *\nAllow: /configure\nAllow: /es/\nAllow: /en/\nAllow: /pt/\nAllow: /fr/\nDisallow: /\nSitemap: ${url.origin}/sitemap.xml\n`, 'text/plain; charset=utf-8', 86400);
   if (path === '/sitemap.xml') return page(SITEMAP, 'application/xml; charset=utf-8', 86400);
   if (path === '/api/families') return json(await publicStats(env.KIDS_KV), 200, 3600);
+  if (path === '/unsubscribe') {
+    const u = url.searchParams.get('u') || '';
+    if (!validEmailId(u)) return json({ err: 'not found' }, 404);
+    return page(unsubscribePage(pageLang(url.searchParams.get('l'), req.headers.get('Accept-Language')), u), 'text/html; charset=utf-8', 0, { form: "'self'" });
+  }
   if (path === '/report') {
     const q = Object.fromEntries(['id', 'type', 'age', 'name'].map((k) => [k, (url.searchParams.get(k) || '').slice(0, 100)]));
     return page(reportPage(pageLang(url.searchParams.get('l'), req.headers.get('Accept-Language')), q), 'text/html; charset=utf-8', 0, { form: "'self'" });
@@ -127,6 +137,15 @@ async function handle(req, env, ctx) {
   }
   const cfg = await openConfig(env.CONFIG_SECRET, token);
   if (!cfg) return json({ err: 'invalid configuration' }, 404);
+  // The shared cache holds the same answer for every family of a band; each family's hidden titles are removed after it.
+  const hide = async (res) => {
+    if (rest === 'manifest.json' || !res.ok) return res;
+    const ids = await hiddenIds(env.KIDS_KV, token).catch(() => null);
+    if (!ids || !ids.size) return res;
+    const out = json(withoutHidden(await res.json(), ids), res.status);
+    out.headers.set('Cache-Control', res.headers.get('Cache-Control') || 'no-store');
+    return out;
+  };
 
   if (rest === 'manifest.json') {
     count(env, req, 'manifest', cfg);
@@ -157,7 +176,7 @@ async function handle(req, env, ctx) {
     r.headers.set('X-Kids-Cache', 'HIT');
     // Apps must not keep the seasonal movies row past the bedtime switch.
     if (night) r.headers.set('Cache-Control', `public, max-age=${Math.min(4 * 3600, night.secondsLeft)}`);
-    return r;
+    return hide(r);
   }
 
   let body, maxAge, partial = false;
@@ -166,6 +185,8 @@ async function handle(req, env, ctx) {
       const r = await meta(cfg, q.type, q.id);
       body = { meta: r.meta && withReportLink(r.meta, cfg, q.type, url) };
       partial = r.partial;
+      // How often TMDB has rating reasons (counted once per title page built, not per view).
+      if (r.meta) { try { env.STATS?.writeDataPoint({ indexes: ['reasons'], blobs: ['reasons', String(cfg.age), cfg.lang, '', '', r.reasons ? 'yes' : 'no'], doubles: [1] }); } catch { /* never fails */ } }
       maxAge = 24 * 3600;
     } else if (q.kind === 'season') {
       const r = await seasonal(cfg, season, q.page, q.type, !!night?.on);
@@ -186,7 +207,7 @@ async function handle(req, env, ctx) {
   // An incomplete list (some lookups failed) is served but never cached for other families.
   const res = json(body, 200, partial ? 0 : maxAge);
   if (!partial) ctx.waitUntil(cache.put(cacheKey, res.clone()));
-  return res;
+  return hide(res);
 }
 
 // Anonymous usage counters (Workers Analytics Engine, optional binding STATS).
@@ -350,6 +371,71 @@ async function saveReport(req, env, url) {
     env.STATS?.writeDataPoint({ indexes: ['report'], blobs: ['report', r.age, lang, country, r.type, r.id, r.reason, r.name, r.comment], doubles: [1] });
   } catch { /* never fails the form */ }
   return page(thanksPage(lang), 'text/html; charset=utf-8');
+}
+
+// Hidden titles, managed from the setup page with the family's own link (long or short). The link is the credential:
+// it is sent only to this same site, and only a hash of it is used as the storage key.
+async function linkToken(env, link) {
+  const s = String(link || '');
+  const short = s.match(/^i\/([a-z0-9]{8})$/);
+  const token = short ? await resolveAlias(env.KIDS_KV, short[1]) : (/^[\w-]{20,2048}$/.test(s) ? s : null);
+  if (!token) return null;
+  const cfg = await openConfig(env.CONFIG_SECRET, token);
+  return cfg ? { token, cfg } : null;
+}
+
+async function manageHidden(req, env, url) {
+  if (!env.KIDS_KV) return json({ ok: false, err: 'unavailable' }, 503);
+  const body = await setupBody(req, env, url);
+  if (body instanceof Response) return body;
+  const fam = await linkToken(env, body?.link);
+  if (!fam) return json({ ok: false, err: 'link' }, 400);
+  const fid = await familyId(fam.token);
+  let list = await hiddenList(env.KIDS_KV, fid);
+  const action = body?.action;
+  if (action === 'search') {
+    const q = String(body?.q || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+    if (!q) return json({ ok: true, results: [] });
+    // Only what the kids could actually see with this link (same age filters as the app's search).
+    const [mv, tv] = await Promise.all(['movie', 'series'].map((t) => search(fam.cfg, t, q).catch(() => ({ metas: [] }))));
+    const pick = (m) => ({ id: m.id, type: m.type, name: m.name, year: m.releaseInfo || '', poster: m.poster || '' });
+    return json({ ok: true, results: [...mv.metas, ...tv.metas].slice(0, 20).map(pick) });
+  }
+  if (action === 'add' || action === 'remove') {
+    const id = String(body?.id || '');
+    if (!/^tt\d{1,10}$/.test(id)) return json({ ok: false, err: 'id' }, 400);
+    list = list.filter((x) => x.id !== id);
+    if (action === 'add') {
+      if (list.length >= MAX_HIDDEN) return json({ ok: false, err: 'full' }, 400);
+      list.unshift({ id, name: cleanName(body?.name) || id });
+    }
+    await saveHidden(env.KIDS_KV, fid, list);
+  } else if (action !== 'list') {
+    return json({ ok: false, err: 'action' }, 400);
+  }
+  return json({ ok: true, items: list });
+}
+
+// Optional "tell me about updates" e-mail list (setup page). Saved only with the box ticked.
+async function saveNotify(req, env, url) {
+  if (!env.KIDS_KV) return json({ ok: false, err: 'unavailable' }, 503);
+  const body = await setupBody(req, env, url);
+  if (body instanceof Response) return body;
+  if (body?.consent !== true) return json({ ok: false, err: 'consent' }, 400);
+  if (!validEmail(body?.email)) return json({ ok: false, err: 'email' }, 400);
+  await subscribe(env.KIDS_KV, env.CONFIG_SECRET, body.email, pageLang(body?.lang));
+  return json({ ok: true });
+}
+
+async function leaveNotify(req, env, url) {
+  if (req.headers.get('Origin') !== url.origin) return json({ ok: false, err: 'origin' }, 403);
+  if (!env.KIDS_KV) return json({ ok: false, err: 'unavailable' }, 503);
+  const text = await readBody(req, 512);
+  if (text === null) return json({ ok: false, err: 'size' }, 413);
+  const f = new URLSearchParams(text);
+  const lang = pageLang(f.get('l'));
+  if (!(await unsubscribe(env.KIDS_KV, f.get('u')))) return json({ ok: false, err: 'link' }, 400);
+  return page(unsubscribePage(lang, '', true), 'text/html; charset=utf-8');
 }
 
 function withLogo(man, url) {

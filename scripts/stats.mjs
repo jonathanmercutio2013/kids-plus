@@ -110,6 +110,13 @@ try {
   console.log(`\nWeb Analytics: could not read it (${e.message}).`);
 }
 
+// How often TMDB has rating reasons for the title pages built (since 1.10.0; one count per page built, not per view).
+const reasons = await sql(`SELECT blob6 AS found, ${n} FROM kids_plus_usage WHERE blob1 = 'reasons' AND ${since} GROUP BY found`);
+{
+  const yes = Number(reasons.find((r) => r.found === 'yes')?.n || 0), no = Number(reasons.find((r) => r.found === 'no')?.n || 0);
+  console.log(`\nRating reasons shown on title pages built: ${yes} of ${yes + no}${yes + no ? ` (${Math.round((yes / (yes + no)) * 100)}%)` : ''}`);
+}
+
 // Title reports sent by parents (/report). Review them and add confirmed ids to src/blocklist.js.
 const reports = await sql(`SELECT timestamp, blob2 AS age, blob3 AS lang, blob4 AS country, blob5 AS type, blob6 AS id, blob7 AS reason, blob8 AS name, blob9 AS comment FROM kids_plus_usage WHERE ${since} AND blob1 = 'report' ORDER BY timestamp DESC LIMIT 100`);
 console.log(`\nTitle reports (last ${days} day(s))`);
@@ -118,3 +125,4 @@ for (const r of reports) {
   console.log(`  ${String(r.timestamp).slice(0, 16)}  ${(r.id || '-').padEnd(11)} ${(r.name || '').slice(0, 30).padEnd(30)} ${r.reason.padEnd(9)} ${r.age ? r.age + '+' : '?'} ${r.lang} ${r.country}`);
   if (r.comment) console.log(`      "${r.comment}"`);
 }
+if (reports.length) console.log('\n  To remove a title for every family: add its id to src/blocklist.js, run the tests and deploy.');

@@ -65,6 +65,12 @@ Cada familia usa **su propia clave gratuita de TMDB**. La página de configuraci
 
 **Enlaces cortos (opcional).** En el último paso puedes crear un enlace corto (`/i/abcd2345/manifest.json`) y su código QR, mucho más fáciles de escribir en un TV. Solo en ese caso el servidor guarda tu enlace, igual de cifrado, bajo ese código aleatorio (Cloudflare KV). El enlace corto es tan secreto como el largo.
 
+**Títulos ocultos (opcional).** En la página de configuración («Ocultar títulos», o el botón Configurar de la app) una familia puede ocultar títulos solo para su enlace. El servidor guarda la lista de títulos ocultos (id y nombre) bajo una huella SHA-256 del enlace, nunca el enlace, y los quita de las filas, la búsqueda y las fichas de esa familia. Un enlace nuevo empieza con la lista vacía.
+
+**Correos de novedades (opcional).** Los padres que quieran enterarse de las novedades pueden dejar su correo en la página de configuración, marcando una casilla. Solo se guardan el correo, el idioma y la fecha (Cloudflare KV, bajo un hash con clave del correo), solo se usan para estos avisos y nunca se venden ni se ceden. Cada correo lleva un enlace para darse de baja con un clic (`/unsubscribe`) que borra el correo.
+
+**Motivos de la clasificación.** Cuando TMDB tiene los motivos del organismo que clasifica (por ejemplo «Violencia, Lenguaje») en un país que comparte el idioma de la familia, la ficha los muestra después de la clasificación.
+
 **Reportes de títulos.** La ficha de cada título tiene un enlace «⚑ Reportar este título» a un formulario (`/report`). Un reporte guarda el título, el motivo, el comentario opcional, la edad, el idioma y el país; nada que identifique al padre. Los títulos confirmados van a `src/blocklist.js` y desaparecen para todas las familias sin reinstalar.
 
 **Conteo de familias.** La página de configuración muestra «ya lo usan más de N familias en M países»: un contador de enlaces creados y la lista de sus países, redondeado hacia abajo a decenas y visible solo desde 20.
@@ -82,7 +88,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 70 pruebas, TMDB simulado
+npm test        # 77 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.

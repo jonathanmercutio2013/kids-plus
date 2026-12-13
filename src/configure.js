@@ -38,6 +38,10 @@ export const PAGE_HTML = `<!DOCTYPE html>
   <ol class="steps" aria-hidden="true"><li data-dot="1">1</li><li data-dot="2">2</li><li data-dot="3">3</li><li data-dot="4">4</li><li data-dot="5">5</li></ol>
 
   <section data-step="1">
+    <div id="haveLink" class="share" hidden>
+      <p data-t="hide.here"></p>
+      <p><button type="button" class="openHide primary" data-t="hide.manage"></button> <a class="openCheck" href="#check" data-t="foot.check"></a></p>
+    </div>
     <h2 data-t="s1.title"></h2>
     <p data-t="s1.p1"></p>
     <ul><li data-t="s1.li1"></li><li data-t="s1.li2"></li><li data-t="s1.li3"></li></ul>
@@ -45,6 +49,14 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <p class="note" data-t="s1.note"></p>
     <p><a class="guideLink" href="#" data-t="s1.guide"></a></p>
     <p><a class="openCheck" href="#check" data-t="chk.open"></a></p>
+    <div class="notify">
+      <h3 data-t="notify.title"></h3>
+      <p data-t="notify.p"></p>
+      <div class="row"><input type="email" class="nEmail" autocomplete="email" maxlength="254" data-ph="notify.label"><button type="button" class="nBtn primary" data-t="notify.btn"></button></div>
+      <label class="nConsentL"><input type="checkbox" class="nConsent"> <span data-t="notify.consent"></span></label>
+      <p class="nStatus" role="status" aria-live="polite"></p>
+      <p class="note" data-t="notify.privacy"></p>
+    </div>
   </section>
 
   <section data-step="2" hidden>
@@ -120,6 +132,14 @@ export const PAGE_HTML = `<!DOCTYPE html>
       </div>
       <p class="note" data-t="s5.keep"></p>
       <p class="proof" data-t="chk.next"></p>
+      <div class="notify">
+      <h3 data-t="notify.title"></h3>
+      <p data-t="notify.p"></p>
+      <div class="row"><input type="email" class="nEmail" autocomplete="email" maxlength="254" data-ph="notify.label"><button type="button" class="nBtn primary" data-t="notify.btn"></button></div>
+      <label class="nConsentL"><input type="checkbox" class="nConsent"> <span data-t="notify.consent"></span></label>
+      <p class="nStatus" role="status" aria-live="polite"></p>
+      <p class="note" data-t="notify.privacy"></p>
+    </div>
       <div class="share">
         <p data-t="s5.share"></p>
         <p><button type="button" id="share" data-t="s5.shareBtn"></button> <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="s5.wa"></a></p>
@@ -152,6 +172,25 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <p><a class="guideLink" href="#" data-t="chk.how"></a></p>
   </section>
 
+  <section data-step="7" hidden>
+    <h2 data-t="hide.title"></h2>
+    <p data-t="hide.intro"></p>
+    <div id="hideLinkBox">
+      <label for="hideLink" data-t="hide.linkLabel"></label>
+      <div class="row"><input id="hideLink" type="password" autocomplete="off" spellcheck="false" maxlength="2200"><button type="button" id="hideOpen" data-t="hide.open"></button></div>
+    </div>
+    <p id="hideStatus" role="status" aria-live="polite"></p>
+    <div id="hideMain" hidden>
+      <h3 data-t="hide.listTitle"></h3>
+      <ul id="hideList" class="hlist"></ul>
+      <label for="hideQ" data-t="hide.searchLabel"></label>
+      <div class="row"><input id="hideQ" type="search" maxlength="100"><button type="button" id="hideSearch" data-t="hide.search"></button></div>
+      <ul id="hideResults" class="hlist"></ul>
+      <p class="note" data-t="hide.note"></p>
+    </div>
+    <p class="note" data-t="hide.privacy"></p>
+  </section>
+
   <nav class="nav">
     <button type="button" id="back" data-t="nav.back"></button>
     <button type="button" id="next" class="primary" data-t="nav.next"></button>
@@ -160,7 +199,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
-  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a class="openCheck" href="#check" data-t="foot.check"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a></p>
+  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a class="openCheck" href="#check" data-t="foot.check"></a> · <a class="openHide" href="#hide" data-t="hide.foot"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a></p>
   <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="foot.share"></a> · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
 </footer>
 <script src="/assets/app.js"></script>
@@ -188,7 +227,7 @@ h2{margin-top:0}.note{color:var(--muted);font-size:.92rem}
 .row{display:flex;gap:8px}.row input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-family:ui-monospace,monospace}
 button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:1rem;text-decoration:none;display:inline-block}
 .primary,.btn{background:var(--accent);border-color:var(--accent);color:#fff}
-.nav{display:flex;justify-content:space-between;margin-top:14px}
+.nav{display:flex;justify-content:space-between;margin-top:14px}.nav #next{margin-left:auto}
 #status.err,#keyStatus.err{color:#c62828}
 #keyStatus.ok{color:#2e7d32}
 .formhelp{margin:.5rem 0 1rem}.formhelp summary{cursor:pointer;font-weight:600}
@@ -209,6 +248,11 @@ header nav.lang a{margin:0 2px}
 .checklist{list-style:none;padding:0;margin:1rem 0}.checklist li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .checklist label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.checklist input{margin-top:.3rem;flex:none;width:18px;height:18px}
 .checklist li:has(input:checked){border-color:#2e7d32}.checklist li:has(input:checked) span{color:var(--muted)}
+.notify{margin-top:20px;padding:16px 18px;border:2px solid var(--accent);border-radius:14px}.notify h3{margin:0 0 .4rem;font-size:1.2rem}
+.notify .row input{font-family:inherit}.nConsentL{display:flex;gap:8px;align-items:flex-start;margin:.6rem 0;cursor:pointer}.nConsentL input{margin-top:.3rem}
+.nStatus.ok{color:#2e7d32;font-weight:600}.nStatus.err,#hideStatus.err{color:#c62828}
+.hlist{list-style:none;padding:0;margin:.6rem 0 1rem}.hlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
+.hlist li button{padding:6px 12px;font-size:.9rem;flex:none}.hlist .meta{color:var(--muted);font-size:.85rem}
 .donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
 `;
 
@@ -274,6 +318,35 @@ export const APP_JS = String.raw`
       'next.pin': 'Pon PIN o contraseña a los perfiles de adultos para que no puedan cambiarse.',
       'next.tmdb': 'Nuvio (TV, computador y celular): en el perfil infantil apaga "Enriquecimiento TMDB" (si no, el reparto y "Más como esto" muestran títulos sin filtrar) y reinicia la app por completo.',
       'next.stremio': 'En Stremio, Cinemeta no se puede desinstalar, pero en el perfil infantil puedes apagar sus filas y su búsqueda en Configuración de contenido. La guía explica cómo.',
+      'notify.title': '📬 ¿Te avisamos de las novedades?',
+      'notify.p': 'Déjanos tu correo y te escribimos cuando haya una actualización de Kids+ o algo que debas cambiar en tu app. Es opcional, sin publicidad, y te das de baja con un clic.',
+      'notify.label': 'tu@correo.com',
+      'notify.consent': 'Acepto recibir correos de Kids+ sobre actualizaciones.',
+      'notify.btn': 'Avisarme',
+      'notify.ok': '¡Listo! Te avisaremos cuando haya novedades.',
+      'notify.bad': 'Revisa el correo: parece incompleto.',
+      'notify.needConsent': 'Marca la casilla para aceptar los correos.',
+      'notify.privacy': 'Guardamos solo tu correo, el idioma y la fecha. Solo lo usamos para estos avisos y nunca lo vendemos ni lo cedemos.',
+      'hide.title': 'Ocultar títulos para tu familia',
+      'hide.intro': 'Si un título pasa el filtro pero no quieres que tus hijos lo vean, ocúltalo aquí. Solo afecta a tu instalación (tu enlace), no a otras familias. Si algo no es apto para nadie, usa mejor "Reportar un título".',
+      'hide.linkLabel': 'Pega tu enlace de instalación de Kids+ (el largo o el corto):',
+      'hide.open': 'Abrir',
+      'hide.linkBad': 'No reconocemos ese enlace. Cópialo completo desde la app o desde donde lo guardaste.',
+      'hide.listTitle': 'Títulos ocultos',
+      'hide.none': 'Todavía no ocultaste ningún título.',
+      'hide.searchLabel': 'Busca el título que quieres ocultar:',
+      'hide.search': 'Buscar',
+      'hide.noResults': 'No encontramos ese título entre lo que tus hijos pueden ver.',
+      'hide.hide': 'Ocultar',
+      'hide.show': 'Mostrar de nuevo',
+      'hide.movie': 'Película',
+      'hide.series': 'Serie',
+      'hide.note': 'El título deja de aparecer en las filas, en la búsqueda y en su ficha. Puede tardar unos minutos; si sigue apareciendo, cierra y abre la app. Si creas un enlace nuevo, la lista empieza vacía.',
+      'hide.privacy': 'Guardamos solo los títulos ocultos, asociados a una huella de tu enlace (no al enlace en sí).',
+      'hide.foot': 'Ocultar títulos',
+      'hide.here': 'Ya tienes Kids+ instalado con este enlace. Desde aquí puedes ocultar títulos para tu familia o revisar el perfil infantil.',
+      'hide.manage': 'Ocultar títulos',
+      'proof.removed': '{r} títulos retirados para todos gracias a reportes de padres.',
       'chk.title': 'Revisa que el perfil infantil esté bien cerrado',
       'chk.intro': 'Kids+ filtra sus propias filas y su búsqueda, pero no lo que muestran otros addons ni la app. Marca cada paso cuando lo tengas listo. Lo que marques se guarda solo en este navegador.',
       'chk.app': '¿Dónde lo ven los niños?',
@@ -371,6 +444,35 @@ export const APP_JS = String.raw`
       'next.pin': 'Put a PIN or password on adult profiles so kids cannot switch to them.',
       'next.tmdb': 'Nuvio (TV, computer and phone): on the kids profile turn off "TMDB enrichment" (otherwise cast pages and "More like this" show unfiltered titles) and fully restart the app.',
       'next.stremio': 'In Stremio, Cinemeta cannot be uninstalled, but on the kids profile you can turn off its rows and search in Content settings. The guide explains how.',
+      'notify.title': '📬 Want to hear about updates?',
+      'notify.p': 'Leave your e-mail and we will write when there is a Kids+ update or something you need to change in your app. Optional, no ads, and you can leave with one click.',
+      'notify.label': 'you@email.com',
+      'notify.consent': 'I agree to receive e-mails from Kids+ about updates.',
+      'notify.btn': 'Notify me',
+      'notify.ok': 'Done! We will let you know when there is news.',
+      'notify.bad': 'Check the e-mail address: it looks incomplete.',
+      'notify.needConsent': 'Tick the box to agree to the e-mails.',
+      'notify.privacy': 'We keep only your e-mail, the language and the date. We use it only for these notices and never sell or share it.',
+      'hide.title': 'Hide titles for your family',
+      'hide.intro': 'If a title passes the filter but you do not want your kids to watch it, hide it here. It only affects your install (your link), not other families. If something is not right for anyone, use "Report a title" instead.',
+      'hide.linkLabel': 'Paste your Kids+ install link (long or short):',
+      'hide.open': 'Open',
+      'hide.linkBad': 'We do not recognise that link. Copy it in full from the app or from where you saved it.',
+      'hide.listTitle': 'Hidden titles',
+      'hide.none': 'You have not hidden any title yet.',
+      'hide.searchLabel': 'Search for the title you want to hide:',
+      'hide.search': 'Search',
+      'hide.noResults': 'We could not find that title among what your kids can see.',
+      'hide.hide': 'Hide',
+      'hide.show': 'Show again',
+      'hide.movie': 'Movie',
+      'hide.series': 'Series',
+      'hide.note': 'The title stops showing in rows, in search and on its page. It can take a few minutes; if it still shows, close and reopen the app. If you create a new link, the list starts empty.',
+      'hide.privacy': 'We keep only the hidden titles, tied to a fingerprint of your link (not the link itself).',
+      'hide.foot': 'Hide titles',
+      'hide.here': 'You already have Kids+ installed with this link. From here you can hide titles for your family or check the kids profile.',
+      'hide.manage': 'Hide titles',
+      'proof.removed': '{r} titles removed for everyone thanks to parents\' reports.',
       'chk.title': 'Check that the kids profile is locked down',
       'chk.intro': 'Kids+ filters its own rows and search, but not what other addons or the app show. Tick each step once it is done. Your ticks are saved only in this browser.',
       'chk.app': 'Where do the kids watch?',
@@ -468,6 +570,35 @@ export const APP_JS = String.raw`
       'next.pin': 'Coloque PIN ou senha nos perfis de adultos para que as crianças não possam trocar.',
       'next.tmdb': 'Nuvio (TV, computador e celular): no perfil infantil desligue "Enriquecimento TMDB" (senão o elenco e "Mais como este" mostram títulos sem filtro) e reinicie o app por completo.',
       'next.stremio': 'No Stremio, o Cinemeta não pode ser desinstalado, mas no perfil infantil você pode desligar as fileiras e a busca dele em Configurações de conteúdo. O guia explica como.',
+      'notify.title': '📬 Quer saber das novidades?',
+      'notify.p': 'Deixe seu e-mail e escrevemos quando houver uma atualização do Kids+ ou algo que você precise mudar no app. É opcional, sem publicidade, e você cancela com um clique.',
+      'notify.label': 'voce@email.com',
+      'notify.consent': 'Aceito receber e-mails do Kids+ sobre atualizações.',
+      'notify.btn': 'Avise-me',
+      'notify.ok': 'Pronto! Vamos avisar quando houver novidades.',
+      'notify.bad': 'Confira o e-mail: parece incompleto.',
+      'notify.needConsent': 'Marque a caixa para aceitar os e-mails.',
+      'notify.privacy': 'Guardamos só seu e-mail, o idioma e a data. Usamos apenas para estes avisos e nunca vendemos nem cedemos.',
+      'hide.title': 'Ocultar títulos para sua família',
+      'hide.intro': 'Se um título passa pelo filtro mas você não quer que seus filhos assistam, oculte aqui. Só afeta a sua instalação (seu link), não outras famílias. Se algo não serve para ninguém, use "Denunciar um título".',
+      'hide.linkLabel': 'Cole seu link de instalação do Kids+ (o longo ou o curto):',
+      'hide.open': 'Abrir',
+      'hide.linkBad': 'Não reconhecemos esse link. Copie-o completo do app ou de onde você o guardou.',
+      'hide.listTitle': 'Títulos ocultos',
+      'hide.none': 'Você ainda não ocultou nenhum título.',
+      'hide.searchLabel': 'Busque o título que quer ocultar:',
+      'hide.search': 'Buscar',
+      'hide.noResults': 'Não encontramos esse título entre o que seus filhos podem ver.',
+      'hide.hide': 'Ocultar',
+      'hide.show': 'Mostrar de novo',
+      'hide.movie': 'Filme',
+      'hide.series': 'Série',
+      'hide.note': 'O título deixa de aparecer nas fileiras, na busca e na página dele. Pode levar alguns minutos; se continuar aparecendo, feche e abra o app. Se você criar um link novo, a lista começa vazia.',
+      'hide.privacy': 'Guardamos só os títulos ocultos, associados a uma impressão digital do seu link (não ao link em si).',
+      'hide.foot': 'Ocultar títulos',
+      'hide.here': 'Você já tem o Kids+ instalado com este link. Daqui você pode ocultar títulos para sua família ou conferir o perfil infantil.',
+      'hide.manage': 'Ocultar títulos',
+      'proof.removed': '{r} títulos retirados para todos graças a denúncias de pais.',
       'chk.title': 'Confira se o perfil infantil está bem fechado',
       'chk.intro': 'O Kids+ filtra as próprias fileiras e a busca, mas não o que outros addons ou o app mostram. Marque cada passo quando estiver pronto. O que você marcar fica salvo só neste navegador.',
       'chk.app': 'Onde as crianças assistem?',
@@ -565,6 +696,35 @@ export const APP_JS = String.raw`
       'next.pin': 'Mettez un code PIN ou un mot de passe sur les profils adultes pour que les enfants ne puissent pas changer.',
       'next.tmdb': 'Nuvio (TV, ordinateur et téléphone) : dans le profil enfant, désactivez « Enrichissement TMDB » (sinon la distribution et « Plus comme ça » montrent des titres non filtrés) et redémarrez complètement l’app.',
       'next.stremio': 'Dans Stremio, Cinemeta ne peut pas être désinstallé, mais dans le profil enfant vous pouvez désactiver ses rangées et sa recherche dans les paramètres de contenu. Le guide explique comment.',
+      'notify.title': '📬 Être prévenu des nouveautés ?',
+      'notify.p': 'Laissez votre e-mail et nous vous écrirons lors d’une mise à jour de Kids+ ou si vous devez changer quelque chose dans votre application. Facultatif, sans publicité, désinscription en un clic.',
+      'notify.label': 'vous@email.com',
+      'notify.consent': 'J’accepte de recevoir des e-mails de Kids+ sur les mises à jour.',
+      'notify.btn': 'Me prévenir',
+      'notify.ok': 'C’est fait ! Nous vous préviendrons des nouveautés.',
+      'notify.bad': 'Vérifiez l’adresse : elle semble incomplète.',
+      'notify.needConsent': 'Cochez la case pour accepter les e-mails.',
+      'notify.privacy': 'Nous gardons seulement votre e-mail, la langue et la date. Il ne sert qu’à ces annonces et n’est jamais vendu ni cédé.',
+      'hide.title': 'Masquer des titres pour votre famille',
+      'hide.intro': 'Si un titre passe le filtre mais que vous ne voulez pas que vos enfants le regardent, masquez-le ici. Cela ne concerne que votre installation (votre lien), pas les autres familles. Si un titre ne convient à personne, utilisez plutôt « Signaler un titre ».',
+      'hide.linkLabel': 'Collez votre lien d’installation Kids+ (long ou court) :',
+      'hide.open': 'Ouvrir',
+      'hide.linkBad': 'Nous ne reconnaissons pas ce lien. Copiez-le en entier depuis l’application ou là où vous l’avez gardé.',
+      'hide.listTitle': 'Titres masqués',
+      'hide.none': 'Vous n’avez encore masqué aucun titre.',
+      'hide.searchLabel': 'Cherchez le titre à masquer :',
+      'hide.search': 'Chercher',
+      'hide.noResults': 'Nous ne trouvons pas ce titre parmi ce que vos enfants peuvent voir.',
+      'hide.hide': 'Masquer',
+      'hide.show': 'Afficher à nouveau',
+      'hide.movie': 'Film',
+      'hide.series': 'Série',
+      'hide.note': 'Le titre disparaît des rangées, de la recherche et de sa fiche. Cela peut prendre quelques minutes ; s’il apparaît encore, fermez et rouvrez l’application. Avec un nouveau lien, la liste repart de zéro.',
+      'hide.privacy': 'Nous gardons seulement les titres masqués, liés à une empreinte de votre lien (pas au lien lui-même).',
+      'hide.foot': 'Masquer des titres',
+      'hide.here': 'Kids+ est déjà installé avec ce lien. Ici, vous pouvez masquer des titres pour votre famille ou vérifier le profil enfant.',
+      'hide.manage': 'Masquer des titres',
+      'proof.removed': '{r} titres retirés pour tous grâce aux signalements des parents.',
       'chk.title': 'Vérifiez que le profil enfant est bien verrouillé',
       'chk.intro': 'Kids+ filtre ses propres rangées et sa recherche, mais pas ce qu\'affichent les autres addons ou l\'application. Cochez chaque étape une fois faite. Vos cases sont enregistrées uniquement dans ce navigateur.',
       'chk.app': 'Où les enfants regardent-ils ?',
@@ -618,6 +778,10 @@ export const APP_JS = String.raw`
   var step = 1;
   var LAST = 5; // step 6 is the profile checklist, after the link (or opened directly from #check)
   var CHECK = 6;
+  var HIDE = 7; // hidden titles for this family's link
+  // Opened from the app's Configure button, the page path carries the family's link: /<link>/configure or /i/<code>/configure.
+  var pm = location.pathname.match(/^\/(i\/[a-z0-9]{8}|[\w-]{20,2048})\/configure$/);
+  var LINK = pm ? pm[1] : '';
   var chk = { app: 'both', done: {} };
   try { var saved = JSON.parse(localStorage.getItem('kidsplus-check') || 'null'); if (saved && saved.done) chk = saved; } catch (e) {}
   var $ = function (s) { return document.querySelector(s); };
@@ -634,14 +798,21 @@ export const APP_JS = String.raw`
     $$('[data-dot]').forEach(function (d) { d.classList.toggle('on', Number(d.getAttribute('data-dot')) <= step); });
     $('#back').hidden = step === 1;
     var ready = !$('#result').hidden;
-    $('#next').hidden = step === CHECK;
+    $('#next').hidden = step === CHECK || step === HIDE;
+    $('#haveLink').hidden = !LINK;
+    $('#hideLinkBox').hidden = !!LINK && !$('#hideMain').hidden;
+    $$('[data-ph]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-ph')); el.setAttribute('aria-label', t(el.getAttribute('data-ph'))); });
     $('#next').textContent = step === 4 ? t('nav.create') : (step === LAST ? (ready ? t('nav.check') : t('nav.restart')) : t('nav.next'));
     renderCheck();
     var wa = 'https://wa.me/?text=' + encodeURIComponent(t('share.text') + ' ' + WA_URL);
     $$('.shareWa').forEach(function (a) { a.href = wa; });
     $$('.guideLink').forEach(function (a) { a.href = GUIDES[lang]; });
     $('#reportLink').href = '/report?l=' + lang;
-    if (families && families.families) { $('#proof').textContent = t('proof').replace('{n}', families.families).replace('{c}', families.countries); $('#proof').hidden = false; }
+    if (families && (families.families || families.removed)) {
+      var pr = families.families ? t('proof').replace('{n}', families.families).replace('{c}', families.countries) : '';
+      if (families.removed) pr = (pr ? pr + ' ' : '') + t('proof.removed').replace('{r}', families.removed);
+      $('#proof').textContent = pr; $('#proof').hidden = false;
+    }
     $('#toggleKey').textContent = $('#key').type === 'password' ? t('s2.show') : t('s2.hide');
     var tl = document.querySelector('input[name=tlang]:checked');
     if (!tl) { var def = document.querySelector('input[name=tlang][value="' + DEFAULT_TLANG[lang] + '"]'); if (def) def.checked = true; }
@@ -663,6 +834,79 @@ export const APP_JS = String.raw`
     $('#chkProgress').textContent = d === n ? t('chk.done') : t('chk.progress').replace('{d}', d).replace('{n}', n);
   }
   function saveCheck() { try { localStorage.setItem('kidsplus-check', JSON.stringify(chk)); } catch (e) {} }
+
+  // ---- hidden titles (step 7): everything goes only to this same site; the list is drawn with textContent ----
+  function hideStatus(k, cls) { var s = $('#hideStatus'); s.textContent = k ? t(k) : ''; s.className = cls || ''; }
+  function parseLink(v) {
+    var x = String(v || '').trim().replace(/^(https?|stremio):\/\/[^\/]+/, '').match(/^\/(i\/[a-z0-9]{8}|[\w-]{20,2048})(\/.*)?$/);
+    return x ? x[1] : '';
+  }
+  function hideApi(body) {
+    body.link = LINK;
+    return fetch('/api/hidden', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        if (res.j.ok) return res.j;
+        if (res.j.err === 'link') { LINK = pm ? pm[1] : ''; $('#hideMain').hidden = true; hideStatus('hide.linkBad', 'err'); render(); }
+        else hideStatus(res.status === 429 ? 'err.rate' : 'err.generic', 'err');
+        return null;
+      }, function () { hideStatus('err.generic', 'err'); return null; });
+  }
+  function hideRow(name, sub, btnKey, onClick) {
+    var li = document.createElement('li');
+    var span = document.createElement('span');
+    span.textContent = name;
+    if (sub) { var m = document.createElement('span'); m.className = 'meta'; m.textContent = ' · ' + sub; span.appendChild(m); }
+    li.appendChild(span);
+    if (btnKey) { var b = document.createElement('button'); b.type = 'button'; b.textContent = t(btnKey); b.addEventListener('click', function () { b.disabled = true; onClick(); }); li.appendChild(b); }
+    return li;
+  }
+  function drawHidden(items) {
+    var ul = $('#hideList'); ul.textContent = '';
+    if (!items.length) ul.appendChild(hideRow(t('hide.none')));
+    items.forEach(function (x) { ul.appendChild(hideRow(x.name, '', 'hide.show', function () { hideApi({ action: 'remove', id: x.id }).then(function (j) { if (j) drawHidden(j.items); }); })); });
+  }
+  function openHidden() {
+    if (!LINK) { $('#hideMain').hidden = true; render(); return; }
+    hideStatus('');
+    hideApi({ action: 'list' }).then(function (j) { if (!j) return; $('#hideMain').hidden = false; drawHidden(j.items); render(); });
+  }
+  function searchHidden() {
+    var q = $('#hideQ').value.trim();
+    var ul = $('#hideResults'); ul.textContent = '';
+    if (!q) return;
+    hideApi({ action: 'search', q: q }).then(function (j) {
+      if (!j) return;
+      if (!j.results.length) { ul.appendChild(hideRow(t('hide.noResults'))); return; }
+      j.results.forEach(function (x) {
+        var li = hideRow(x.name, [x.year, t(x.type === 'series' ? 'hide.series' : 'hide.movie')].filter(Boolean).join(' · '), 'hide.hide', function () {
+          hideApi({ action: 'add', id: x.id, name: x.name }).then(function (k) { if (k) { drawHidden(k.items); li.remove(); } });
+        });
+        ul.appendChild(li);
+      });
+    });
+  }
+  function goHide() { step = HIDE; render(); window.scrollTo(0, 0); openHidden(); }
+
+  // ---- optional update e-mails ----
+  var emailRe = /^[^\s@<>"',;]{1,64}@[^\s@<>"',;]{1,190}\.[a-z]{2,24}$/i;
+  function setupNotify(box) {
+    var st = box.querySelector('.nStatus');
+    var say = function (k, cls) { st.textContent = t(k); st.className = 'nStatus ' + (cls || ''); };
+    box.querySelector('.nBtn').addEventListener('click', function () {
+      var email = box.querySelector('.nEmail').value.trim();
+      if (!emailRe.test(email)) { say('notify.bad', 'err'); return; }
+      if (!box.querySelector('.nConsent').checked) { say('notify.needConsent', 'err'); return; }
+      var btn = box.querySelector('.nBtn'); btn.disabled = true;
+      fetch('/api/notify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, consent: true, lang: lang }) })
+        .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
+        .then(function (res) {
+          btn.disabled = false;
+          if (res.j.ok) { say('notify.ok', 'ok'); box.querySelector('.nEmail').value = ''; return; }
+          say(res.j.err === 'email' ? 'notify.bad' : (res.status === 429 ? 'err.rate' : 'err.generic'), 'err');
+        }, function () { btn.disabled = false; say('err.generic', 'err'); });
+    });
+  }
 
   function setStatus(msg, isErr) {
     var s = $('#status');
@@ -731,12 +975,22 @@ export const APP_JS = String.raw`
   });
   $('#back').addEventListener('click', function () {
     if (step === CHECK) { step = $('#result').hidden ? 1 : LAST; render(); return; }
+    if (step === HIDE) { step = 1; render(); return; }
     if (step > 1) { step--; $('#result').hidden = true; setStatus('', false); render(); }
   });
   $$('.openCheck').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); step = CHECK; render(); window.scrollTo(0, 0); }); });
   $$('input[name=chkapp]').forEach(function (r) { r.addEventListener('change', function () { chk.app = r.value; saveCheck(); renderCheck(); }); });
   $$('.checklist input').forEach(function (b) { b.addEventListener('change', function () { chk.done[b.getAttribute('data-chk')] = b.checked; saveCheck(); renderCheck(); }); });
   if (location.hash === '#check') step = CHECK;
+  $$('.openHide').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); goHide(); }); });
+  $('#hideOpen').addEventListener('click', function () {
+    var l = parseLink($('#hideLink').value);
+    if (!l) { hideStatus('hide.linkBad', 'err'); return; }
+    LINK = l; $('#hideLink').value = ''; openHidden();
+  });
+  $('#hideSearch').addEventListener('click', searchHidden);
+  $('#hideQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') searchHidden(); });
+  $$('.notify').forEach(setupNotify);
   $('#formUrl').textContent = location.origin;
   fetch('/api/families').then(function (r) { return r.json(); }).then(function (x) { families = x; render(); }).catch(function () {});
   $('#makeShort').addEventListener('click', function () {
@@ -779,5 +1033,6 @@ export const APP_JS = String.raw`
   });
   $$('[data-setlang]').forEach(function (b) { b.addEventListener('click', function () { lang = b.getAttribute('data-setlang'); render(); }); });
   render();
+  if (location.hash === '#hide') goHide();
 })();
 `;
