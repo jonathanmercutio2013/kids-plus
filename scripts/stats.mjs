@@ -110,13 +110,6 @@ try {
   console.log(`\nWeb Analytics: could not read it (${e.message}).`);
 }
 
-// How often TMDB has rating reasons for the title pages built (since 1.10.0; one count per page built, not per view).
-const reasons = await sql(`SELECT blob6 AS found, ${n} FROM kids_plus_usage WHERE blob1 = 'reasons' AND ${since} GROUP BY found`);
-{
-  const yes = Number(reasons.find((r) => r.found === 'yes')?.n || 0), no = Number(reasons.find((r) => r.found === 'no')?.n || 0);
-  console.log(`\nRating reasons shown on title pages built: ${yes} of ${yes + no}${yes + no ? ` (${Math.round((yes / (yes + no)) * 100)}%)` : ''}`);
-}
-
 // Setup funnel (since 1.11.0): how far setup page visits get. Counted from the first funnel mark, so older visits don't skew it.
 const firstMark = await sql(`SELECT min(timestamp) AS t FROM kids_plus_usage WHERE blob1 = 'step' AND ${since}`);
 {

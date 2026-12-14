@@ -4,7 +4,7 @@ import worker, { buildManifest, visitSource } from '../src/index.js';
 import { sealConfig, openConfig, normalizeConfig } from '../src/config.js';
 import { ratingAllowed, genresAllowed, searchCandidate, minAgeOf, countryAges, countryLabels } from '../src/filters.js';
 import { SEASONS, seasonFor, monthDay, currentSeason, bedtime } from '../src/seasons.js';
-import { ratingOf, ratingReasons } from '../src/catalog.js';
+import { ratingOf } from '../src/catalog.js';
 import { BLOCKED } from '../src/blocklist.js';
 
 // ---- test doubles ----
@@ -321,10 +321,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.11.0/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.11.1/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.11.0/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.11.1/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -417,7 +417,6 @@ test('stats: anonymous counters record only event, band, language and country', 
   assert.deepEqual(points, [
     P('configure', '', '', 'direct'), P('manifest', '6', 'es-MX'), P('catalog', '6', 'es-MX'),
     P('search', '6', 'es-MX'), P('meta', '6', 'es-MX'),
-    { indexes: ['reasons'], blobs: ['reasons', '6', 'es-MX', '', '', 'no'], doubles: [1] },
     P('link', '9', 'en-US', 'direct'),
   ]);
   const dump = JSON.stringify(points);
@@ -482,7 +481,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.11.1/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -586,7 +585,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.11.1/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -911,7 +910,7 @@ test('bedtime: at night the seasonal movies row keeps calm titles only and says 
     const q = kw()[0].url.searchParams;
     assert.ok(q.get('without_genres').split(',').includes('12') && q.get('without_genres').split(',').includes('28'));
     assert.equal(q.get('with_runtime.lte'), '100');
-    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season/p/1/christmas/night']);
+    assert.deepEqual(puts, ['/__cache/1.11.1/6/es-MX/season/p/1/christmas/night']);
     assert.equal(res.headers.get('Cache-Control'), 'public, max-age=14400');
   });
 });
@@ -928,12 +927,12 @@ test('bedtime: apps do not keep the row past the switch; daytime and series rows
     assert.deepEqual(metas.map((m) => m.name), ['Snow Elf', 'Moana']);
     assert.ok(!metas[0].description.includes('🌙'));
     assert.equal(kw()[0].url.searchParams.get('with_runtime.lte'), null);
-    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.11.1/6/es-MX/season/p/1/christmas']);
   });
   await withDate('2026-12-09T03:00:00Z', async () => {
     puts = [];
     await get(`/${tok}/catalog/series/kidsplus-season-series-6.json`);
-    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season-tv/p/1/christmas'], 'series row has no bedtime mode');
+    assert.deepEqual(puts, ['/__cache/1.11.1/6/es-MX/season-tv/p/1/christmas'], 'series row has no bedtime mode');
   });
 });
 
@@ -958,38 +957,11 @@ test('setup page: profile checklist (step 6) in four languages, saved only in th
   assert.ok(!/fetch\([^)]*check/.test(js.replace("fetch('/api/check-key'", '')), 'the checklist is never sent anywhere');
 });
 
-// ---- 1.10.0: rating reasons, hidden titles per family, update e-mails, removed-titles count ----
+// ---- 1.10.0: hidden titles per family, update e-mails, removed-titles count ----
 const kvFull = () => { const m = new Map(); return { m, get: async (k) => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); } }; };
 const postJ = (e, path, body, origin = ORIGIN) => worker.fetch(new Request(ORIGIN + path, {
   method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
 }), e, ctx);
-
-test('reasons: rating descriptors from a country that shares the family language, own country first', () => {
-  const d = { release_dates: { results: [
-    { iso_3166_1: 'US', release_dates: [{ certification: 'PG', descriptors: ['Mild Action', 'Rude Humor'] }] },
-    { iso_3166_1: 'BR', release_dates: [{ certification: 'L', descriptors: ['Violência Fantasiosa'] }] },
-    { iso_3166_1: 'MX', release_dates: [{ certification: 'A', descriptors: [] }] },
-  ] } };
-  assert.match(ratingReasons({ lang: 'en-US' }, 'movie', d), /^Content \(.+\): Mild Action, Rude Humor\.$/);
-  assert.match(ratingReasons({ lang: 'pt-BR' }, 'movie', d), /^Motivos \(.+\): Violência Fantasiosa\.$/);
-  assert.equal(ratingReasons({ lang: 'es-MX' }, 'movie', d), '', 'no Spanish-language descriptors, nothing shown');
-  assert.equal(ratingReasons({ lang: 'fr-FR' }, 'movie', { release_dates: { results: [] } }), '');
-  const tv = { content_ratings: { results: [{ iso_3166_1: 'ES', rating: '7', descriptors: ['Violencia', 'Violencia', '<b>x</b>\u0007'] }] } };
-  assert.match(ratingReasons({ lang: 'es-MX' }, 'series', tv), /^Motivos \(.+\): Violencia, <b>x<\/b>\.$/);
-});
-
-test('reasons: shown on the title page after the rating, and counted once per page built', async () => {
-  const points = [];
-  const e = { ...env, STATS: { writeDataPoint: (p) => points.push(p) } };
-  const saved = MOVIES[1].release_dates;
-  MOVIES[1].release_dates = { results: [{ iso_3166_1: 'US', release_dates: [{ certification: 'PG', descriptors: ['Peril'] }] }] };
-  try {
-    const tok = await tokenFor(6, 'en-US');
-    const { meta } = await (await worker.fetch(new Request(`${ORIGIN}/${tok}/meta/movie/tt3521164.json`), e, ctx)).json();
-    assert.match(meta.description, /^Rated PG \(US\), allowed for 6\+\. Content \(.+\): Peril\./);
-    assert.deepEqual(points.filter((p) => p.blobs[0] === 'reasons').map((p) => p.blobs[5]), ['yes']);
-  } finally { MOVIES[1].release_dates = saved; }
-});
 
 test('hidden: a family hides a title for its own link only (rows, search and title page), long or short link', async () => {
   const KIDS_KV = kvFull();

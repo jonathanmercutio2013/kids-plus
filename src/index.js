@@ -11,7 +11,7 @@ import { GUIDE_PAGES, SITEMAP } from './guides.js';
 import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT, unsubscribePage } from './extras.js';
 import { familyId, hiddenList, hiddenIds, saveHidden, cleanName, withoutHidden, MAX_HIDDEN, validEmail, subscribe, unsubscribe, validEmailId } from './family.js';
 
-const VERSION = '1.11.0';
+const VERSION = '1.11.1';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -186,8 +186,6 @@ async function handle(req, env, ctx) {
       const r = await meta(cfg, q.type, q.id);
       body = { meta: r.meta && withReportLink(r.meta, cfg, q.type, url) };
       partial = r.partial;
-      // How often TMDB has rating reasons (counted once per title page built, not per view).
-      if (r.meta) { try { env.STATS?.writeDataPoint({ indexes: ['reasons'], blobs: ['reasons', String(cfg.age), cfg.lang, '', '', r.reasons ? 'yes' : 'no'], doubles: [1] }); } catch { /* never fails */ } }
       maxAge = 24 * 3600;
     } else if (q.kind === 'season') {
       const r = await seasonal(cfg, season, q.page, q.type, !!night?.on);
