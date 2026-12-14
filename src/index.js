@@ -11,7 +11,7 @@ import { GUIDE_PAGES, SITEMAP } from './guides.js';
 import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT, unsubscribePage } from './extras.js';
 import { familyId, hiddenList, hiddenIds, saveHidden, cleanName, withoutHidden, MAX_HIDDEN, validEmail, subscribe, unsubscribe, validEmailId } from './family.js';
 
-const VERSION = '1.10.0';
+const VERSION = '1.11.0';
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -80,6 +80,7 @@ async function handle(req, env, ctx) {
   if (req.method === 'POST' && path === '/api/hidden') return manageHidden(req, env, url);
   if (req.method === 'POST' && path === '/api/notify') return saveNotify(req, env, url);
   if (req.method === 'POST' && path === '/api/unsubscribe') return leaveNotify(req, env, url);
+  if (req.method === 'POST' && path === '/api/step') return saveStep(req, env, url);
   if (req.method !== 'GET' && req.method !== 'HEAD') return json({ err: 'method' }, 405);
 
   // Static pages
@@ -414,6 +415,20 @@ async function manageHidden(req, env, url) {
     return json({ ok: false, err: 'action' }, 400);
   }
   return json({ ok: true, items: list });
+}
+
+// Setup funnel: how far a visit got (step 2-7, a key error, or install/copy/short-link clicks). No link, key or IP is kept.
+export const FUNNEL = ['s2', 's3', 's4', 's5', 's6', 's7', 'keyform', 'keybad', 'install', 'copy', 'short'];
+async function saveStep(req, env, url) {
+  if (req.headers.get('Origin') !== url.origin) return json({ ok: false, err: 'origin' }, 403);
+  if (!(await allowed(env.ADDON_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);
+  const text = await readBody(req, 256);
+  let body;
+  try { body = JSON.parse(text || '{}'); } catch { return json({ ok: false, err: 'json' }, 400); }
+  if (!FUNNEL.includes(body?.s)) return json({ ok: false, err: 'step' }, 400);
+  const country = /^[A-Z]{2}$/.test(req.cf?.country || '') ? req.cf.country : '';
+  try { env.STATS?.writeDataPoint({ indexes: ['step'], blobs: ['step', body.s, pageLang(body.lang), country], doubles: [1] }); } catch { /* never fails */ }
+  return json({ ok: true });
 }
 
 // Optional "tell me about updates" e-mail list (setup page). Saved only with the box ticked.

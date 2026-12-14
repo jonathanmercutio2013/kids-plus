@@ -787,6 +787,13 @@ export const APP_JS = String.raw`
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var keyRe = /^([a-f0-9]{32}|eyJ[\w-]+\.[\w-]+\.[\w-]+)$/i;
+  // Setup funnel: which step a visit reached (step number or button name only). Not sent when reconfiguring.
+  var marked = {};
+  function mark(s) {
+    if (REF === 'reconfigure' || marked[s]) return;
+    marked[s] = 1;
+    try { fetch('/api/step', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: s, lang: lang }) }).catch(function () {}); } catch (e) {}
+  }
 
   function t(k) { return T[lang][k] || k; }
 
@@ -795,6 +802,7 @@ export const APP_JS = String.raw`
     $$('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
     $$('[data-setlang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-setlang') === lang)); });
     $$('section[data-step]').forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== step; });
+    if (step > 1) mark('s' + step);
     $$('[data-dot]').forEach(function (d) { d.classList.toggle('on', Number(d.getAttribute('data-dot')) <= step); });
     $('#back').hidden = step === 1;
     var ready = !$('#result').hidden;
@@ -929,7 +937,7 @@ export const APP_JS = String.raw`
   var checking = false;
   function checkKey() {
     var key = $('#key').value.trim();
-    if (!keyRe.test(key)) { keyStatus('err.key', 'err'); $('#key').focus(); return; }
+    if (!keyRe.test(key)) { mark('keyform'); keyStatus('err.key', 'err'); $('#key').focus(); return; }
     if (checking) return;
     checking = true;
     keyStatus('s2.checking');
@@ -938,7 +946,7 @@ export const APP_JS = String.raw`
       .then(function (res) {
         checking = false;
         if (res.j.ok) { keyStatus('s2.ok', 'ok'); step++; render(); return; }
-        if (res.j.err === 'key-rejected' || res.j.err === 'key') { keyStatus('err.key-rejected', 'err'); return; }
+        if (res.j.err === 'key-rejected' || res.j.err === 'key') { mark('keybad'); keyStatus('err.key-rejected', 'err'); return; }
         if (res.status === 429) { keyStatus('err.rate', 'err'); return; }
         keyStatus(''); step++; render(); // TMDB unreachable: the key is checked again when the link is made
       })
@@ -994,6 +1002,7 @@ export const APP_JS = String.raw`
   $('#formUrl').textContent = location.origin;
   fetch('/api/families').then(function (r) { return r.json(); }).then(function (x) { families = x; render(); }).catch(function () {});
   $('#makeShort').addEventListener('click', function () {
+    mark('short');
     $('#makeShort').disabled = true;
     fetch('/api/short', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ manifestUrl: $('#manifest').value }) })
       .then(function (r) { return r.json(); })
@@ -1024,7 +1033,9 @@ export const APP_JS = String.raw`
   });
   $('#key').addEventListener('input', function () { keyStatus(''); });
   $('#toggleKey').addEventListener('click', function () { var k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; render(); });
+  $('#installStremio').addEventListener('click', function () { mark('install'); });
   $('#copy').addEventListener('click', function () {
+    mark('copy');
     var v = $('#manifest').value;
     (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(function () {
       $('#copy').textContent = t('s5.copied');

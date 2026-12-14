@@ -41,6 +41,9 @@ let puts = [];
 // What discover returns when a seasonal keyword filter is sent (empty unless a test sets it), and whether it fails.
 let seasonItems = [];
 let seasonFails = false;
+// What discover returns for the "new releases" window (release_date.gte / first_air_date.gte), and whether it fails.
+let newItems = { movie: [], tv: [] };
+let newFails = false;
 // Big lists: discover returns 20 regular and 30 seasonal PG titles (ids 100+ and 200+), to check page size and subrequests.
 let big = false;
 const bigMovie = (id) => ({ id, title: 'Film ' + id, genres: [{ id: 16 }], release_dates: R('PG'), external_ids: { imdb_id: 'tt9' + String(id).padStart(6, '0') } });
@@ -58,6 +61,11 @@ globalThis.fetch = async (input, init = {}) => {
   const idm = p.match(/^(movie|tv)\/(\d+)$/);
   if (idm && failIds.has(Number(idm[2]))) return respond({}, 500);
   if (p === 'configuration') return respond({ images: {} });
+  const fresh = u.searchParams.get('release_date.gte') || u.searchParams.get('first_air_date.gte');
+  if (fresh && p.startsWith('discover/')) {
+    if (newFails) return respond({}, 500);
+    return respond({ results: newItems[p === 'discover/tv' ? 'tv' : 'movie'] });
+  }
   if (p === 'discover/movie' && u.searchParams.get('with_keywords')) {
     if (seasonFails) return respond({}, 500);
     return respond({ results: big ? Array.from({ length: 30 }, (_, k) => ({ id: 200 + k, title: 'Film', genre_ids: [16] })) : seasonItems });
@@ -313,10 +321,10 @@ test('intl: one country alone only matters in "strict"', async () => {
 test('intl: each choice has its own shared cache, so families never get another filter\'s list', async () => {
   const tok = await sealConfig(SECRET, { age: 9, lang: 'es-MX', key: V3, intl: 'two' });
   await get(`/${tok}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.10.0/9-two/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.length && puts.every((p) => p.startsWith('/__cache/1.11.0/9-two/es-MX/')), JSON.stringify(puts));
   puts = [];
   await get(`/${await tokenFor(9)}/catalog/series/kidsplus-series-9.json`);
-  assert.ok(puts.every((p) => p.startsWith('/__cache/1.10.0/9/es-MX/')), JSON.stringify(puts));
+  assert.ok(puts.every((p) => p.startsWith('/__cache/1.11.0/9/es-MX/')), JSON.stringify(puts));
 });
 
 // ---- security review fixes ----
@@ -474,7 +482,7 @@ test('seasons: the "Seasonal movies" row shows Christmas titles in December, che
     assert.equal(k[0].url.searchParams.get('with_keywords'), '207317|5570|260365');
     assert.equal(k[0].url.searchParams.get('certification'), 'G|PG', 'the band rules apply to the seasonal row');
     assert.match(k[0].url.searchParams.get('without_genres'), /27/);
-    assert.deepEqual(puts, ['/__cache/1.10.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season/p/1/christmas']);
   });
 });
 
@@ -578,7 +586,7 @@ test('seasons: the "Seasonal series" row shows the theme\'s series, checked like
     const d = calls.find((c) => c.url.pathname === '/3/discover/tv').url.searchParams;
     assert.equal(d.get('with_keywords'), '207317|5570|260365');
     assert.equal(d.get('without_keywords'), null);
-    assert.deepEqual(puts, ['/__cache/1.10.0/6/es-MX/season-tv/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season-tv/p/1/christmas']);
     calls = [];
     const other = await (await get(`/${tok}/catalog/series/kidsplus-season-series-12.json`)).json();
     assert.deepEqual(other.metas, []);
@@ -903,7 +911,7 @@ test('bedtime: at night the seasonal movies row keeps calm titles only and says 
     const q = kw()[0].url.searchParams;
     assert.ok(q.get('without_genres').split(',').includes('12') && q.get('without_genres').split(',').includes('28'));
     assert.equal(q.get('with_runtime.lte'), '100');
-    assert.deepEqual(puts, ['/__cache/1.10.0/6/es-MX/season/p/1/christmas/night']);
+    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season/p/1/christmas/night']);
     assert.equal(res.headers.get('Cache-Control'), 'public, max-age=14400');
   });
 });
@@ -920,12 +928,12 @@ test('bedtime: apps do not keep the row past the switch; daytime and series rows
     assert.deepEqual(metas.map((m) => m.name), ['Snow Elf', 'Moana']);
     assert.ok(!metas[0].description.includes('🌙'));
     assert.equal(kw()[0].url.searchParams.get('with_runtime.lte'), null);
-    assert.deepEqual(puts, ['/__cache/1.10.0/6/es-MX/season/p/1/christmas']);
+    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season/p/1/christmas']);
   });
   await withDate('2026-12-09T03:00:00Z', async () => {
     puts = [];
     await get(`/${tok}/catalog/series/kidsplus-season-series-6.json`);
-    assert.deepEqual(puts, ['/__cache/1.10.0/6/es-MX/season-tv/p/1/christmas'], 'series row has no bedtime mode');
+    assert.deepEqual(puts, ['/__cache/1.11.0/6/es-MX/season-tv/p/1/christmas'], 'series row has no bedtime mode');
   });
 });
 
@@ -1072,4 +1080,67 @@ test('setup page: update e-mail box (step 1 and 5), hidden titles (step 7), open
   const short = await worker.fetch(new Request(`${ORIGIN}/i/abcdefgh/configure`), { ...env, KIDS_KV }, ctx);
   assert.equal(short.status, 200);
   assert.ok((await short.text()).includes('id="haveLink"'));
+});
+
+test('new releases: up to 6 recent titles lead page 1 of the Movies and Series rows, labeled, without repeats', async () => {
+  const tok = await tokenFor(6, 'es-MX');
+  try {
+    newItems = { movie: [{ id: 1, title: 'Moana', genre_ids: [16], vote_count: 40 }, { id: 2, title: 'Deadpool', genre_ids: [28, 27], vote_count: 40 }], tv: [{ id: 4, name: 'Bluey', genre_ids: [16, 10762], vote_count: 30 }] };
+    calls = []; puts = [];
+    await withDate('2026-06-15T15:00:00Z', async () => {
+      const { metas } = await (await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`)).json();
+      assert.deepEqual(metas.map((m) => m.id), ['tt3521164'], 'shown once, first; the R title is still dropped');
+      assert.match(metas[0].description, /^🆕 Estreno\. Clasificación /);
+      const d = calls.find((c) => c.url.searchParams.get('release_date.gte')).url.searchParams;
+      assert.equal(d.get('release_date.gte'), '2026-02-15');
+      assert.equal(d.get('release_date.lte'), '2026-06-15');
+      assert.equal(d.get('with_release_type'), '4|5', 'out at home, not only in cinemas');
+      assert.equal(d.get('certification'), 'G|PG', 'same band filter');
+      assert.equal(d.get('vote_count.gte'), '10');
+      assert.equal(puts.length, 1, 'cached like the usual row');
+      const tv = await (await get(`/${tok}/catalog/series/kidsplus-series-6.json`)).json();
+      assert.equal(tv.metas[0].name, 'Bluey');
+      assert.match(tv.metas[0].description, /^🆕 Estreno\./);
+      assert.equal(tv.metas.filter((m) => m.name === 'Bluey').length, 1);
+      const t = calls.find((c) => c.url.searchParams.get('first_air_date.gte')).url.searchParams;
+      assert.equal(t.get('with_release_type'), null);
+      calls = [];
+      await get(`/${tok}/catalog/movie/kidsplus-movies-6/skip=20.json`);
+      await get(`/${tok}/catalog/movie/kidsplus-movies-6/genre=Comedia.json`);
+      await get(`/${tok}/catalog/movie/kidsplus-movies-6/search=moana.json`);
+      assert.ok(calls.every((c) => !c.url.searchParams.get('release_date.gte')), 'only page 1 without a genre');
+    });
+  } finally {
+    newItems = { movie: [], tv: [] };
+  }
+});
+
+test('new releases: if that lookup fails, the usual row still shows and is not cached', async () => {
+  const tok = await tokenFor(6, 'en-US');
+  try {
+    newFails = true; puts = [];
+    const r = await get(`/${tok}/catalog/movie/kidsplus-movies-6.json`);
+    assert.equal(r.status, 200);
+    const { metas } = await r.json();
+    assert.deepEqual(metas.map((m) => m.id), ['tt3521164']);
+    assert.ok(!/New/.test(metas[0].description || ''));
+    assert.equal(puts.length, 0);
+  } finally {
+    newFails = false;
+  }
+});
+
+test('funnel: the setup page reports steps reached; the server keeps only the step name, language and country', async () => {
+  const js = await (await get('/assets/app.js')).text();
+  assert.ok(js.includes("fetch('/api/step'"));
+  assert.ok(js.includes("REF === 'reconfigure'"), 'not sent when reconfiguring from the app');
+  for (const k of ['keybad', 'keyform', 'install', 'copy', 'short']) assert.ok(js.includes(`mark('${k}')`), k);
+  const points = [];
+  const env2 = { ...env, STATS: { writeDataPoint: (x) => points.push(x) } };
+  const send = (body, origin = ORIGIN) => worker.fetch(new Request(`${ORIGIN}/api/step`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), env2, ctx);
+  assert.equal((await send({ s: 's3', lang: 'es' })).status, 200);
+  assert.deepEqual(points[0].blobs, ['step', 's3', 'es', '']);
+  assert.equal((await send({ s: 'evil' })).status, 400);
+  assert.equal((await send({ s: 's2' }, 'https://evil.example')).status, 403);
+  assert.equal(points.length, 1);
 });

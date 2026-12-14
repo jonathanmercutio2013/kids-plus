@@ -156,9 +156,9 @@ const describe = (prefix, overview) => [prefix, overview].filter(Boolean).join('
 
 // Every listed title is checked individually (full rating + genres), never trusting TMDB's discover filter alone.
 // `partial` is true when some lookups failed, so the caller does not cache an incomplete list.
-async function checkedPreviews(cfg, type, items, season, calm = false) {
+async function checkedPreviews(cfg, type, items, season, calm = false, label = '') {
   let partial = false;
-  const seasonNote = season ? `${calm ? `${BEDTIME_LABEL[ui(cfg.lang)]} · ` : ''}${season.name[ui(cfg.lang)]}.` : '';
+  const seasonNote = label || (season ? `${calm ? `${BEDTIME_LABEL[ui(cfg.lang)]} · ` : ''}${season.name[ui(cfg.lang)]}.` : '');
   const metas = await Promise.all(items.map(async (i) => {
     try {
       const d = await details(cfg, type, i.id, false);
@@ -175,14 +175,19 @@ export function genreId(lang, type, genre) {
   return genre && Object.hasOwn(map, genre) ? map[genre] : undefined;
 }
 
-function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords, calm = false } = {}) {
+function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords, calm = false, fresh } = {}) {
   const t = tmdbType(type);
+  const date = t === 'movie' ? 'release_date' : 'first_air_date';
   return tmdbFetch(cfg.key, `discover/${t}`, {
     certification_country: 'US', // pre-filter only; each title is re-checked below
     certification: CERTS[cfg.age][t].join('|'),
     include_adult: false,
     sort_by: 'popularity.desc',
-    'vote_count.gte': t === 'movie' ? 50 : 20,
+    'vote_count.gte': fresh ? (t === 'movie' ? 10 : 5) : (t === 'movie' ? 50 : 20),
+    // New releases: out at home (digital or disc) for movies, first aired for series, within the window.
+    [`${date}.gte`]: fresh ? fresh.from : undefined,
+    [`${date}.lte`]: fresh ? fresh.to : undefined,
+    with_release_type: fresh && t === 'movie' ? '4|5' : undefined,
     with_genres: genreId(cfg.lang, type, genre) || DEFAULT_GENRES[cfg.age][t] || undefined,
     without_genres: [...BLOCKED_GENRES[cfg.age][t], ...(calm ? CALM_EXCLUDED_MOVIE_GENRES : [])].join(','),
     'with_runtime.lte': calm ? CALM_MAX_RUNTIME : undefined,
@@ -195,11 +200,36 @@ function discoverPage(cfg, type, { page = 1, genre, keywords, withoutKeywords, c
 
 const usable = (cfg, type) => (i) => !i.adult && genresAllowed(cfg.age, type, i.genre_ids);
 
+// "New" titles at the front of page 1 of the Movies / Series rows (no genre picked): released recently, same checks.
+export const NEW_LABEL = { es: '🆕 Estreno.', en: '🆕 New.', pt: '🆕 Lançamento.', fr: '🆕 Nouveauté.' };
+export const NEW_COUNT = 6;
+export const NEW_DAYS = 120;
+export function newWindow(now = new Date()) {
+  const d = (x) => x.toISOString().slice(0, 10);
+  return { from: d(new Date(now.getTime() - NEW_DAYS * 86400000)), to: d(now) };
+}
+async function newReleases(cfg, type, withoutKeywords) {
+  try {
+    const data = await discoverPage(cfg, type, { withoutKeywords, fresh: newWindow() });
+    const r = await checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)), null, false, NEW_LABEL[ui(cfg.lang)]);
+    return { metas: r.metas.slice(0, NEW_COUNT), partial: r.partial };
+  } catch (e) {
+    if (e instanceof TmdbError && [401, 403, 429].includes(e.status)) throw e;
+    return { metas: [], partial: true }; // the usual list still shows; not cached
+  }
+}
+
 // While a season lasts, its titles live in the seasonal rows only: the "Movies" and "Series" rows leave them out.
 export async function discover(cfg, type, { page = 1, genre, season } = {}) {
   const withoutKeywords = season ? season.keywords : undefined;
-  const data = await discoverPage(cfg, type, { page, genre, withoutKeywords });
-  return checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
+  const [data, fresh] = await Promise.all([
+    discoverPage(cfg, type, { page, genre, withoutKeywords }),
+    page === 1 && !genre ? newReleases(cfg, type, withoutKeywords) : null,
+  ]);
+  const r = await checkedPreviews(cfg, type, (data.results || []).slice(0, PAGE_SIZE).filter(usable(cfg, type)));
+  if (!fresh) return r;
+  const ids = new Set(fresh.metas.map((m) => m.id));
+  return { metas: [...fresh.metas, ...r.metas.filter((m) => !ids.has(m.id))], partial: r.partial || fresh.partial };
 }
 
 /** The "Seasonal movies" / "Seasonal series" rows: titles on the current theme, same band rules, most popular first.

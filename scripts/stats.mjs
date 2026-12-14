@@ -117,6 +117,35 @@ const reasons = await sql(`SELECT blob6 AS found, ${n} FROM kids_plus_usage WHER
   console.log(`\nRating reasons shown on title pages built: ${yes} of ${yes + no}${yes + no ? ` (${Math.round((yes / (yes + no)) * 100)}%)` : ''}`);
 }
 
+// Setup funnel (since 1.11.0): how far setup page visits get. Counted from the first funnel mark, so older visits don't skew it.
+const firstMark = await sql(`SELECT min(timestamp) AS t FROM kids_plus_usage WHERE blob1 = 'step' AND ${since}`);
+{
+  const t0 = firstMark[0]?.t;
+  console.log('\nSetup funnel (new visits, not reconfigure)');
+  if (!t0 || t0.startsWith('1970')) console.log('  (no data yet)');
+  else {
+    const from = `timestamp >= toDateTime('${t0.replace('T', ' ').replace('Z', '').slice(0, 19)}')`;
+    const steps = await sql(`SELECT blob2 AS s, ${n} FROM kids_plus_usage WHERE blob1 = 'step' AND ${from} GROUP BY s`);
+    const base = await sql(`SELECT blob1 AS e, ${n} FROM kids_plus_usage WHERE blob1 IN ('configure', 'link') AND blob6 != 'reconfigure' AND ${from} GROUP BY e`);
+    const get = (rows, k, f) => Number(rows.find((r) => r[f] === k)?.n || 0);
+    const views = get(base, 'configure', 'e');
+    const pct = (x) => (views ? `${String(Math.round((x / views) * 100)).padStart(3)}%` : '');
+    const line = (label, x) => console.log(`  ${label.padEnd(40)} ${String(x).padStart(5)}  ${pct(x)}`);
+    line('1 Opened the setup page', views);
+    line('2 Reached the TMDB key step', get(steps, 's2', 's'));
+    line('  key typed wrong (format)', get(steps, 'keyform', 's'));
+    line('  key rejected by TMDB', get(steps, 'keybad', 's'));
+    line('3 Key accepted (age step)', get(steps, 's3', 's'));
+    line('4 Language/country step', get(steps, 's4', 's'));
+    line('5 Pressed Create', get(steps, 's5', 's'));
+    line('  Link created', get(base, 'link', 'e'));
+    line('  Pressed Install in Stremio', get(steps, 'install', 's'));
+    line('  Copied the link', get(steps, 'copy', 's'));
+    line('  Made a TV short link', get(steps, 'short', 's'));
+    line('6 Opened the profile checklist', get(steps, 's6', 's'));
+  }
+}
+
 // Title reports sent by parents (/report). Review them and add confirmed ids to src/blocklist.js.
 const reports = await sql(`SELECT timestamp, blob2 AS age, blob3 AS lang, blob4 AS country, blob5 AS type, blob6 AS id, blob7 AS reason, blob8 AS name, blob9 AS comment FROM kids_plus_usage WHERE ${since} AND blob1 = 'report' ORDER BY timestamp DESC LIMIT 100`);
 console.log(`\nTitle reports (last ${days} day(s))`);
