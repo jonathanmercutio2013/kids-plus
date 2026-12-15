@@ -159,3 +159,29 @@ export function unsubscribePage(lang, id, done = false) {
 <form method="post" action="/api/unsubscribe"><input type="hidden" name="u" value="${esc(id)}"><input type="hidden" name="l" value="${lang}">
 <p><button type="submit" class="primary">${esc(t.btn)}</button></p></form>`);
 }
+
+// ---- ideas from parents: a free-text form (/suggest), kept in Analytics Engine for review, like title reports ----
+const SUGGEST_T = {
+  es: { title: 'Sugerir una mejora', intro: '¿Qué te gustaría que hiciera Kids+? Cuéntanos tu idea: las leemos todas y las que más ayudan a las familias se construyen.', label: 'Tu idea', send: 'Enviar idea', privacy: 'Solo guardamos tu idea, el idioma y el país. No escribas datos personales como tu correo o tu nombre.', thanks: '¡Gracias por tu idea! Las leemos todas.', back: 'Volver a Kids+' },
+  en: { title: 'Suggest an improvement', intro: 'What would you like Kids+ to do? Tell us your idea: we read every one, and the ones that help families most get built.', label: 'Your idea', send: 'Send idea', privacy: 'We keep only your idea, the language and the country. Please do not write personal details such as your e-mail or name.', thanks: 'Thanks for your idea! We read every one.', back: 'Back to Kids+' },
+  pt: { title: 'Sugerir uma melhoria', intro: 'O que você gostaria que o Kids+ fizesse? Conte sua ideia: lemos todas, e as que mais ajudam as famílias são construídas.', label: 'Sua ideia', send: 'Enviar ideia', privacy: 'Guardamos só a sua ideia, o idioma e o país. Não escreva dados pessoais como seu e-mail ou nome.', thanks: 'Obrigado pela ideia! Lemos todas.', back: 'Voltar ao Kids+' },
+  fr: { title: 'Suggérer une amélioration', intro: 'Qu’aimeriez-vous que Kids+ fasse ? Partagez votre idée : nous les lisons toutes, et celles qui aident le plus les familles sont réalisées.', label: 'Votre idée', send: 'Envoyer l’idée', privacy: 'Nous gardons seulement votre idée, la langue et le pays. N’écrivez pas de données personnelles comme votre e-mail ou votre nom.', thanks: 'Merci pour votre idée ! Nous les lisons toutes.', back: 'Retour à Kids+' },
+};
+export const MAX_IDEA = 500;
+
+export function suggestPage(lang) {
+  const t = SUGGEST_T[lang] || SUGGEST_T.en;
+  return shell(lang, t.title, `<h2>${esc(t.title)}</h2><p>${esc(t.intro)}</p>
+<form method="post" action="/api/suggest"><input type="hidden" name="l" value="${lang}">
+<p><label for="idea">${esc(t.label)}</label><br><textarea id="idea" name="idea" maxlength="${MAX_IDEA}" rows="5" class="full" required></textarea></p>
+<p><button type="submit" class="primary">${esc(t.send)}</button></p></form>
+<p class="note">${esc(t.privacy)}</p>`);
+}
+
+export function suggestThanks(lang) {
+  const t = SUGGEST_T[lang] || SUGGEST_T.en;
+  return shell(lang, t.title, `<h2>${esc(t.thanks)}</h2><p><a href="/configure">${esc(t.back)}</a></p>`);
+}
+
+// One line of plain text, control characters removed; '' when empty.
+export const cleanIdea = (v) => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_IDEA);

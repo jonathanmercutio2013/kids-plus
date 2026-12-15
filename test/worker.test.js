@@ -1123,3 +1123,26 @@ test('setup page: script and style are requested by content hash, so a deploy ne
   assert.match(html, /href="\/assets\/app\.css\?v=[a-z0-9]+"/);
   assert.equal((await get('/assets/app.js?v=abc')).status, 200);
 });
+
+test('ideas: parents can suggest an improvement; only the text, language and country are kept', async () => {
+  const form = await get('/suggest?l=es');
+  assert.equal(form.status, 200);
+  assert.match(form.headers.get('Content-Security-Policy'), /form-action 'self'/);
+  const html = await form.text();
+  assert.ok(html.includes('Sugerir una mejora') && html.includes('action="/api/suggest"') && html.includes('maxlength="500"'));
+  const points = [];
+  const e = { ...env, STATS: { writeDataPoint: (p) => points.push(p) } };
+  const send = (body, origin = ORIGIN) => worker.fetch(new Request(ORIGIN + '/api/suggest', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: origin }, body }), e, ctx);
+  assert.equal((await send('idea=hola', 'https://evil.example')).status, 403);
+  assert.equal((await send('idea=%20%20&l=es')).status, 400, 'empty idea');
+  const ok = await send('idea=' + encodeURIComponent('Tiempo en pantalla\npor semana \u0007 <b>') + '&l=fr');
+  assert.match(await ok.text(), /Merci/);
+  assert.deepEqual(points[0].blobs, ['idea', '', 'fr', '', 'Tiempo en pantalla por semana <b>']);
+  await send('idea=' + 'x'.repeat(900) + '&l=en');
+  assert.equal(points[1].blobs[4].length, 500);
+  const page5 = await (await get('/configure')).text();
+  assert.ok(page5.split('data-t="idea.btn"').length === 3, 'invitation on step 5 and step 6');
+  assert.ok(page5.includes('data-t="idea.foot"'));
+  const js = await (await get('/assets/app.js')).text();
+  for (const l of ['Sugerir una mejora', 'Suggest an improvement', 'Sugerir uma melhoria', 'Suggérer une amélioration']) assert.ok(js.includes(l), l);
+});

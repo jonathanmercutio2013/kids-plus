@@ -139,6 +139,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
         <p data-t="donate.p"></p>
         <p><a class="btn kofiBtn" href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="donate.btn"></a></p>
       </div>
+      <div class="idea"><p data-t="idea.p"></p><p><a class="btn ideaLink" href="/suggest" data-t="idea.btn"></a></p></div>
       <div class="notify">
       <h3 data-t="notify.title"></h3>
       <p data-t="notify.p"></p>
@@ -179,6 +180,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
       <p data-t="donate.p"></p>
       <p><a class="btn kofiBtn" href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="donate.btn"></a></p>
     </div>
+    <div class="idea"><p data-t="idea.p"></p><p><a class="btn ideaLink" href="/suggest" data-t="idea.btn"></a></p></div>
     <p class="note" data-t="next.subs"></p>
     <p><a class="guideLink" href="#" data-t="chk.how"></a></p>
   </section>
@@ -210,7 +212,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
 <footer>
   <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
-  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a class="openCheck" href="#check" data-t="foot.check"></a> · <a class="openHide" href="#hide" data-t="hide.foot"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a></p>
+  <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a class="openCheck" href="#check" data-t="foot.check"></a> · <a class="openHide" href="#hide" data-t="hide.foot"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a> · <a class="ideaLink" href="/suggest" data-t="idea.foot"></a></p>
   <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="foot.share"></a> · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
 </footer>
 <script src="/assets/app.js"></script>
@@ -265,6 +267,7 @@ header nav.lang a{margin:0 2px}
 .nStatus.ok{color:#2e7d32;font-weight:600}.nStatus.err,#hideStatus.err{color:#c62828}
 .hlist{list-style:none;padding:0;margin:.6rem 0 1rem}.hlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
 .hlist li button{padding:6px 12px;font-size:.9rem;flex:none}.hlist .meta{color:var(--muted);font-size:.85rem}
+.idea{margin-top:18px;padding:12px 16px;border:1px solid var(--line);border-radius:12px}.idea p{margin:6px 0}
 .kofi{margin-top:18px;padding:14px 18px;border:2px solid #ff5e5b;border-radius:12px}.kofi h3{margin:0 0 6px}.kofiBtn{background:#ff5e5b;border-color:#ff5e5b;color:#fff;font-size:1.05em;padding:10px 24px;display:inline-block}
 `;
 
@@ -387,6 +390,9 @@ export const APP_JS = String.raw`
       's1.guide': 'Guía para padres: cómo armar un perfil infantil paso a paso',
       'foot.guide': 'Guía para padres',
       'foot.report': 'Reportar un título',
+      'idea.p': '💡 ¿Qué más te gustaría que hiciera Kids+? Las mejores ideas vienen de los padres.',
+      'idea.btn': 'Sugerir una mejora',
+      'idea.foot': 'Sugerir una mejora',
       'proof': 'Ya lo usan más de {n} familias en {c} países.',
       's5.tv': '¿Lo vas a instalar en un TV? Crea un enlace corto: es mucho más fácil de escribir con el control remoto, o escanea el código QR con el celular.',
       's5.tvBtn': 'Crear enlace corto',
@@ -517,6 +523,9 @@ export const APP_JS = String.raw`
       's1.guide': 'Parents\' guide: set up a kids profile step by step',
       'foot.guide': 'Parents\' guide',
       'foot.report': 'Report a title',
+      'idea.p': '💡 What else would you like Kids+ to do? The best ideas come from parents.',
+      'idea.btn': 'Suggest an improvement',
+      'idea.foot': 'Suggest an improvement',
       'proof': 'Already used by more than {n} families in {c} countries.',
       's5.tv': 'Installing on a TV? Create a short link: much easier to type with a remote, or scan the QR code with your phone.',
       's5.tvBtn': 'Create short link',
@@ -647,6 +656,9 @@ export const APP_JS = String.raw`
       's1.guide': 'Guia para pais: como montar um perfil infantil passo a passo',
       'foot.guide': 'Guia para pais',
       'foot.report': 'Denunciar um título',
+      'idea.p': '💡 O que mais você gostaria que o Kids+ fizesse? As melhores ideias vêm dos pais.',
+      'idea.btn': 'Sugerir uma melhoria',
+      'idea.foot': 'Sugerir uma melhoria',
       'proof': 'Já usado por mais de {n} famílias em {c} países.',
       's5.tv': 'Vai instalar numa TV? Crie um link curto: é muito mais fácil de digitar com o controle remoto, ou escaneie o QR code com o celular.',
       's5.tvBtn': 'Criar link curto',
@@ -777,6 +789,9 @@ export const APP_JS = String.raw`
       's1.guide': 'Guide pour les parents : créer un profil enfant pas à pas',
       'foot.guide': 'Guide pour les parents',
       'foot.report': 'Signaler un titre',
+      'idea.p': '💡 Qu’aimeriez-vous de plus dans Kids+ ? Les meilleures idées viennent des parents.',
+      'idea.btn': 'Suggérer une amélioration',
+      'idea.foot': 'Suggérer une amélioration',
       'proof': 'Déjà utilisé par plus de {n} familles dans {c} pays.',
       's5.tv': 'Vous installez sur une TV ? Créez un lien court : bien plus simple à taper avec la télécommande, ou scannez le QR code avec votre téléphone.',
       's5.tvBtn': 'Créer un lien court',
@@ -844,6 +859,7 @@ export const APP_JS = String.raw`
     $$('.shareWa').forEach(function (a) { a.href = wa; });
     $$('.guideLink').forEach(function (a) { a.href = GUIDES[lang]; });
     $('#reportLink').href = '/report?l=' + lang;
+    $$('.ideaLink').forEach(function (a) { a.href = '/suggest?l=' + lang; });
     if (families && (families.families || families.removed)) {
       var pr = families.families ? t('proof').replace('{n}', families.families).replace('{c}', families.countries) : '';
       if (families.removed) pr = (pr ? pr + ' ' : '') + t('proof.removed').replace('{r}', families.removed);

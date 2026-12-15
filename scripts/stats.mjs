@@ -140,6 +140,12 @@ const firstMark = await sql(`SELECT min(timestamp) AS t FROM kids_plus_usage WHE
   }
 }
 
+// Ideas sent by parents (/suggest).
+const ideas = await sql(`SELECT timestamp, blob3 AS lang, blob4 AS country, blob5 AS idea FROM kids_plus_usage WHERE ${since} AND blob1 = 'idea' ORDER BY timestamp DESC LIMIT 100`);
+console.log(`\nIdeas from parents (last ${days} day(s))`);
+if (!ideas.length) console.log('  (none)');
+for (const r of ideas) console.log(`  ${String(r.timestamp).slice(0, 16)}  ${r.lang} ${r.country}  "${r.idea}"`);
+
 // Title reports sent by parents (/report). Review them and add confirmed ids to src/blocklist.js.
 const reports = await sql(`SELECT timestamp, blob2 AS age, blob3 AS lang, blob4 AS country, blob5 AS type, blob6 AS id, blob7 AS reason, blob8 AS name, blob9 AS comment FROM kids_plus_usage WHERE ${since} AND blob1 = 'report' ORDER BY timestamp DESC LIMIT 100`);
 console.log(`\nTitle reports (last ${days} day(s))`);

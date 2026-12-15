@@ -8,7 +8,7 @@ import { currentSeason, bedtime } from './seasons.js';
 import { PAGE_HTML, APP_JS, APP_CSS, LOGO_SVG } from './configure.js';
 import { OG_PNG } from './og.js';
 import { GUIDE_PAGES, SITEMAP } from './guides.js';
-import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT, unsubscribePage } from './extras.js';
+import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, pageLang, installPage, reportPage, thanksPage, cleanReport, REPORT_LABEL, REPORT_TEXT, unsubscribePage, suggestPage, suggestThanks, cleanIdea } from './extras.js';
 import { familyId, hiddenList, hiddenIds, saveHidden, cleanName, withoutHidden, MAX_HIDDEN, validEmail, subscribe, unsubscribe, validEmailId } from './family.js';
 
 const VERSION = '1.11.1';
@@ -82,6 +82,7 @@ async function handle(req, env, ctx) {
   if (req.method === 'POST' && path === '/api/check-key') return checkKey(req, env, url);
   if (req.method === 'POST' && path === '/api/short') return createShort(req, env, url);
   if (req.method === 'POST' && path === '/api/report') return saveReport(req, env, url);
+  if (req.method === 'POST' && path === '/api/suggest') return saveIdea(req, env, url);
   if (req.method === 'POST' && path === '/api/hidden') return manageHidden(req, env, url);
   if (req.method === 'POST' && path === '/api/notify') return saveNotify(req, env, url);
   if (req.method === 'POST' && path === '/api/unsubscribe') return leaveNotify(req, env, url);
@@ -115,6 +116,9 @@ async function handle(req, env, ctx) {
     const u = url.searchParams.get('u') || '';
     if (!validEmailId(u)) return json({ err: 'not found' }, 404);
     return page(unsubscribePage(pageLang(url.searchParams.get('l'), req.headers.get('Accept-Language')), u), 'text/html; charset=utf-8', 0, { form: "'self'" });
+  }
+  if (path === '/suggest') {
+    return page(suggestPage(pageLang(url.searchParams.get('l'), req.headers.get('Accept-Language'))), 'text/html; charset=utf-8', 0, { form: "'self'" });
   }
   if (path === '/report') {
     const q = Object.fromEntries(['id', 'type', 'age', 'name'].map((k) => [k, (url.searchParams.get(k) || '').slice(0, 100)]));
@@ -375,6 +379,23 @@ async function saveReport(req, env, url) {
     env.STATS?.writeDataPoint({ indexes: ['report'], blobs: ['report', r.age, lang, country, r.type, r.id, r.reason, r.name, r.comment], doubles: [1] });
   } catch { /* never fails the form */ }
   return page(thanksPage(lang), 'text/html; charset=utf-8');
+}
+
+// Ideas from parents (/suggest): same rules as reports. Only the text, the page language and the country are kept.
+async function saveIdea(req, env, url) {
+  if (req.headers.get('Origin') !== url.origin) return json({ ok: false, err: 'origin' }, 403);
+  if (!(await allowed(env.RATE_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);
+  const text = await readBody(req, 4096);
+  if (text === null) return json({ ok: false, err: 'size' }, 413);
+  const f = new URLSearchParams(text);
+  const lang = pageLang(f.get('l'));
+  const idea = cleanIdea(f.get('idea'));
+  if (!idea) return json({ ok: false, err: 'idea' }, 400);
+  try {
+    const country = /^[A-Z]{2}$/.test(req.cf?.country || '') ? req.cf.country : '';
+    env.STATS?.writeDataPoint({ indexes: ['idea'], blobs: ['idea', '', lang, country, idea], doubles: [1] });
+  } catch { /* never fails the form */ }
+  return page(suggestThanks(lang), 'text/html; charset=utf-8');
 }
 
 // Hidden titles, managed from the setup page with the family's own link (long or short). The link is the credential:

@@ -70,6 +70,8 @@ Cada familia usa **su propia clave gratuita de TMDB**. La página de configuraci
 
 **Correos de novedades (opcional).** Los padres que quieran enterarse de las novedades pueden dejar su correo en la página de configuración, marcando una casilla. Solo se guardan el correo, el idioma y la fecha (Cloudflare KV, bajo un hash con clave del correo), solo se usan para estos avisos y nunca se venden ni se ceden. Cada correo lleva un enlace para darse de baja con un clic (`/unsubscribe`) que borra el correo.
 
+**Ideas de los padres.** La página de configuración invita a sugerir mejoras (`/suggest`). Una idea guarda solo su texto (hasta 500 caracteres), el idioma de la página y el país, en los mismos contadores anónimos, y la lee quien mantiene Kids+.
+
 **Reportes de títulos.** La ficha de cada título tiene un enlace «⚑ Reportar este título» a un formulario (`/report`). Un reporte guarda el título, el motivo, el comentario opcional, la edad, el idioma y el país; nada que identifique al padre. Los títulos confirmados van a `src/blocklist.js` y desaparecen para todas las familias sin reinstalar.
 
 **Conteo de familias.** La página de configuración muestra «ya lo usan más de N familias en M países»: un contador de enlaces creados y la lista de sus países, redondeado hacia abajo a decenas y visible solo desde 20.
@@ -87,7 +89,7 @@ git clone https://github.com/jonathanmercutio2013/kids-plus.git && cd kids-plus
 npm install
 openssl rand -base64 32 | npx wrangler secret put CONFIG_SECRET
 npx wrangler deploy
-npm test        # 78 pruebas, TMDB simulado
+npm test        # 80 pruebas, TMDB simulado
 ```
 
 Para desarrollo local, copia `.dev.vars.example` a `.dev.vars`, pon un valor aleatorio de 32 bytes en base64 y ejecuta `npx wrangler dev`. Si cambias `CONFIG_SECRET`, todos los enlaces de instalación existentes dejan de funcionar.
