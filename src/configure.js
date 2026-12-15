@@ -45,6 +45,8 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <h2 data-t="s1.title"></h2>
     <p data-t="s1.p1"></p>
     <ul><li data-t="s1.li1"></li><li data-t="s1.li2"></li><li data-t="s1.li3"></li></ul>
+    <p class="need" data-t="s1.need"></p>
+    <p><button type="button" id="start" class="primary big" data-t="s1.start"></button></p>
     <p class="proof" id="proof" hidden></p>
     <p class="note" data-t="s1.note"></p>
     <p><a class="guideLink" href="#" data-t="s1.guide"></a></p>
@@ -227,6 +229,7 @@ h2{margin-top:0}.note{color:var(--muted);font-size:.92rem}
 .row{display:flex;gap:8px}.row input{flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font-family:ui-monospace,monospace}
 button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px;border-radius:10px;cursor:pointer;font-size:1rem;text-decoration:none;display:inline-block}
 .primary,.btn{background:var(--accent);border-color:var(--accent);color:#fff}
+.need{border-left:4px solid var(--accent);padding:6px 12px}.big{font-size:1.1em;padding:12px 28px}
 .nav{display:flex;justify-content:space-between;margin-top:14px}.nav #next{margin-left:auto}
 #status.err,#keyStatus.err{color:#c62828}
 #keyStatus.ok{color:#2e7d32}
@@ -261,12 +264,14 @@ export const APP_JS = String.raw`
   'use strict';
   var T = {
     es: {
-      's1.title': 'Bienvenido a Kids+',
-      's1.p1': 'Kids+ agrega a Stremio o Nuvio catálogos de películas y series aptos para la edad que elijas, en español, inglés, portugués o francés.',
-      's1.li1': 'Usa la clasificación oficial de EE. UU. (G, PG, TV-Y, TV-Y7...). Lo que no tiene clasificación queda fuera.',
-      's1.li2': 'Excluye lo que TMDB etiqueta como terror o crimen. La búsqueda también está filtrada y, dentro de Kids+, la ficha de un título no apto no se abre.',
-      's1.li3': 'Solo da catálogos: para reproducir necesitas un addon de fuentes (te explicamos al final).',
+      's1.title': 'Un perfil infantil para Stremio, listo en unos minutos',
+      's1.p1': 'Tus hijos ven solo películas y series aptas para su edad. Gratis, sin anuncios y sin crear cuentas.',
+      's1.li1': 'Eliges la edad (0+, 3+, 6+, 9+ o 12+) y cada título se revisa uno por uno con su clasificación oficial de EE. UU. Lo que no está clasificado queda fuera.',
+      's1.li2': 'Nada de terror ni crimen, y la búsqueda también está filtrada: si un título no es para su edad, no se abre.',
+      's1.li3': 'Estrenos recientes, especiales de temporada y, desde las 7 p. m., solo películas tranquilas para antes de dormir.',
       's1.note': 'Ningún filtro es perfecto. Kids+ ayuda, pero no reemplaza la supervisión de un adulto.',
+      's1.need': 'Qué necesitas: Stremio o Nuvio, una clave gratuita de TMDB (te guiamos paso a paso) y tu addon de fuentes de siempre para reproducir. Kids+ solo pone los catálogos.',
+      's1.start': 'Empezar',
       's2.title': 'Tu clave gratuita de TMDB',
       's2.intro': 'TMDB es la base de datos de películas de donde salen las carátulas y las clasificaciones. La clave es gratis y se saca una sola vez, en unos 5 minutos.',
       's2.li1': 'Crea una cuenta gratis en TMDB y confirma tu correo.',
@@ -387,12 +392,14 @@ export const APP_JS = String.raw`
       'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, filtro de países, país y hora).'
     },
     en: {
-      's1.title': 'Welcome to Kids+',
-      's1.p1': 'Kids+ adds age-appropriate movie and series catalogs to Stremio or Nuvio, in English, Spanish, Portuguese or French.',
-      's1.li1': 'Uses official US ratings (G, PG, TV-Y, TV-Y7...). Unrated titles are left out.',
-      's1.li2': 'Leaves out what TMDB tags as horror or crime. Search is filtered too and, within Kids+, a title outside the age band will not open.',
-      's1.li3': 'Catalogs only: to play titles you need a streams addon (explained at the end).',
+      's1.title': 'A kids profile for Stremio, ready in minutes',
+      's1.p1': 'Your kids see only movies and series right for their age. Free, no ads, no accounts.',
+      's1.li1': 'Pick the age (0+, 3+, 6+, 9+ or 12+) and every title is checked one by one against its official US rating. Unrated titles are left out.',
+      's1.li2': 'No horror or crime, and search is filtered too: a title outside the age band will not open.',
+      's1.li3': 'Recent releases, seasonal specials and, from 7 p.m., only calm movies for bedtime.',
       's1.note': 'No filter is perfect. Kids+ helps, but it is not a substitute for adult supervision.',
+      's1.need': 'What you need: Stremio or Nuvio, a free TMDB key (we walk you through it) and your usual streams addon to play titles. Kids+ only adds the catalogs.',
+      's1.start': 'Get started',
       's2.title': 'Your free TMDB key',
       's2.intro': 'TMDB is the movie database the posters and ratings come from. The key is free and you get it once, in about 5 minutes.',
       's2.li1': 'Create a free TMDB account and confirm your email.',
@@ -513,12 +520,14 @@ export const APP_JS = String.raw`
       'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country filter, country and time).'
     },
     pt: {
-      's1.title': 'Bem-vindo ao Kids+',
-      's1.p1': 'O Kids+ adiciona ao Stremio ou ao Nuvio catálogos de filmes e séries adequados para a idade que você escolher, em português, espanhol, inglês ou francês.',
-      's1.li1': 'Usa a classificação oficial dos EUA (G, PG, TV-Y, TV-Y7...). O que não tem classificação fica de fora.',
-      's1.li2': 'Exclui o que o TMDB marca como terror ou crime. A busca também é filtrada e, dentro do Kids+, a página de um título fora da faixa não abre.',
-      's1.li3': 'Só fornece catálogos: para assistir você precisa de um addon de fontes (explicamos no final).',
+      's1.title': 'Um perfil infantil para o Stremio, pronto em poucos minutos',
+      's1.p1': 'Seus filhos veem só filmes e séries adequados para a idade. Grátis, sem anúncios e sem criar contas.',
+      's1.li1': 'Você escolhe a idade (0+, 3+, 6+, 9+ ou 12+) e cada título é verificado um a um com a classificação oficial dos EUA. O que não tem classificação fica de fora.',
+      's1.li2': 'Nada de terror nem crime, e a busca também é filtrada: um título fora da faixa não abre.',
+      's1.li3': 'Lançamentos recentes, especiais de temporada e, a partir das 19h, só filmes tranquilos para antes de dormir.',
       's1.note': 'Nenhum filtro é perfeito. O Kids+ ajuda, mas não substitui a supervisão de um adulto.',
+      's1.need': 'Do que você precisa: Stremio ou Nuvio, uma chave gratuita do TMDB (mostramos passo a passo) e o seu addon de fontes de sempre para assistir. O Kids+ só adiciona os catálogos.',
+      's1.start': 'Começar',
       's2.title': 'Sua chave gratuita do TMDB',
       's2.intro': 'O TMDB é o banco de dados de filmes de onde vêm as capas e as classificações. A chave é grátis e você só precisa pegá-la uma vez, em uns 5 minutos.',
       's2.li1': 'Crie uma conta grátis no TMDB e confirme seu e-mail.',
@@ -639,12 +648,14 @@ export const APP_JS = String.raw`
       'foot.disclaimer': 'O Kids+ filtra pela classificação oficial e pelos gêneros do TMDB; esses dados podem ter erros. Não guarda sua chave nem registros de pedidos; só conta o uso de forma anônima (evento, idade, idioma, filtro de países, país e hora).'
     },
     fr: {
-      's1.title': 'Bienvenue sur Kids+',
-      's1.p1': 'Kids+ ajoute à Stremio ou Nuvio des catalogues de films et séries adaptés à l’âge que vous choisissez, en français, anglais, espagnol ou portugais.',
-      's1.li1': 'Utilise la classification officielle américaine (G, PG, TV-Y, TV-Y7...). Les titres non classés sont exclus.',
-      's1.li2': 'Exclut ce que TMDB classe en horreur ou crime. La recherche est filtrée aussi et, dans Kids+, la fiche d’un titre hors tranche d’âge ne s’ouvre pas.',
-      's1.li3': 'Catalogues uniquement : pour regarder, il faut un addon de sources (expliqué à la fin).',
+      's1.title': 'Un profil enfant pour Stremio, prêt en quelques minutes',
+      's1.p1': 'Vos enfants ne voient que des films et séries adaptés à leur âge. Gratuit, sans publicité, sans compte.',
+      's1.li1': 'Vous choisissez l’âge (0+, 3+, 6+, 9+ ou 12+) et chaque titre est vérifié un par un avec sa classification officielle américaine. Les titres non classés sont exclus.',
+      's1.li2': 'Ni horreur ni crime, et la recherche est filtrée aussi : un titre hors tranche d’âge ne s’ouvre pas.',
+      's1.li3': 'Nouveautés, spéciaux de saison et, dès 19 h, uniquement des films calmes avant de dormir.',
       's1.note': 'Aucun filtre n’est parfait. Kids+ aide, mais ne remplace pas la surveillance d’un adulte.',
+      's1.need': 'Ce qu’il vous faut : Stremio ou Nuvio, une clé TMDB gratuite (on vous guide pas à pas) et votre addon de sources habituel pour lire. Kids+ ajoute seulement les catalogues.',
+      's1.start': 'Commencer',
       's2.title': 'Votre clé TMDB gratuite',
       's2.intro': 'TMDB est la base de données de films d’où viennent les affiches et les classifications. La clé est gratuite et s’obtient une seule fois, en 5 minutes environ.',
       's2.li1': 'Créez un compte TMDB gratuit et confirmez votre e-mail.',
@@ -974,6 +985,7 @@ export const APP_JS = String.raw`
       .catch(function () { setStatus(t('err.generic'), true); });
   }
 
+  $('#start').addEventListener('click', function () { step = 2; render(); window.scrollTo(0, 0); });
   $('#next').addEventListener('click', function () {
     if (step === 2) { checkKey(); return; }
     if (step === 4) { create(); return; }
