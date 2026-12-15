@@ -1106,7 +1106,7 @@ test('funnel: the setup page reports steps reached; the server keeps only the st
   const js = await (await get('/assets/app.js')).text();
   assert.ok(js.includes("fetch('/api/step'"));
   assert.ok(js.includes("REF === 'reconfigure'"), 'not sent when reconfiguring from the app');
-  for (const k of ['keybad', 'keyform', 'install', 'copy', 'short']) assert.ok(js.includes(`mark('${k}')`), k);
+  for (const k of ['keybad', 'keyform', 'install', 'copy', 'short', 'donate']) assert.ok(js.includes(`mark('${k}')`), k);
   const points = [];
   const env2 = { ...env, STATS: { writeDataPoint: (x) => points.push(x) } };
   const send = (body, origin = ORIGIN) => worker.fetch(new Request(`${ORIGIN}/api/step`, { method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), env2, ctx);
@@ -1115,4 +1115,11 @@ test('funnel: the setup page reports steps reached; the server keeps only the st
   assert.equal((await send({ s: 'evil' })).status, 400);
   assert.equal((await send({ s: 's2' }, 'https://evil.example')).status, 403);
   assert.equal(points.length, 1);
+});
+
+test('setup page: script and style are requested by content hash, so a deploy never mixes new HTML with an old cached file', async () => {
+  const html = await (await get('/configure')).text();
+  assert.match(html, /<script src="\/assets\/app\.js\?v=[a-z0-9]+"><\/script>/);
+  assert.match(html, /href="\/assets\/app\.css\?v=[a-z0-9]+"/);
+  assert.equal((await get('/assets/app.js?v=abc')).status, 200);
 });

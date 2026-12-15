@@ -134,6 +134,11 @@ export const PAGE_HTML = `<!DOCTYPE html>
       </div>
       <p class="note" data-t="s5.keep"></p>
       <p class="proof" data-t="chk.next"></p>
+      <div class="kofi">
+        <h3 data-t="donate.title"></h3>
+        <p data-t="donate.p"></p>
+        <p><a class="btn kofiBtn" href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="donate.btn"></a></p>
+      </div>
       <div class="notify">
       <h3 data-t="notify.title"></h3>
       <p data-t="notify.p"></p>
@@ -147,7 +152,6 @@ export const PAGE_HTML = `<!DOCTYPE html>
         <p><button type="button" id="share" data-t="s5.shareBtn"></button> <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="s5.wa"></a></p>
         <p class="note" data-t="s5.shareNote"></p>
       </div>
-      <p class="donate"><a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="s5.donate"></a></p>
     </div>
   </section>
 
@@ -170,6 +174,11 @@ export const PAGE_HTML = `<!DOCTYPE html>
       <li data-app="both"><label><input type="checkbox" data-chk="devices"><span data-t="next.devices"></span></label></li>
     </ul>
     <p id="chkProgress" class="proof" role="status" aria-live="polite"></p>
+    <div class="kofi" id="chkKofi" hidden>
+      <h3 data-t="donate.title"></h3>
+      <p data-t="donate.p"></p>
+      <p><a class="btn kofiBtn" href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="donate.btn"></a></p>
+    </div>
     <p class="note" data-t="next.subs"></p>
     <p><a class="guideLink" href="#" data-t="chk.how"></a></p>
   </section>
@@ -256,7 +265,7 @@ header nav.lang a{margin:0 2px}
 .nStatus.ok{color:#2e7d32;font-weight:600}.nStatus.err,#hideStatus.err{color:#c62828}
 .hlist{list-style:none;padding:0;margin:.6rem 0 1rem}.hlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}
 .hlist li button{padding:6px 12px;font-size:.9rem;flex:none}.hlist .meta{color:var(--muted);font-size:.85rem}
-.donate{margin-top:18px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px}
+.kofi{margin-top:18px;padding:14px 18px;border:2px solid #ff5e5b;border-radius:12px}.kofi h3{margin:0 0 6px}.kofiBtn{background:#ff5e5b;border-color:#ff5e5b;color:#fff;font-size:1.05em;padding:10px 24px;display:inline-block}
 `;
 
 export const APP_JS = String.raw`
@@ -374,7 +383,7 @@ export const APP_JS = String.raw`
       'err.rate': 'Demasiados intentos. Espera un minuto y vuelve a probar.',
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
-      'foot.donate': 'Invítame un café',
+      'foot.donate': '☕ Invítame un café',
       's1.guide': 'Guía para padres: cómo armar un perfil infantil paso a paso',
       'foot.guide': 'Guía para padres',
       'foot.report': 'Reportar un título',
@@ -388,7 +397,9 @@ export const APP_JS = String.raw`
       's5.wa': 'Enviar por WhatsApp',
       's5.shareNote': 'Se comparte solo la página de configuración. Cada familia crea su propio enlace con su propia clave.',
       'share.text': 'Kids+: catálogos de películas y series para niños en Stremio, filtrados por edad. Gratis:',
-      's5.donate': '☕ ¿Te sirvió Kids+? Es gratis y sin anuncios. Si quieres apoyarlo, invítame un café en Ko-fi.',
+      'donate.title': '☕ ¿Kids+ te dio tranquilidad?',
+      'donate.p': 'Lo hago yo solo, en mis ratos libres, y siempre será gratis y sin anuncios. Si te sirvió, un café me ayuda a seguir mejorándolo y a revisar cada título que reportan los padres.',
+      'donate.btn': 'Invitarme un café',
       'foot.disclaimer': 'Kids+ filtra por clasificación oficial y géneros de TMDB; esos datos pueden tener errores. No guarda tu clave ni registros de peticiones; solo cuenta el uso de forma anónima (evento, edad, idioma, filtro de países, país y hora).'
     },
     en: {
@@ -502,7 +513,7 @@ export const APP_JS = String.raw`
       'err.rate': 'Too many attempts. Wait a minute and try again.',
       'err.generic': 'Could not create the link. Please try again in a moment.',
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
-      'foot.donate': 'Buy me a coffee',
+      'foot.donate': '☕ Buy me a coffee',
       's1.guide': 'Parents\' guide: set up a kids profile step by step',
       'foot.guide': 'Parents\' guide',
       'foot.report': 'Report a title',
@@ -516,7 +527,9 @@ export const APP_JS = String.raw`
       's5.wa': 'Send on WhatsApp',
       's5.shareNote': 'Only the setup page is shared. Each family creates its own link with its own key.',
       'share.text': 'Kids+: kids movie and series catalogs for Stremio, filtered by age. Free:',
-      's5.donate': '☕ Found Kids+ useful? It is free and ad-free. If you want to support it, buy me a coffee on Ko-fi.',
+      'donate.title': '☕ Did Kids+ give you peace of mind?',
+      'donate.p': 'I build it on my own, in my free time, and it will always be free and ad-free. If it helped, a coffee helps me keep improving it and checking every title parents report.',
+      'donate.btn': 'Buy me a coffee',
       'foot.disclaimer': 'Kids+ filters by TMDB official ratings and genres; that data can contain mistakes. It keeps no keys or request logs; it only counts usage anonymously (event, age band, language, country filter, country and time).'
     },
     pt: {
@@ -630,7 +643,7 @@ export const APP_JS = String.raw`
       'err.rate': 'Muitas tentativas. Espere um minuto e tente de novo.',
       'err.generic': 'Não foi possível criar o link. Tente de novo em um momento.',
       'foot.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
-      'foot.donate': 'Me pague um café',
+      'foot.donate': '☕ Me pague um café',
       's1.guide': 'Guia para pais: como montar um perfil infantil passo a passo',
       'foot.guide': 'Guia para pais',
       'foot.report': 'Denunciar um título',
@@ -644,7 +657,9 @@ export const APP_JS = String.raw`
       's5.wa': 'Enviar pelo WhatsApp',
       's5.shareNote': 'Só a página de configuração é compartilhada. Cada família cria o próprio link com a própria chave.',
       'share.text': 'Kids+: catálogos de filmes e séries para crianças no Stremio, filtrados por idade. Grátis:',
-      's5.donate': '☕ O Kids+ foi útil? É grátis e sem anúncios. Se quiser apoiar, me pague um café no Ko-fi.',
+      'donate.title': '☕ O Kids+ te deu tranquilidade?',
+      'donate.p': 'Eu faço sozinho, no meu tempo livre, e ele sempre será grátis e sem anúncios. Se ajudou, um café me ajuda a continuar melhorando e a revisar cada título que os pais denunciam.',
+      'donate.btn': 'Me pague um café',
       'foot.disclaimer': 'O Kids+ filtra pela classificação oficial e pelos gêneros do TMDB; esses dados podem ter erros. Não guarda sua chave nem registros de pedidos; só conta o uso de forma anônima (evento, idade, idioma, filtro de países, país e hora).'
     },
     fr: {
@@ -758,7 +773,7 @@ export const APP_JS = String.raw`
       'err.rate': 'Trop de tentatives. Attendez une minute et réessayez.',
       'err.generic': 'Impossible de créer le lien. Réessayez dans un instant.',
       'foot.tmdb': 'Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.',
-      'foot.donate': 'Offrez-moi un café',
+      'foot.donate': '☕ Offrez-moi un café',
       's1.guide': 'Guide pour les parents : créer un profil enfant pas à pas',
       'foot.guide': 'Guide pour les parents',
       'foot.report': 'Signaler un titre',
@@ -772,7 +787,9 @@ export const APP_JS = String.raw`
       's5.wa': 'Envoyer sur WhatsApp',
       's5.shareNote': 'Seule la page de configuration est partagée. Chaque famille crée son propre lien avec sa propre clé.',
       'share.text': 'Kids+ : catalogues de films et séries pour enfants dans Stremio, filtrés par âge. Gratuit :',
-      's5.donate': '☕ Kids+ vous a été utile ? C’est gratuit et sans publicité. Pour le soutenir, offrez-moi un café sur Ko-fi.',
+      'donate.title': '☕ Kids+ vous a rassuré ?',
+      'donate.p': 'Je le développe seul, sur mon temps libre, et il restera toujours gratuit et sans publicité. S’il vous a aidé, un café m’aide à continuer à l’améliorer et à vérifier chaque titre signalé par les parents.',
+      'donate.btn': 'Offrez-moi un café',
       'foot.disclaimer': 'Kids+ filtre selon la classification officielle et les genres TMDB ; ces données peuvent contenir des erreurs. Il ne conserve ni votre clé ni de journaux de requêtes ; il compte seulement l’usage de façon anonyme (événement, âge, langue, filtre de pays, pays et heure).'
     }
   };
@@ -850,6 +867,7 @@ export const APP_JS = String.raw`
       box.checked = !!chk.done[box.getAttribute('data-chk')];
       if (show) { n++; if (box.checked) d++; }
     });
+    $('#chkKofi').hidden = d !== n;
     $('#chkProgress').textContent = d === n ? t('chk.done') : t('chk.progress').replace('{d}', d).replace('{n}', n);
   }
   function saveCheck() { try { localStorage.setItem('kidsplus-check', JSON.stringify(chk)); } catch (e) {} }
@@ -1046,6 +1064,7 @@ export const APP_JS = String.raw`
   $('#key').addEventListener('input', function () { keyStatus(''); });
   $('#toggleKey').addEventListener('click', function () { var k = $('#key'); k.type = k.type === 'password' ? 'text' : 'password'; render(); });
   $('#installStremio').addEventListener('click', function () { mark('install'); });
+  $$('a[href^="https://ko-fi.com/"]').forEach(function (a) { a.addEventListener('click', function () { mark('donate'); }); });
   $('#copy').addEventListener('click', function () {
     mark('copy');
     var v = $('#manifest').value;

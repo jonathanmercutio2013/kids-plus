@@ -136,6 +136,7 @@ const firstMark = await sql(`SELECT min(timestamp) AS t FROM kids_plus_usage WHE
     line('  Copied the link', get(steps, 'copy', 's'));
     line('  Made a TV short link', get(steps, 'short', 's'));
     line('6 Opened the profile checklist', get(steps, 's6', 's'));
+    line('  Pressed a Ko-fi (coffee) link', get(steps, 'donate', 's'));
   }
 }
 

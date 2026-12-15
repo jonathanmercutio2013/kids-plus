@@ -12,6 +12,11 @@ import { saveAlias, resolveAlias, validCode, qrSvg, bumpFamilies, publicStats, p
 import { familyId, hiddenList, hiddenIds, saveHidden, cleanName, withoutHidden, MAX_HIDDEN, validEmail, subscribe, unsubscribe, validEmailId } from './family.js';
 
 const VERSION = '1.11.1';
+// The page asks for its script and style by content hash, so a deploy never pairs new HTML with an old cached file.
+const contentTag = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+const SETUP_HTML = PAGE_HTML
+  .replace('src="/assets/app.js"', `src="/assets/app.js?v=${contentTag(APP_JS)}"`)
+  .replace('href="/assets/app.css"', `href="/assets/app.css?v=${contentTag(APP_CSS)}"`);
 const TMDB_NOTICE = 'This product uses the TMDB API but is not endorsed or certified by TMDB.';
 
 export function buildManifest(cfg) {
@@ -92,7 +97,7 @@ async function handle(req, env, ctx) {
       : 'reconfigure');
     // Cookieless Cloudflare Web Analytics, only on the bare page: /<link>/configure carries a family's link in its path.
     const beacon = path === '/configure' ? webAnalyticsToken(env) : '';
-    const base = PAGE_HTML.replaceAll('__ORIGIN__', url.origin); // absolute URLs for link previews
+    const base = SETUP_HTML.replaceAll('__ORIGIN__', url.origin); // absolute URLs for link previews
     if (!beacon) return page(base, 'text/html; charset=utf-8');
     const html = base.replace('</body>', `<script defer src="${BEACON_SRC}" data-cf-beacon='{"token":"${beacon}"}'></script>\n</body>`);
     return page(html, 'text/html; charset=utf-8', 0, { script: BEACON_ORIGIN, connect: 'https://cloudflareinsights.com' });
@@ -416,7 +421,7 @@ async function manageHidden(req, env, url) {
 }
 
 // Setup funnel: how far a visit got (step 2-7, a key error, or install/copy/short-link clicks). No link, key or IP is kept.
-export const FUNNEL = ['s2', 's3', 's4', 's5', 's6', 's7', 'keyform', 'keybad', 'install', 'copy', 'short'];
+export const FUNNEL = ['s2', 's3', 's4', 's5', 's6', 's7', 'keyform', 'keybad', 'install', 'copy', 'short', 'donate'];
 async function saveStep(req, env, url) {
   if (req.headers.get('Origin') !== url.origin) return json({ ok: false, err: 'origin' }, 403);
   if (!(await allowed(env.ADDON_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);
