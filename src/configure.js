@@ -65,22 +65,27 @@ export const PAGE_HTML = `<!DOCTYPE html>
     <h2 data-t="s2.title"></h2>
     <p data-t="s2.intro"></p>
     <ol class="howto">
-      <li><span data-t="s2.li1"></span> <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" data-t="s2.link1"></a></li>
-      <li><span data-t="s2.li2"></span> <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer" data-t="s2.link"></a></li>
+      <li><span data-t="s2.li1"></span> <a href="https://www.themoviedb.org/signup" target="_blank" rel="noopener noreferrer" data-mark="tmdbsignup" data-t="s2.link1"></a></li>
+      <li><span data-t="s2.li2"></span> <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer" data-mark="tmdbapi" data-t="s2.link"></a></li>
       <li data-t="s2.li3"></li>
       <li data-t="s2.li4"></li>
     </ol>
-    <details class="formhelp"><summary data-t="s2.form"></summary>
+    <details class="formhelp" open><summary data-t="s2.form"></summary>
       <dl>
         <dt data-t="s2.f.type"></dt><dd>Personal</dd>
-        <dt data-t="s2.f.name"></dt><dd>Kids+</dd>
-        <dt data-t="s2.f.url"></dt><dd id="formUrl"></dd>
-        <dt data-t="s2.f.summary"></dt><dd>Personal use: a kid-safe movie and series catalog for my family in Stremio.</dd>
+        <dt data-t="s2.f.name"></dt><dd><span>Kids+</span> <button type="button" class="cp" data-t="s2.copy"></button></dd>
+        <dt data-t="s2.f.url"></dt><dd><span id="formUrl"></span> <button type="button" class="cp" data-t="s2.copy"></button></dd>
+        <dt data-t="s2.f.summary"></dt><dd><span>Personal use: a kid-safe movie and series catalog for my family in Stremio.</span> <button type="button" class="cp" data-t="s2.copy"></button></dd>
       </dl>
       <p class="note" data-t="s2.f.rest"></p>
     </details>
+    <figure class="mock">
+      <figcaption data-t="s2.mock"></figcaption>
+      <div class="on"><b>API Key</b><code>3f9a0c…7be21d</code><span data-t="s2.mock.key"></span></div>
+      <div><b>API Read Access Token</b><code>eyJhbGciOi…</code><span data-t="s2.mock.token"></span></div>
+    </figure>
     <label for="key" data-t="s2.label"></label>
-    <div class="row"><input id="key" type="password" autocomplete="off" spellcheck="false" maxlength="1024"><button type="button" id="toggleKey" data-t="s2.show"></button></div>
+    <div class="row"><input id="key" type="text" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="1024"><button type="button" id="toggleKey" data-t="s2.show"></button></div>
     <p id="keyStatus" role="status" aria-live="polite"></p>
     <p class="note" data-t="s2.privacy"></p>
   </section>
@@ -243,7 +248,11 @@ button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);
 .need{border-left:4px solid var(--accent);padding:6px 12px}.big{font-size:1.1em;padding:12px 28px}
 .nav{display:flex;justify-content:space-between;margin-top:14px}.nav #next{margin-left:auto}
 #status.err,#keyStatus.err{color:#c62828}
-#keyStatus.ok{color:#2e7d32}
+#keyStatus.ok{color:#2e7d32;font-weight:600}
+.cp{padding:2px 10px;font-size:.85rem;border-radius:8px}
+.mock{margin:1rem 0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}.mock figcaption{margin-bottom:8px}
+.mock div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;color:var(--muted)}
+.mock div.on{border:2px solid var(--accent);color:var(--fg)}.mock .on span{color:var(--accent);font-weight:600}
 .formhelp{margin:.5rem 0 1rem}.formhelp summary{cursor:pointer;font-weight:600}
 .formhelp dl{display:grid;grid-template-columns:auto 1fr;gap:.3rem .8rem;margin:.6rem 0}.formhelp dt{font-weight:600}.formhelp dd{margin:0;word-break:break-word}
 footer{max-width:760px;margin:0 auto;padding:0 20px 30px;color:var(--muted);font-size:.85rem}
@@ -282,15 +291,15 @@ export const APP_JS = String.raw`
       's1.li2': 'Nada de terror ni crimen, y la búsqueda también está filtrada: si un título no es para su edad, no se abre.',
       's1.li3': 'Estrenos recientes, especiales de temporada y, desde las 7 p. m., solo películas tranquilas para antes de dormir.',
       's1.note': 'Ningún filtro es perfecto. Kids+ ayuda, pero no reemplaza la supervisión de un adulto.',
-      's1.need': 'Qué necesitas: Stremio o Nuvio, una clave gratuita de TMDB (te guiamos paso a paso) y tu addon de fuentes de siempre para reproducir. Kids+ solo pone los catálogos.',
+      's1.need': 'Qué necesitas: unos 5 minutos, Stremio o Nuvio, y una clave gratuita de TMDB (no pide tarjeta y te guiamos paso a paso). Para reproducir, tu addon de fuentes de siempre: Kids+ solo pone los catálogos.',
       's1.start': 'Empezar',
       's2.title': 'Tu clave gratuita de TMDB',
-      's2.intro': 'TMDB es la base de datos de películas de donde salen las carátulas y las clasificaciones. La clave es gratis y se saca una sola vez, en unos 5 minutos.',
+      's2.intro': 'Es gratis, no pide tarjeta y se hace una sola vez, en unos 5 minutos. TMDB es la base de datos de donde salen las carátulas y las clasificaciones. ¿Ya tienes una clave? Pégala abajo y listo.',
       's2.li1': 'Crea una cuenta gratis en TMDB y confirma tu correo.',
       's2.link1': 'Crear cuenta',
       's2.li2': 'Con la sesión iniciada, abre la página de API y pulsa para solicitar una clave. Elige «Developer» y acepta los términos.',
       's2.li3': 'Llena el formulario: no hace falta ser programador. Abajo tienes qué poner.',
-      's2.li4': 'Al terminar, copia la «API Key» (32 letras y números) y pégala aquí.',
+      's2.li4': 'Al terminar, vuelve a esta página, copia la «API Key» y pégala abajo.',
       's2.link': 'Abrir la página de API',
       's2.form': '¿Qué pongo en el formulario de TMDB?',
       's2.f.type': 'Type of use',
@@ -299,7 +308,7 @@ export const APP_JS = String.raw`
       's2.f.summary': 'Application summary',
       's2.f.rest': 'El resto (nombre, correo, dirección) son tus datos. TMDB aprueba las claves personales al instante.',
       's2.checking': 'Comprobando tu clave con TMDB...',
-      's2.ok': 'Clave válida.',
+      's2.ok': '✓ Clave válida. Pulsa «Siguiente».',
       's2.label': 'Clave o token de TMDB',
       's2.show': 'Mostrar',
       's2.hide': 'Ocultar',
@@ -381,8 +390,18 @@ export const APP_JS = String.raw`
       'nav.next': 'Siguiente',
       'nav.create': 'Crear enlace',
       'nav.restart': 'Empezar de nuevo',
-      'err.key': 'Escribe una clave válida: 32 caracteres (Clave de la API) o un token que empieza por "eyJ".',
-      'err.key-rejected': 'TMDB rechazó la clave. Revisa que la copiaste completa.',
+      'err.key': 'Eso no parece una clave de TMDB. Busca «API Key» (o «Clave de la API») en la página de API: son 32 letras y números, sin espacios.',
+      's2.copy': 'Copiar',
+      's2.copied': 'Copiado',
+      's2.mock': 'Al final, la página de API de TMDB te muestra dos códigos (ejemplo):',
+      's2.mock.key': '← Copia este',
+      's2.mock.token': 'Este también sirve',
+      'err.key.empty': 'Pega aquí tu clave de TMDB. Si aún no la tienes, sigue los pasos de arriba.',
+      'err.key.mail': 'Eso es un correo. Aquí va la «API Key» de TMDB, no tu usuario ni tu contraseña.',
+      'err.key.url': 'Eso es un enlace. Abre la página de API y copia el código de 32 letras y números que aparece en «API Key».',
+      'err.key.size': 'La clave debe tener 32 caracteres y esta tiene {n}. Cópiala otra vez completa.',
+      'err.key.token': 'El token está incompleto. Cópialo entero o, más fácil, copia la «API Key», que es más corta.',
+      'err.key-rejected': 'La clave tiene el formato correcto, pero TMDB no la reconoce. Cópiala otra vez desde la página de API.',
       'err.rate': 'Demasiados intentos. Espera un minuto y vuelve a probar.',
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
       'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
@@ -415,15 +434,15 @@ export const APP_JS = String.raw`
       's1.li2': 'No horror or crime, and search is filtered too: a title outside the age band will not open.',
       's1.li3': 'Recent releases, seasonal specials and, from 7 p.m., only calm movies for bedtime.',
       's1.note': 'No filter is perfect. Kids+ helps, but it is not a substitute for adult supervision.',
-      's1.need': 'What you need: Stremio or Nuvio, a free TMDB key (we walk you through it) and your usual streams addon to play titles. Kids+ only adds the catalogs.',
+      's1.need': 'What you need: about 5 minutes, Stremio or Nuvio, and a free TMDB key (no card needed, we walk you through it). To play titles, your usual streams addon: Kids+ only adds the catalogs.',
       's1.start': 'Get started',
       's2.title': 'Your free TMDB key',
-      's2.intro': 'TMDB is the movie database the posters and ratings come from. The key is free and you get it once, in about 5 minutes.',
+      's2.intro': 'It is free, needs no card and you do it once, in about 5 minutes. TMDB is the database the posters and ratings come from. Already have a key? Paste it below and you are done.',
       's2.li1': 'Create a free TMDB account and confirm your email.',
       's2.link1': 'Create account',
       's2.li2': 'Signed in, open the API page and click to request a key. Choose "Developer" and accept the terms.',
       's2.li3': 'Fill in the form: you do not need to be a programmer. What to enter is below.',
-      's2.li4': 'When done, copy the "API Key" (32 letters and numbers) and paste it here.',
+      's2.li4': 'When done, come back to this page, copy the "API Key" and paste it below.',
       's2.link': 'Open the API page',
       's2.form': 'What do I enter in the TMDB form?',
       's2.f.type': 'Type of use',
@@ -432,7 +451,7 @@ export const APP_JS = String.raw`
       's2.f.summary': 'Application summary',
       's2.f.rest': 'The rest (name, email, address) is your own details. TMDB approves personal keys instantly.',
       's2.checking': 'Checking your key with TMDB...',
-      's2.ok': 'Valid key.',
+      's2.ok': '✓ Valid key. Press "Next".',
       's2.label': 'TMDB key or token',
       's2.show': 'Show',
       's2.hide': 'Hide',
@@ -514,8 +533,18 @@ export const APP_JS = String.raw`
       'nav.next': 'Next',
       'nav.create': 'Create link',
       'nav.restart': 'Start over',
-      'err.key': 'Enter a valid key: 32 characters (API Key) or a token starting with "eyJ".',
-      'err.key-rejected': 'TMDB rejected the key. Check that you copied all of it.',
+      'err.key': 'That does not look like a TMDB key. Look for "API Key" on the API page: 32 letters and numbers, no spaces.',
+      's2.copy': 'Copy',
+      's2.copied': 'Copied',
+      's2.mock': 'At the end, the TMDB API page shows you two codes (example):',
+      's2.mock.key': '← Copy this one',
+      's2.mock.token': 'This one works too',
+      'err.key.empty': 'Paste your TMDB key here. If you do not have one yet, follow the steps above.',
+      'err.key.mail': 'That is an email address. This box needs the TMDB "API Key", not your username or password.',
+      'err.key.url': 'That is a link. Open the API page and copy the code of 32 letters and numbers shown under "API Key".',
+      'err.key.size': 'The key must be 32 characters and this one has {n}. Copy all of it again.',
+      'err.key.token': 'The token is incomplete. Copy all of it or, easier, copy the "API Key", which is shorter.',
+      'err.key-rejected': 'The key has the right format, but TMDB does not recognize it. Copy it again from the API page.',
       'err.rate': 'Too many attempts. Wait a minute and try again.',
       'err.generic': 'Could not create the link. Please try again in a moment.',
       'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
@@ -548,15 +577,15 @@ export const APP_JS = String.raw`
       's1.li2': 'Nada de terror nem crime, e a busca também é filtrada: um título fora da faixa não abre.',
       's1.li3': 'Lançamentos recentes, especiais de temporada e, a partir das 19h, só filmes tranquilos para antes de dormir.',
       's1.note': 'Nenhum filtro é perfeito. O Kids+ ajuda, mas não substitui a supervisão de um adulto.',
-      's1.need': 'Do que você precisa: Stremio ou Nuvio, uma chave gratuita do TMDB (mostramos passo a passo) e o seu addon de fontes de sempre para assistir. O Kids+ só adiciona os catálogos.',
+      's1.need': 'Do que você precisa: uns 5 minutos, Stremio ou Nuvio, e uma chave gratuita do TMDB (não pede cartão e mostramos passo a passo). Para assistir, o seu addon de fontes de sempre: o Kids+ só adiciona os catálogos.',
       's1.start': 'Começar',
       's2.title': 'Sua chave gratuita do TMDB',
-      's2.intro': 'O TMDB é o banco de dados de filmes de onde vêm as capas e as classificações. A chave é grátis e você só precisa pegá-la uma vez, em uns 5 minutos.',
+      's2.intro': 'É grátis, não pede cartão e você faz uma única vez, em uns 5 minutos. O TMDB é o banco de dados de onde vêm as capas e as classificações. Já tem uma chave? Cole abaixo e pronto.',
       's2.li1': 'Crie uma conta grátis no TMDB e confirme seu e-mail.',
       's2.link1': 'Criar conta',
       's2.li2': 'Com a sessão iniciada, abra a página da API e clique para solicitar uma chave. Escolha "Developer" e aceite os termos.',
       's2.li3': 'Preencha o formulário: não precisa ser programador. Abaixo está o que colocar.',
-      's2.li4': 'No final, copie a "API Key" (32 letras e números) e cole aqui.',
+      's2.li4': 'No final, volte a esta página, copie a "API Key" e cole abaixo.',
       's2.link': 'Abrir a página da API',
       's2.form': 'O que eu coloco no formulário do TMDB?',
       's2.f.type': 'Type of use',
@@ -565,7 +594,7 @@ export const APP_JS = String.raw`
       's2.f.summary': 'Application summary',
       's2.f.rest': 'O resto (nome, e-mail, endereço) são seus dados. O TMDB aprova chaves pessoais na hora.',
       's2.checking': 'Verificando sua chave com o TMDB...',
-      's2.ok': 'Chave válida.',
+      's2.ok': '✓ Chave válida. Toque em "Próximo".',
       's2.label': 'Chave ou token do TMDB',
       's2.show': 'Mostrar',
       's2.hide': 'Ocultar',
@@ -647,8 +676,18 @@ export const APP_JS = String.raw`
       'nav.next': 'Próximo',
       'nav.create': 'Criar link',
       'nav.restart': 'Começar de novo',
-      'err.key': 'Digite uma chave válida: 32 caracteres (API Key) ou um token que começa com "eyJ".',
-      'err.key-rejected': 'O TMDB recusou a chave. Confira se você a copiou inteira.',
+      'err.key': 'Isso não parece uma chave do TMDB. Procure "API Key" na página da API: são 32 letras e números, sem espaços.',
+      's2.copy': 'Copiar',
+      's2.copied': 'Copiado',
+      's2.mock': 'No final, a página da API do TMDB mostra dois códigos (exemplo):',
+      's2.mock.key': '← Copie este',
+      's2.mock.token': 'Este também serve',
+      'err.key.empty': 'Cole aqui sua chave do TMDB. Se ainda não tem, siga os passos acima.',
+      'err.key.mail': 'Isso é um e-mail. Aqui vai a "API Key" do TMDB, não seu usuário nem sua senha.',
+      'err.key.url': 'Isso é um link. Abra a página da API e copie o código de 32 letras e números que aparece em "API Key".',
+      'err.key.size': 'A chave deve ter 32 caracteres e esta tem {n}. Copie de novo, inteira.',
+      'err.key.token': 'O token está incompleto. Copie inteiro ou, mais fácil, copie a "API Key", que é mais curta.',
+      'err.key-rejected': 'A chave tem o formato certo, mas o TMDB não a reconhece. Copie de novo na página da API.',
       'err.rate': 'Muitas tentativas. Espere um minuto e tente de novo.',
       'err.generic': 'Não foi possível criar o link. Tente de novo em um momento.',
       'foot.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
@@ -681,15 +720,15 @@ export const APP_JS = String.raw`
       's1.li2': 'Ni horreur ni crime, et la recherche est filtrée aussi : un titre hors tranche d’âge ne s’ouvre pas.',
       's1.li3': 'Nouveautés, spéciaux de saison et, dès 19 h, uniquement des films calmes avant de dormir.',
       's1.note': 'Aucun filtre n’est parfait. Kids+ aide, mais ne remplace pas la surveillance d’un adulte.',
-      's1.need': 'Ce qu’il vous faut : Stremio ou Nuvio, une clé TMDB gratuite (on vous guide pas à pas) et votre addon de sources habituel pour lire. Kids+ ajoute seulement les catalogues.',
+      's1.need': 'Ce qu’il vous faut : environ 5 minutes, Stremio ou Nuvio, et une clé TMDB gratuite (sans carte bancaire, on vous guide pas à pas). Pour lire, votre addon de sources habituel : Kids+ ajoute seulement les catalogues.',
       's1.start': 'Commencer',
       's2.title': 'Votre clé TMDB gratuite',
-      's2.intro': 'TMDB est la base de données de films d’où viennent les affiches et les classifications. La clé est gratuite et s’obtient une seule fois, en 5 minutes environ.',
+      's2.intro': 'C’est gratuit, sans carte bancaire, et à faire une seule fois, en 5 minutes environ. TMDB est la base de données d’où viennent les affiches et les classifications. Vous avez déjà une clé ? Collez-la ci-dessous, c’est tout.',
       's2.li1': 'Créez un compte TMDB gratuit et confirmez votre e-mail.',
       's2.link1': 'Créer un compte',
       's2.li2': 'Une fois connecté, ouvrez la page API et cliquez pour demander une clé. Choisissez « Developer » et acceptez les conditions.',
       's2.li3': 'Remplissez le formulaire : pas besoin d’être développeur. Quoi mettre est indiqué ci-dessous.',
-      's2.li4': 'À la fin, copiez la « API Key » (32 lettres et chiffres) et collez-la ici.',
+      's2.li4': 'À la fin, revenez sur cette page, copiez la « API Key » et collez-la ci-dessous.',
       's2.link': 'Ouvrir la page API',
       's2.form': 'Que mettre dans le formulaire TMDB ?',
       's2.f.type': 'Type of use',
@@ -698,7 +737,7 @@ export const APP_JS = String.raw`
       's2.f.summary': 'Application summary',
       's2.f.rest': 'Le reste (nom, e-mail, adresse) correspond à vos informations. TMDB approuve les clés personnelles immédiatement.',
       's2.checking': 'Vérification de votre clé auprès de TMDB...',
-      's2.ok': 'Clé valide.',
+      's2.ok': '✓ Clé valide. Appuyez sur « Suivant ».',
       's2.label': 'Clé ou jeton TMDB',
       's2.show': 'Afficher',
       's2.hide': 'Masquer',
@@ -780,8 +819,18 @@ export const APP_JS = String.raw`
       'nav.next': 'Suivant',
       'nav.create': 'Créer le lien',
       'nav.restart': 'Recommencer',
-      'err.key': 'Saisissez une clé valide : 32 caractères (API Key) ou un jeton commençant par « eyJ ».',
-      'err.key-rejected': 'TMDB a refusé la clé. Vérifiez que vous l’avez copiée en entier.',
+      'err.key': 'Cela ne ressemble pas à une clé TMDB. Cherchez « API Key » sur la page API : 32 lettres et chiffres, sans espaces.',
+      's2.copy': 'Copier',
+      's2.copied': 'Copié',
+      's2.mock': 'À la fin, la page API de TMDB affiche deux codes (exemple) :',
+      's2.mock.key': '← Copiez celui-ci',
+      's2.mock.token': 'Celui-ci marche aussi',
+      'err.key.empty': 'Collez ici votre clé TMDB. Si vous n’en avez pas encore, suivez les étapes ci-dessus.',
+      'err.key.mail': 'C’est une adresse e-mail. Ici, il faut la « API Key » de TMDB, pas votre identifiant ni votre mot de passe.',
+      'err.key.url': 'C’est un lien. Ouvrez la page API et copiez le code de 32 lettres et chiffres affiché sous « API Key ».',
+      'err.key.size': 'La clé doit comporter 32 caractères et celle-ci en a {n}. Copiez-la à nouveau en entier.',
+      'err.key.token': 'Le jeton est incomplet. Copiez-le en entier ou, plus simple, copiez la « API Key », plus courte.',
+      'err.key-rejected': 'Le format est correct, mais TMDB ne reconnaît pas cette clé. Copiez-la à nouveau depuis la page API.',
       'err.rate': 'Trop de tentatives. Attendez une minute et réessayez.',
       'err.generic': 'Impossible de créer le lien. Réessayez dans un instant.',
       'foot.tmdb': 'Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.',
@@ -846,6 +895,7 @@ export const APP_JS = String.raw`
     $$('[data-setlang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-setlang') === lang)); });
     $$('section[data-step]').forEach(function (s) { s.hidden = Number(s.getAttribute('data-step')) !== step; });
     if (step > 1) mark('s' + step);
+    try { if (step === 2) sessionStorage.setItem('kidsplus-step', '2'); else sessionStorage.removeItem('kidsplus-step'); } catch (e) {}
     $$('[data-dot]').forEach(function (d) { d.classList.toggle('on', Number(d.getAttribute('data-dot')) <= step); });
     $('#back').hidden = step === 1;
     var ready = !$('#result').hidden;
@@ -978,24 +1028,72 @@ export const APP_JS = String.raw`
     s.className = cls || '';
   }
 
-  // Step 2: the key is checked with TMDB before moving on, so a typo shows up here and not at the end.
-  var checking = false;
-  function checkKey() {
-    var key = $('#key').value.trim();
-    if (!keyRe.test(key)) { mark('keyform'); keyStatus('err.key', 'err'); $('#key').focus(); return; }
+  // Finds the key in whatever was pasted: extra spaces, quotes or a label such as "API Key:" are ignored.
+  function findKey(v) {
+    var all = v.replace(/\s+/g, '');
+    if (keyRe.test(all)) return all;
+    var m = v.match(/eyJ[\w-]+\.[\w-]+\.[\w-]+/) || v.match(/(?:^|[^a-z0-9])([a-f0-9]{32})(?![a-z0-9])/i);
+    return m ? (m[1] || m[0]) : '';
+  }
+  // Says what is wrong with the pasted text. Only looked at in this browser.
+  function keyProblem(v) {
+    var x = v.replace(/\s+/g, '');
+    if (!x) return 'err.key.empty';
+    if (x.indexOf('@') > 0) return 'err.key.mail';
+    if (/^https?:/i.test(x)) return 'err.key.url';
+    if (/^eyJ/.test(x)) return 'err.key.token';
+    if (/^[a-f0-9]+$/i.test(x)) return 'err.key.size';
+    return 'err.key';
+  }
+
+  // Step 2: the key is checked with TMDB as soon as it is pasted, so a typo shows up here and not at the end.
+  var checking = false, goAfter = false, goodKey = '', badKey = '';
+  function nextFromKey() { step = 3; render(); window.scrollTo(0, 0); }
+  function verifyKey(key, go) {
+    if (go) goAfter = true;
     if (checking) return;
     checking = true;
     keyStatus('s2.checking');
+    var done = function (fn) {
+      checking = false;
+      var wants = goAfter; goAfter = false;
+      if (step !== 2) return;
+      if (findKey($('#key').value) !== key) { keyStatus(''); keyTyped(); return; } // edited meanwhile
+      fn(wants);
+    };
+    // TMDB unreachable: the key is checked again when the link is made
+    var skip = function (wants) { keyStatus(''); if (wants) nextFromKey(); };
     fetch('/api/check-key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: key }) })
       .then(function (r) { return r.json().then(function (j) { return { status: r.status, j: j }; }); })
       .then(function (res) {
-        checking = false;
-        if (res.j.ok) { keyStatus('s2.ok', 'ok'); step++; render(); return; }
-        if (res.j.err === 'key-rejected' || res.j.err === 'key') { mark('keybad'); keyStatus('err.key-rejected', 'err'); return; }
-        if (res.status === 429) { keyStatus('err.rate', 'err'); return; }
-        keyStatus(''); step++; render(); // TMDB unreachable: the key is checked again when the link is made
-      })
-      .catch(function () { checking = false; keyStatus(''); step++; render(); });
+        done(function (wants) {
+          if (res.j.ok) { goodKey = key; keyStatus('s2.ok', 'ok'); if (wants) nextFromKey(); return; }
+          if (res.j.err === 'key-rejected' || res.j.err === 'key') { badKey = key; mark('keybad'); keyStatus('err.key-rejected', 'err'); return; }
+          if (res.status === 429) { keyStatus('err.rate', 'err'); return; }
+          skip(wants);
+        });
+      }, function () { done(skip); });
+  }
+  function keyTyped() {
+    var key = findKey($('#key').value);
+    if (!key) { if (!checking) keyStatus(''); return; }
+    if (key === goodKey) { keyStatus('s2.ok', 'ok'); return; }
+    if (key === badKey) { keyStatus('err.key-rejected', 'err'); return; }
+    verifyKey(key, false);
+  }
+  function checkKey() {
+    var v = $('#key').value, key = findKey(v);
+    if (!key) {
+      var why = keyProblem(v);
+      if (why === 'err.key.empty') mark('keyempty'); else mark('keyform');
+      keyStatus(why, 'err');
+      $('#keyStatus').textContent = t(why).replace('{n}', v.replace(/\s+/g, '').length);
+      $('#key').focus();
+      return;
+    }
+    $('#key').value = key;
+    if (key === goodKey) { nextFromKey(); return; }
+    verifyKey(key, true);
   }
 
   function create() {
@@ -1036,6 +1134,16 @@ export const APP_JS = String.raw`
   $$('input[name=chkapp]').forEach(function (r) { r.addEventListener('change', function () { chk.app = r.value; saveCheck(); renderCheck(); }); });
   $$('.checklist input').forEach(function (b) { b.addEventListener('change', function () { chk.done[b.getAttribute('data-chk')] = b.checked; saveCheck(); renderCheck(); }); });
   if (location.hash === '#check') step = CHECK;
+  // Phones often reload this tab after a visit to TMDB: come back to the key step. Only the step is kept, never the key.
+  else { try { if (sessionStorage.getItem('kidsplus-step') === '2') { step = 2; marked.s2 = 1; } } catch (e) {} }
+  $('#key').addEventListener('input', keyTyped);
+  $$('[data-mark]').forEach(function (a) { a.addEventListener('click', function () { mark(a.getAttribute('data-mark')); }); });
+  $$('.cp').forEach(function (b) { b.addEventListener('click', function () {
+    var el = b.previousElementSibling;
+    var pick = function () { var r = document.createRange(); r.selectNodeContents(el); var g = getSelection(); g.removeAllRanges(); g.addRange(r); };
+    if (!navigator.clipboard) { pick(); return; }
+    navigator.clipboard.writeText(el.textContent).then(function () { b.textContent = t('s2.copied'); }, pick);
+  }); });
   $$('.openHide').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); goHide(); }); });
   $('#hideOpen').addEventListener('click', function () {
     var l = parseLink($('#hideLink').value);

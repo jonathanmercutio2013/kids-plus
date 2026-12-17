@@ -126,6 +126,9 @@ const firstMark = await sql(`SELECT min(timestamp) AS t FROM kids_plus_usage WHE
     const line = (label, x) => console.log(`  ${label.padEnd(40)} ${String(x).padStart(5)}  ${pct(x)}`);
     line('1 Opened the setup page', views);
     line('2 Reached the TMDB key step', get(steps, 's2', 's'));
+    line('  opened TMDB sign-up', get(steps, 'tmdbsignup', 's'));
+    line('  opened the TMDB API page', get(steps, 'tmdbapi', 's'));
+    line('  pressed Next with no key', get(steps, 'keyempty', 's'));
     line('  key typed wrong (format)', get(steps, 'keyform', 's'));
     line('  key rejected by TMDB', get(steps, 'keybad', 's'));
     line('3 Key accepted (age step)', get(steps, 's3', 's'));

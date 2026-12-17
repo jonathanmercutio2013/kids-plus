@@ -442,7 +442,7 @@ async function manageHidden(req, env, url) {
 }
 
 // Setup funnel: how far a visit got (step 2-7, a key error, or install/copy/short-link clicks). No link, key or IP is kept.
-export const FUNNEL = ['s2', 's3', 's4', 's5', 's6', 's7', 'keyform', 'keybad', 'install', 'copy', 'short', 'donate'];
+export const FUNNEL = ['s2', 's3', 's4', 's5', 's6', 's7', 'tmdbsignup', 'tmdbapi', 'keyempty', 'keyform', 'keybad', 'install', 'copy', 'short', 'donate'];
 async function saveStep(req, env, url) {
   if (req.headers.get('Origin') !== url.origin) return json({ ok: false, err: 'origin' }, 403);
   if (!(await allowed(env.ADDON_LIMITER, req))) return json({ ok: false, err: 'rate' }, 429);

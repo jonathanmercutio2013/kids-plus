@@ -649,6 +649,26 @@ test('pages: step 2 links to TMDB sign-up and explains the form; the wizard chec
   for (const k of ['s2.intro', 's2.li4', 's2.form', 's2.ok', 's2.checking']) assert.equal(js.split(`'${k}':`).length - 1, 4, `${k} in ES, EN, PT and FR`);
 });
 
+test('pages: the key step finds the key in pasted text and says what is wrong', async () => {
+  const js = await (await get('/assets/app.js')).text();
+  const cut = (from, to) => js.slice(js.indexOf(from), js.indexOf(to));
+  const { findKey, keyProblem } = new Function(`${js.match(/var keyRe = .*/)[0]}\n${cut('function findKey', '// Step 2:')}\nreturn { findKey, keyProblem };`)();
+  const k = '0123456789abcdef0123456789abcdef';
+  const jwt = 'eyJhbGci.eyJhdWQi.sig_-1';
+  for (const v of [k, ` ${k}\n`, `API Key: ${k}`, `"${k}"`, `${k.slice(0, 16)} ${k.slice(16)}`, k.toUpperCase()]) assert.equal(findKey(v).toLowerCase(), k, v);
+  assert.equal(findKey(`Token: ${jwt}`), jwt);
+  for (const v of ['', k.slice(1), k + 'a', 'hello', 'eyJhbGci.x']) assert.equal(findKey(v), '', v);
+  assert.equal(keyProblem('  '), 'err.key.empty');
+  assert.equal(keyProblem('a@b.co'), 'err.key.mail');
+  assert.equal(keyProblem('https://www.themoviedb.org/settings/api'), 'err.key.url');
+  assert.equal(keyProblem(k.slice(1)), 'err.key.size');
+  assert.equal(keyProblem('eyJhbGci'), 'err.key.token');
+  assert.equal(keyProblem('my password'), 'err.key');
+  for (const t of ['empty', 'mail', 'url', 'size', 'token']) assert.equal(js.split(`'err.key.${t}': '`).length - 1, 4, t);
+  for (const t of ['s2.copy', 's2.copied', 's2.mock', 's2.mock.key', 's2.mock.token']) assert.equal(js.split(`'${t}': '`).length - 1, 4, t);
+  assert.ok(!/(local|session)Storage\.setItem\([^)]*#key/.test(js), 'the key is never stored');
+});
+
 test('rating: the title page also shows the rating in other countries, in the family\'s order', async () => {
   assert.deepEqual(countryLabels('series', SHOWS[9]), { ES: '12', DE: '12', GB: 'PG' });
   assert.deepEqual(countryLabels('movie', MOVIES[10]), { GB: '12A', ES: '7' });
