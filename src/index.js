@@ -1,6 +1,7 @@
 // Kids+ — kid-safe Stremio/Nuvio catalog addon (ES/EN). Cloudflare Worker.
 // Each family brings its own TMDB key; it travels encrypted inside the install URL.
 // Fork of "Kids Content" by Manuel Ford (MIT). See LICENSE.
+import { TMDB_LOGO_SVG } from './tmdb-logo.js';
 import { AGES } from './filters.js';
 import { sealConfig, openConfig, normalizeConfig, validTmdbKeyFormat } from './config.js';
 import { ui, catalogIds, catalogNames, genreOptions, genreId, discover, seasonal, search, meta, checkTmdbKey, PAGE_SIZE, TmdbError } from './catalog.js';
@@ -106,6 +107,7 @@ async function handle(req, env, ctx) {
   if (path === '/og.png') return new Response(OG_PNG, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' } });
   if (path === '/assets/app.js') return page(APP_JS, 'text/javascript; charset=utf-8', 3600);
   if (path === '/assets/app.css') return page(APP_CSS, 'text/css; charset=utf-8', 3600);
+  if (path === '/assets/tmdb.svg') return page(TMDB_LOGO_SVG, 'image/svg+xml', 86400);
   if (path === '/logo.svg') return page(LOGO_SVG, 'image/svg+xml', 86400);
   if (path === '/manifest.json') return json(withLogo(buildManifest(null), url), 200, 3600);
   if (Object.hasOwn(GUIDE_PAGES, path)) return page(GUIDE_PAGES[path], 'text/html; charset=utf-8', 3600);

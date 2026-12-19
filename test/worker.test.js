@@ -669,6 +669,22 @@ test('pages: the key step finds the key in pasted text and says what is wrong', 
   assert.ok(!/(local|session)Storage\.setItem\([^)]*#key/.test(js), 'the key is never stored');
 });
 
+test('pages: TMDB attribution uses the approved logo and the current notice; step 2 says to get the key on a computer', async () => {
+  const logo = await get('/assets/tmdb.svg');
+  assert.equal(logo.status, 200);
+  assert.match(logo.headers.get('content-type'), /svg/);
+  assert.ok((await logo.text()).startsWith('<svg'));
+  for (const p of ['/configure', '/es/guia-perfil-infantil-stremio']) {
+    const html = await (await get(p)).text();
+    assert.ok(html.includes('src="/assets/tmdb.svg"'), p);
+  }
+  const guide = await (await get('/en/kids-profile-stremio-guide')).text();
+  assert.ok(guide.includes('is not endorsed, certified, or otherwise approved by TMDB'));
+  const js = await (await get('/assets/app.js')).text();
+  assert.equal(js.split("'s2.desk': '").length - 1, 4);
+  assert.ok(js.includes("'This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.'"));
+});
+
 test('rating: the title page also shows the rating in other countries, in the family\'s order', async () => {
   assert.deepEqual(countryLabels('series', SHOWS[9]), { ES: '12', DE: '12', GB: 'PG' });
   assert.deepEqual(countryLabels('movie', MOVIES[10]), { GB: '12A', ES: '7' });

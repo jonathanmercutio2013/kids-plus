@@ -70,6 +70,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
       <li data-t="s2.li3"></li>
       <li data-t="s2.li4"></li>
     </ol>
+    <div class="desk"><p data-t="s2.desk"></p><p><span id="deskUrl" class="mono"></span> <button type="button" class="cp" data-t="s2.copy"></button></p></div>
     <details class="formhelp" open><summary data-t="s2.form"></summary>
       <dl>
         <dt data-t="s2.f.type"></dt><dd>Personal</dd>
@@ -215,7 +216,7 @@ export const PAGE_HTML = `<!DOCTYPE html>
   </nav>
 </main>
 <footer>
-  <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <span data-t="foot.tmdb"></span></p>
+  <p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"><img class="tmdbLogo" src="/assets/tmdb.svg" alt="TMDB" width="92" height="12"></a> · <span data-t="foot.tmdb"></span></p>
   <p data-t="foot.disclaimer"></p>
   <p><a class="guideLink" href="#" data-t="foot.guide"></a> · <a class="openCheck" href="#check" data-t="foot.check"></a> · <a class="openHide" href="#hide" data-t="hide.foot"></a> · <a id="reportLink" href="/report" data-t="foot.report"></a> · <a class="ideaLink" href="/suggest" data-t="idea.foot"></a></p>
   <p><a href="https://github.com/jonathanmercutio2013/kids-plus" id="repo" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a class="shareWa" href="#" target="_blank" rel="noopener noreferrer" data-t="foot.share"></a> · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer" data-t="foot.donate"></a></p>
@@ -250,6 +251,8 @@ button,.btn{border:1px solid var(--line);background:var(--card);color:var(--fg);
 #status.err,#keyStatus.err{color:#c62828}
 #keyStatus.ok{color:#2e7d32;font-weight:600}
 .cp{padding:2px 10px;font-size:.85rem;border-radius:8px}
+.desk{margin:1rem 0;padding:10px 14px;border-left:4px solid #01b4e4;background:var(--bg);border-radius:8px}.desk p{margin:.3rem 0}#deskUrl{word-break:break-all}
+.tmdbLogo{height:12px;width:auto;vertical-align:middle}
 .mock{margin:1rem 0;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}.mock figcaption{margin-bottom:8px}
 .mock div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;color:var(--muted)}
 .mock div.on{border:2px solid var(--accent);color:var(--fg)}.mock .on span{color:var(--accent);font-weight:600}
@@ -295,6 +298,7 @@ export const APP_JS = String.raw`
       's1.start': 'Empezar',
       's2.title': 'Tu clave gratuita de TMDB',
       's2.intro': 'Es gratis, no pide tarjeta y se hace una sola vez, en unos 5 minutos. TMDB es la base de datos de donde salen las carátulas y las clasificaciones. ¿Ya tienes una clave? Pégala abajo y listo.',
+      's2.desk': '💻 Saca la clave desde un computador: TMDB avisa que su formulario no funciona bien en el celular. Si estás en el celular, copia esta dirección, ábrela en el computador y sigue desde ahí:',
       's2.li1': 'Crea una cuenta gratis en TMDB y confirma tu correo.',
       's2.link1': 'Crear cuenta',
       's2.li2': 'Con la sesión iniciada, abre la página de API y pulsa para solicitar una clave. Elige «Developer» y acepta los términos.',
@@ -404,7 +408,7 @@ export const APP_JS = String.raw`
       'err.key-rejected': 'La clave tiene el formato correcto, pero TMDB no la reconoce. Cópiala otra vez desde la página de API.',
       'err.rate': 'Demasiados intentos. Espera un minuto y vuelve a probar.',
       'err.generic': 'No se pudo crear el enlace. Intenta de nuevo en un momento.',
-      'foot.tmdb': 'Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.',
+      'foot.tmdb': 'Este sitio usa TMDB y las API de TMDB, pero TMDB no lo respalda, certifica ni aprueba.',
       'foot.donate': '☕ Invítame un café',
       's1.guide': 'Guía para padres: cómo armar un perfil infantil paso a paso',
       'foot.guide': 'Guía para padres',
@@ -438,6 +442,7 @@ export const APP_JS = String.raw`
       's1.start': 'Get started',
       's2.title': 'Your free TMDB key',
       's2.intro': 'It is free, needs no card and you do it once, in about 5 minutes. TMDB is the database the posters and ratings come from. Already have a key? Paste it below and you are done.',
+      's2.desk': '💻 Get the key on a computer: TMDB says its form does not work well on phones. If you are on a phone, copy this address, open it on a computer and continue there:',
       's2.li1': 'Create a free TMDB account and confirm your email.',
       's2.link1': 'Create account',
       's2.li2': 'Signed in, open the API page and click to request a key. Choose "Developer" and accept the terms.',
@@ -547,7 +552,7 @@ export const APP_JS = String.raw`
       'err.key-rejected': 'The key has the right format, but TMDB does not recognize it. Copy it again from the API page.',
       'err.rate': 'Too many attempts. Wait a minute and try again.',
       'err.generic': 'Could not create the link. Please try again in a moment.',
-      'foot.tmdb': 'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+      'foot.tmdb': 'This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.',
       'foot.donate': '☕ Buy me a coffee',
       's1.guide': 'Parents\' guide: set up a kids profile step by step',
       'foot.guide': 'Parents\' guide',
@@ -581,6 +586,7 @@ export const APP_JS = String.raw`
       's1.start': 'Começar',
       's2.title': 'Sua chave gratuita do TMDB',
       's2.intro': 'É grátis, não pede cartão e você faz uma única vez, em uns 5 minutos. O TMDB é o banco de dados de onde vêm as capas e as classificações. Já tem uma chave? Cole abaixo e pronto.',
+      's2.desk': '💻 Pegue a chave em um computador: o TMDB avisa que o formulário não funciona bem no celular. Se estiver no celular, copie este endereço, abra no computador e continue por lá:',
       's2.li1': 'Crie uma conta grátis no TMDB e confirme seu e-mail.',
       's2.link1': 'Criar conta',
       's2.li2': 'Com a sessão iniciada, abra a página da API e clique para solicitar uma chave. Escolha "Developer" e aceite os termos.',
@@ -690,7 +696,7 @@ export const APP_JS = String.raw`
       'err.key-rejected': 'A chave tem o formato certo, mas o TMDB não a reconhece. Copie de novo na página da API.',
       'err.rate': 'Muitas tentativas. Espere um minuto e tente de novo.',
       'err.generic': 'Não foi possível criar o link. Tente de novo em um momento.',
-      'foot.tmdb': 'Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.',
+      'foot.tmdb': 'Este site usa o TMDB e as APIs do TMDB, mas não é endossado, certificado nem aprovado pelo TMDB.',
       'foot.donate': '☕ Me pague um café',
       's1.guide': 'Guia para pais: como montar um perfil infantil passo a passo',
       'foot.guide': 'Guia para pais',
@@ -724,6 +730,7 @@ export const APP_JS = String.raw`
       's1.start': 'Commencer',
       's2.title': 'Votre clé TMDB gratuite',
       's2.intro': 'C’est gratuit, sans carte bancaire, et à faire une seule fois, en 5 minutes environ. TMDB est la base de données d’où viennent les affiches et les classifications. Vous avez déjà une clé ? Collez-la ci-dessous, c’est tout.',
+      's2.desk': '💻 Obtenez la clé sur un ordinateur : TMDB indique que son formulaire fonctionne mal sur téléphone. Si vous êtes sur téléphone, copiez cette adresse, ouvrez-la sur un ordinateur et continuez là-bas :',
       's2.li1': 'Créez un compte TMDB gratuit et confirmez votre e-mail.',
       's2.link1': 'Créer un compte',
       's2.li2': 'Une fois connecté, ouvrez la page API et cliquez pour demander une clé. Choisissez « Developer » et acceptez les conditions.',
@@ -833,7 +840,7 @@ export const APP_JS = String.raw`
       'err.key-rejected': 'Le format est correct, mais TMDB ne reconnaît pas cette clé. Copiez-la à nouveau depuis la page API.',
       'err.rate': 'Trop de tentatives. Attendez une minute et réessayez.',
       'err.generic': 'Impossible de créer le lien. Réessayez dans un instant.',
-      'foot.tmdb': 'Ce produit utilise l’API TMDB mais n’est ni approuvé ni certifié par TMDB.',
+      'foot.tmdb': 'Ce site utilise TMDB et les API de TMDB, mais n’est ni soutenu, ni certifié, ni approuvé par TMDB.',
       'foot.donate': '☕ Offrez-moi un café',
       's1.guide': 'Guide pour les parents : créer un profil enfant pas à pas',
       'foot.guide': 'Guide pour les parents',
@@ -1154,6 +1161,7 @@ export const APP_JS = String.raw`
   $('#hideQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') searchHidden(); });
   $$('.notify').forEach(setupNotify);
   $('#formUrl').textContent = location.origin;
+  $('#deskUrl').textContent = location.origin + '/configure?ref=desk';
   fetch('/api/families').then(function (r) { return r.json(); }).then(function (x) { families = x; render(); }).catch(function () {});
   $('#makeShort').addEventListener('click', function () {
     mark('short');

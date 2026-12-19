@@ -124,7 +124,7 @@ def page(g, body):
 <main><article class="guide">%(cta)s
 %(body)s
 %(cta)s</article></main>
-<footer><p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+<footer><p><a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"><img class="tmdbLogo" src="/assets/tmdb.svg" alt="TMDB" width="92" height="12"></a> · This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
 <p><a href="https://github.com/jonathanmercutio2013/kids-plus" target="_blank" rel="noopener noreferrer">GitHub</a> · MIT · <a href="https://ko-fi.com/jonathanmercutio" target="_blank" rel="noopener noreferrer">Ko-fi</a></p></footer>
 </body></html>''' % {'lang': g['lang'], 'title': html.escape(g['title']), 'desc': html.escape(g['desc']), 'site': SITE, 'path': g['path'],
                      'alt': alt, 'other': html.escape(g['other']), 'langs': langs, 'cta': cta, 'body': body}

@@ -106,4 +106,4 @@ Kids+ es gratis, sin anuncios y sin plan de pago. Si le sirve a tu familia y qui
 
 MIT. Fork de [Kids Content](https://github.com/manuelford/stremio-kids-addon) de Manuel Ford, adaptado a Cloudflare Workers, bilingüe y configurable, con filtros más estrictos.
 
-Este producto usa la API de TMDB pero no está respaldado ni certificado por TMDB.
+Este sitio usa TMDB y las API de TMDB, pero TMDB no lo respalda, certifica ni aprueba.
